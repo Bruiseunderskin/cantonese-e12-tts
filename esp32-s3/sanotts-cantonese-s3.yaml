@@ -1,0 +1,83 @@
+substitutions:
+  name: cantonese-e12-s3
+
+esphome:
+  name: ${name}
+  friendly_name: Cantonese E12 S3
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  variant: esp32s3
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_SPIRAM: y
+      CONFIG_SPIRAM_MODE_OCT: y
+      CONFIG_SPIRAM_SPEED_80M: y
+      CONFIG_SPIRAM_USE_CAPS_ALLOC: y
+      CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP: y
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: UART0
+  baud_rate: 921600
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name} fallback"
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+sanotts:
+  id: tts
+  # The staged golden row plays through I2S after the self-check passes.
+  gate_on_boot: true
+  ladder_on_boot: false
+  arena_reserve: 16kB
+  lexicon: gold
+  volume: 75%
+  i2s:
+    bclk_pin: GPIO5
+    lrclk_pin: GPIO6
+    dout_pin: GPIO7
+
+api:
+  encryption:
+    key: !secret api_key
+  actions:
+    - action: say
+      variables:
+        message: string
+      then:
+        - sanotts.say: !lambda "return message;"
+    - action: run_gate
+      then:
+        - sanotts.gate:
+
+button:
+  - platform: template
+    name: "Play Cantonese test"
+    on_press:
+      - sanotts.say: "ids:1,19,65,85,4,19,32,84,4,28,60,85,4,28,74,85,4,22,66,89,4,29,43,87,4,15,49,89,4,18,77,87,4,19,32,84,4,28,60,85,4,2"
+  - platform: template
+    name: "Play short Cantonese test"
+    on_press:
+      - sanotts.say: "ids:1,15,60,84,4,26,48,89,4,19,42,86,4,15,60,84,4,25,40,89,4,2"
+  - platform: template
+    name: "Run correctness gate"
+    on_press:
+      - sanotts.gate:

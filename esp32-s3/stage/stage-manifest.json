@@ -1,0 +1,26 @@
+{
+  "schema": "cantonese-e12-esp32-stage/1",
+  "voice": "cantonese_e12_weighted5k",
+  "parameters": 299472,
+  "sample_rate": 24000,
+  "hop": 256,
+  "vocab": 131,
+  "front_q8_bytes": 194784,
+  "model_q8_bytes": 164224,
+  "front_q8_sha256": "e612a5cbf18743ab1dc071a233002968a0bb5e19591b782d50ee2c22e104ef84",
+  "model_q8_sha256": "5d7fef542537263392cac522daf10b0e5039309d7985ef4e74bdced06a583c97",
+  "golden": [
+    {
+      "index": 0,
+      "row_id": "cv22-0393421b43",
+      "tokens": 42,
+      "frames": 280
+    },
+    {
+      "index": 6,
+      "row_id": "cv22-1611a6b9f9",
+      "tokens": 26,
+      "frames": 179
+    }
+  ]
+}

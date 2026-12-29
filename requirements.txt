@@ -1,0 +1,11 @@
+torch>=2.5
+numpy>=2.0
+scipy>=1.14
+soundfile>=0.12
+vocos>=0.1
+faster-whisper>=1.1
+cmudict>=1.0
+ToJyutping>=0.2
+phonemizer>=3.3
+espeakng-loader>=0.2.4
+safetensors>=0.4

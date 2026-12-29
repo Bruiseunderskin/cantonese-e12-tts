@@ -1,0 +1,30 @@
+# Local environments and build output
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.esphome/
+node_modules/
+esp32-s3/components/
+esp32-s3/secrets.yaml
+test-*.flac
+
+# Third-party upstream checkout and runtime modules fetched by bootstrap
+vendor/
+distillation/reference-train_duration.py
+distillation/reference-train_latent.py
+distillation/e12_decoder.py
+distillation/vocos-mel-24khz/
+
+# Local datasets, intermediate checkpoints and generated audio
+distillation/data/
+distillation/runs/
+workbench/audio/
+workbench/jobs*.json
+*.tmp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

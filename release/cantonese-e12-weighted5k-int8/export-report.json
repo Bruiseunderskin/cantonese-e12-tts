@@ -1,0 +1,1292 @@
+{
+ "schema": "saanotts.e12-nano-export/1",
+ "decoder_checkpoint": "distillation\\pretrained\\en_us_e12nano\\decoder-student.pt",
+ "duration_checkpoint": "distillation\\runs\\final\\duration-mfa-trim\\duration-student.pt",
+ "acoustic_checkpoint": "distillation\\runs\\final\\acoustic-mfa-trim-weighted\\checkpoint_step005000.pt",
+ "pack": "distillation\\data\\e12-mfa-trim-dev-targets\\packs\\dev",
+ "norm_type": "layernorm",
+ "act_type": "gelu",
+ "golden_rows": [
+  {
+   "index": 0,
+   "row_id": "cv22-0393421b43",
+   "tokens": 42,
+   "frames": 280,
+   "samples": 71424,
+   "seed_u64": 13151026165292221292,
+   "phi_abs_max": 18.820192337036133
+  },
+  {
+   "index": 1,
+   "row_id": "cv22-04d05d7266",
+   "tokens": 30,
+   "frames": 174,
+   "samples": 44288,
+   "seed_u64": 17291825745723909242,
+   "phi_abs_max": 19.263944625854492
+  },
+  {
+   "index": 2,
+   "row_id": "cv22-04d4bde2ee",
+   "tokens": 18,
+   "frames": 115,
+   "samples": 29184,
+   "seed_u64": 10649276640220122376,
+   "phi_abs_max": 16.7738037109375
+  },
+  {
+   "index": 3,
+   "row_id": "cv22-071c4c39cb",
+   "tokens": 26,
+   "frames": 178,
+   "samples": 45312,
+   "seed_u64": 13727157859930169916,
+   "phi_abs_max": 18.63581657409668
+  },
+  {
+   "index": 4,
+   "row_id": "cv22-0d9eb41fda",
+   "tokens": 22,
+   "frames": 153,
+   "samples": 38912,
+   "seed_u64": 10641216517442922097,
+   "phi_abs_max": 18.05098533630371
+  },
+  {
+   "index": 5,
+   "row_id": "cv22-14862c9cf0",
+   "tokens": 26,
+   "frames": 168,
+   "samples": 42752,
+   "seed_u64": 14996480041315192840,
+   "phi_abs_max": 19.054845809936523
+  },
+  {
+   "index": 6,
+   "row_id": "cv22-1611a6b9f9",
+   "tokens": 26,
+   "frames": 179,
+   "samples": 45568,
+   "seed_u64": 11700688830778828080,
+   "phi_abs_max": 19.557350158691406
+  },
+  {
+   "index": 7,
+   "row_id": "cv22-1c58f4b375",
+   "tokens": 38,
+   "frames": 230,
+   "samples": 58624,
+   "seed_u64": 3764598607411258552,
+   "phi_abs_max": 19.24395751953125
+  }
+ ],
+ "phi_abs_max_over_rows": 19.557350158691406,
+ "shapes": {
+  "NANO_FORMAT_VERSION": 1,
+  "NANO_MAGIC_FRONT": 1312902726,
+  "NANO_MAGIC_DEC": 1312902724,
+  "NANO_VOCAB": 131,
+  "NANO_DUR_HIDDEN": 26,
+  "NANO_DUR_DEPTH": 3,
+  "NANO_DUR_KERNEL": 5,
+  "NANO_DUR_MAX_TOKENS": 207,
+  "NANO_DUR_MAX_DURATION": 80,
+  "NANO_AC_HIDDEN": 44,
+  "NANO_AC_TOKEN_DEPTH": 3,
+  "NANO_AC_DEPTH": 3,
+  "NANO_AC_KERNEL": 5,
+  "NANO_MELS": 100,
+  "NANO_DIM": 48,
+  "NANO_BLOCKS": 4,
+  "NANO_PW_HIDDEN": 144,
+  "NANO_DW_KERNEL": 7,
+  "NANO_EMBED_KERNEL": 7,
+  "NANO_NOISE_CH": 4,
+  "NANO_N_FFT": 1024,
+  "NANO_HOP": 256,
+  "NANO_BINS": 513,
+  "NANO_HEAD_OUT": 1026,
+  "NANO_NORM_TYPE": 0,
+  "NANO_ACT_TYPE": 0,
+  "NANO_WEIGHT_FORMAT": 0
+ },
+ "smoothquant": {
+  "alpha": 0.0,
+  "applied": false,
+  "float_identity_corr": 1.0,
+  "float_identity_rel_rms": 0.0,
+  "scale": null
+ },
+ "weights": "int8",
+ "bytes": {
+  "front_q8.bin": 194784,
+  "model_q8.bin": 164224
+ },
+ "front_regions": [
+  {
+   "region": "DUR_EMB_F32",
+   "offset": 0,
+   "bytes": 13624,
+   "kind": "f32",
+   "count": 3406,
+   "shape": [
+    131,
+    26
+   ]
+  },
+  {
+   "region": "DUR_PROJ_W8",
+   "offset": 13632,
+   "bytes": 832,
+   "kind": "q8_weight",
+   "in_flat": 29,
+   "n16": 32,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_PROJ_SCALE",
+   "offset": 14464,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_PROJ_BIAS",
+   "offset": 14576,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B0_C0_W8",
+   "offset": 14688,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B0_C0_SCALE",
+   "offset": 18432,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B0_C0_BIAS",
+   "offset": 18544,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B0_C1_W8",
+   "offset": 18656,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B0_C1_SCALE",
+   "offset": 22400,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B0_C1_BIAS",
+   "offset": 22512,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B0_SCALE_F32",
+   "offset": 22624,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "DUR_B1_C0_W8",
+   "offset": 22640,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B1_C0_SCALE",
+   "offset": 26384,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B1_C0_BIAS",
+   "offset": 26496,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B1_C1_W8",
+   "offset": 26608,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B1_C1_SCALE",
+   "offset": 30352,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B1_C1_BIAS",
+   "offset": 30464,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B1_SCALE_F32",
+   "offset": 30576,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "DUR_B2_C0_W8",
+   "offset": 30592,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B2_C0_SCALE",
+   "offset": 34336,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B2_C0_BIAS",
+   "offset": 34448,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B2_C1_W8",
+   "offset": 34560,
+   "bytes": 3744,
+   "kind": "q8_weight",
+   "in_flat": 130,
+   "n16": 144,
+   "out_ch": 26,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_B2_C1_SCALE",
+   "offset": 38304,
+   "bytes": 104,
+   "kind": "scales",
+   "count": 26
+  },
+  {
+   "region": "DUR_B2_C1_BIAS",
+   "offset": 38416,
+   "bytes": 104,
+   "kind": "bias",
+   "count": 26
+  },
+  {
+   "region": "DUR_B2_SCALE_F32",
+   "offset": 38528,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "DUR_OUT_W8",
+   "offset": 38544,
+   "bytes": 32,
+   "kind": "q8_weight",
+   "in_flat": 26,
+   "n16": 32,
+   "out_ch": 1,
+   "zero_rows": 0
+  },
+  {
+   "region": "DUR_OUT_SCALE",
+   "offset": 38576,
+   "bytes": 4,
+   "kind": "scales",
+   "count": 1
+  },
+  {
+   "region": "DUR_OUT_BIAS",
+   "offset": 38592,
+   "bytes": 4,
+   "kind": "bias",
+   "count": 1
+  },
+  {
+   "region": "AC_EMB_F32",
+   "offset": 38608,
+   "bytes": 23056,
+   "kind": "f32",
+   "count": 5764,
+   "shape": [
+    131,
+    44
+   ]
+  },
+  {
+   "region": "AC_TPROJ_W8",
+   "offset": 61664,
+   "bytes": 2112,
+   "kind": "q8_weight",
+   "in_flat": 46,
+   "n16": 48,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TPROJ_SCALE",
+   "offset": 63776,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TPROJ_BIAS",
+   "offset": 63952,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB0_C0_W8",
+   "offset": 64128,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB0_C0_SCALE",
+   "offset": 73984,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB0_C0_BIAS",
+   "offset": 74160,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB0_C1_W8",
+   "offset": 74336,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB0_C1_SCALE",
+   "offset": 84192,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB0_C1_BIAS",
+   "offset": 84368,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB0_SCALE_F32",
+   "offset": 84544,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_TB1_C0_W8",
+   "offset": 84560,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB1_C0_SCALE",
+   "offset": 94416,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB1_C0_BIAS",
+   "offset": 94592,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB1_C1_W8",
+   "offset": 94768,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB1_C1_SCALE",
+   "offset": 104624,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB1_C1_BIAS",
+   "offset": 104800,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB1_SCALE_F32",
+   "offset": 104976,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_TB2_C0_W8",
+   "offset": 104992,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB2_C0_SCALE",
+   "offset": 114848,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB2_C0_BIAS",
+   "offset": 115024,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB2_C1_W8",
+   "offset": 115200,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_TB2_C1_SCALE",
+   "offset": 125056,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_TB2_C1_BIAS",
+   "offset": 125232,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_TB2_SCALE_F32",
+   "offset": 125408,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_FPROJ_W8",
+   "offset": 125424,
+   "bytes": 2112,
+   "kind": "q8_weight",
+   "in_flat": 47,
+   "n16": 48,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FPROJ_SCALE",
+   "offset": 127536,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FPROJ_BIAS",
+   "offset": 127712,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB0_C0_W8",
+   "offset": 127888,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB0_C0_SCALE",
+   "offset": 137744,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB0_C0_BIAS",
+   "offset": 137920,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB0_C1_W8",
+   "offset": 138096,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB0_C1_SCALE",
+   "offset": 147952,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB0_C1_BIAS",
+   "offset": 148128,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB0_SCALE_F32",
+   "offset": 148304,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_FB1_C0_W8",
+   "offset": 148320,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB1_C0_SCALE",
+   "offset": 158176,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB1_C0_BIAS",
+   "offset": 158352,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB1_C1_W8",
+   "offset": 158528,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB1_C1_SCALE",
+   "offset": 168384,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB1_C1_BIAS",
+   "offset": 168560,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB1_SCALE_F32",
+   "offset": 168736,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_FB2_C0_W8",
+   "offset": 168752,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB2_C0_SCALE",
+   "offset": 178608,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB2_C0_BIAS",
+   "offset": 178784,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB2_C1_W8",
+   "offset": 178960,
+   "bytes": 9856,
+   "kind": "q8_weight",
+   "in_flat": 220,
+   "n16": 224,
+   "out_ch": 44,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_FB2_C1_SCALE",
+   "offset": 188816,
+   "bytes": 176,
+   "kind": "scales",
+   "count": 44
+  },
+  {
+   "region": "AC_FB2_C1_BIAS",
+   "offset": 188992,
+   "bytes": 176,
+   "kind": "bias",
+   "count": 44
+  },
+  {
+   "region": "AC_FB2_SCALE_F32",
+   "offset": 189168,
+   "bytes": 4,
+   "kind": "f32",
+   "count": 1,
+   "shape": []
+  },
+  {
+   "region": "AC_OUT_W8",
+   "offset": 189184,
+   "bytes": 4800,
+   "kind": "q8_weight",
+   "in_flat": 44,
+   "n16": 48,
+   "out_ch": 100,
+   "zero_rows": 0
+  },
+  {
+   "region": "AC_OUT_SCALE",
+   "offset": 193984,
+   "bytes": 400,
+   "kind": "scales",
+   "count": 100
+  },
+  {
+   "region": "AC_OUT_BIAS",
+   "offset": 194384,
+   "bytes": 400,
+   "kind": "bias",
+   "count": 100
+  }
+ ],
+ "dec_regions": [
+  {
+   "region": "EMBED_W8",
+   "offset": 0,
+   "bytes": 33792,
+   "kind": "q8_weight",
+   "in_flat": 700,
+   "n16": 704,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "EMBED_SCALE",
+   "offset": 33792,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "EMBED_BIAS",
+   "offset": 33984,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "NOISE_W8",
+   "offset": 34176,
+   "bytes": 1536,
+   "kind": "q8_weight",
+   "in_flat": 28,
+   "n16": 32,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "NOISE_SCALE",
+   "offset": 35712,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "NOISE_BIAS",
+   "offset": 35904,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "NORM_W_F32",
+   "offset": 36096,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "NORM_B_F32",
+   "offset": 36288,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B0_DW_W_F32",
+   "offset": 36480,
+   "bytes": 1344,
+   "kind": "f32",
+   "count": 336,
+   "shape": [
+    48,
+    1,
+    7
+   ]
+  },
+  {
+   "region": "B0_DW_B_F32",
+   "offset": 37824,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B0_NORM_W_F32",
+   "offset": 38016,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B0_NORM_B_F32",
+   "offset": 38208,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B0_PW0_W8",
+   "offset": 38400,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 48,
+   "n16": 48,
+   "out_ch": 144,
+   "zero_rows": 0
+  },
+  {
+   "region": "B0_PW0_SCALE",
+   "offset": 45312,
+   "bytes": 576,
+   "kind": "scales",
+   "count": 144
+  },
+  {
+   "region": "B0_PW0_BIAS",
+   "offset": 45888,
+   "bytes": 576,
+   "kind": "bias",
+   "count": 144
+  },
+  {
+   "region": "B0_PW1_W8",
+   "offset": 46464,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 144,
+   "n16": 144,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "B0_PW1_SCALE",
+   "offset": 53376,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "B0_PW1_BIAS",
+   "offset": 53568,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "B0_GAMMA_F32",
+   "offset": 53760,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B1_DW_W_F32",
+   "offset": 53952,
+   "bytes": 1344,
+   "kind": "f32",
+   "count": 336,
+   "shape": [
+    48,
+    1,
+    7
+   ]
+  },
+  {
+   "region": "B1_DW_B_F32",
+   "offset": 55296,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B1_NORM_W_F32",
+   "offset": 55488,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B1_NORM_B_F32",
+   "offset": 55680,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B1_PW0_W8",
+   "offset": 55872,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 48,
+   "n16": 48,
+   "out_ch": 144,
+   "zero_rows": 0
+  },
+  {
+   "region": "B1_PW0_SCALE",
+   "offset": 62784,
+   "bytes": 576,
+   "kind": "scales",
+   "count": 144
+  },
+  {
+   "region": "B1_PW0_BIAS",
+   "offset": 63360,
+   "bytes": 576,
+   "kind": "bias",
+   "count": 144
+  },
+  {
+   "region": "B1_PW1_W8",
+   "offset": 63936,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 144,
+   "n16": 144,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "B1_PW1_SCALE",
+   "offset": 70848,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "B1_PW1_BIAS",
+   "offset": 71040,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "B1_GAMMA_F32",
+   "offset": 71232,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B2_DW_W_F32",
+   "offset": 71424,
+   "bytes": 1344,
+   "kind": "f32",
+   "count": 336,
+   "shape": [
+    48,
+    1,
+    7
+   ]
+  },
+  {
+   "region": "B2_DW_B_F32",
+   "offset": 72768,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B2_NORM_W_F32",
+   "offset": 72960,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B2_NORM_B_F32",
+   "offset": 73152,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B2_PW0_W8",
+   "offset": 73344,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 48,
+   "n16": 48,
+   "out_ch": 144,
+   "zero_rows": 0
+  },
+  {
+   "region": "B2_PW0_SCALE",
+   "offset": 80256,
+   "bytes": 576,
+   "kind": "scales",
+   "count": 144
+  },
+  {
+   "region": "B2_PW0_BIAS",
+   "offset": 80832,
+   "bytes": 576,
+   "kind": "bias",
+   "count": 144
+  },
+  {
+   "region": "B2_PW1_W8",
+   "offset": 81408,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 144,
+   "n16": 144,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "B2_PW1_SCALE",
+   "offset": 88320,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "B2_PW1_BIAS",
+   "offset": 88512,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "B2_GAMMA_F32",
+   "offset": 88704,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B3_DW_W_F32",
+   "offset": 88896,
+   "bytes": 1344,
+   "kind": "f32",
+   "count": 336,
+   "shape": [
+    48,
+    1,
+    7
+   ]
+  },
+  {
+   "region": "B3_DW_B_F32",
+   "offset": 90240,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B3_NORM_W_F32",
+   "offset": 90432,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B3_NORM_B_F32",
+   "offset": 90624,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "B3_PW0_W8",
+   "offset": 90816,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 48,
+   "n16": 48,
+   "out_ch": 144,
+   "zero_rows": 0
+  },
+  {
+   "region": "B3_PW0_SCALE",
+   "offset": 97728,
+   "bytes": 576,
+   "kind": "scales",
+   "count": 144
+  },
+  {
+   "region": "B3_PW0_BIAS",
+   "offset": 98304,
+   "bytes": 576,
+   "kind": "bias",
+   "count": 144
+  },
+  {
+   "region": "B3_PW1_W8",
+   "offset": 98880,
+   "bytes": 6912,
+   "kind": "q8_weight",
+   "in_flat": 144,
+   "n16": 144,
+   "out_ch": 48,
+   "zero_rows": 0
+  },
+  {
+   "region": "B3_PW1_SCALE",
+   "offset": 105792,
+   "bytes": 192,
+   "kind": "scales",
+   "count": 48
+  },
+  {
+   "region": "B3_PW1_BIAS",
+   "offset": 105984,
+   "bytes": 192,
+   "kind": "bias",
+   "count": 48
+  },
+  {
+   "region": "B3_GAMMA_F32",
+   "offset": 106176,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "FNORM_W_F32",
+   "offset": 106368,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "FNORM_B_F32",
+   "offset": 106560,
+   "bytes": 192,
+   "kind": "f32",
+   "count": 48,
+   "shape": [
+    48
+   ]
+  },
+  {
+   "region": "HEAD_W8",
+   "offset": 106752,
+   "bytes": 49248,
+   "kind": "q8_weight",
+   "in_flat": 48,
+   "n16": 48,
+   "out_ch": 1026,
+   "zero_rows": 0
+  },
+  {
+   "region": "HEAD_SCALE",
+   "offset": 156000,
+   "bytes": 4104,
+   "kind": "scales",
+   "count": 1026
+  },
+  {
+   "region": "HEAD_BIAS",
+   "offset": 160112,
+   "bytes": 4104,
+   "kind": "bias",
+   "count": 1026
+  }
+ ],
+ "reload_check": {
+  "q8_regions": 34,
+  "f32_regions": 35,
+  "summary": "34 int8 regions bit-identical to mcu_quant_sim, 35 f32 regions bit-identical to the checkpoints"
+ }
+}

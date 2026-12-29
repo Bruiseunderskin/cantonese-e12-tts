@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Local Cantonese TTS listening bench for comparing a teacher and the future ESP32-S3 student."
+    />
+    <title>聲谷 · Cantonese Sound Lab</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar shell">
+      <a class="brand" href="/" aria-label="聲谷首頁">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M7 27c4-11 9-17 15-17 5 0 7 6 4 12-3 5-8 9-14 12" />
+            <path d="M25 12c8 0 13 5 15 12-4 8-11 13-21 16" />
+            <circle cx="20" cy="25" r="2.2" />
+          </svg>
+        </span>
+        <span>
+          <strong>聲谷</strong>
+          <small>Cantonese Sound Lab</small>
+        </span>
+      </a>
+      <div class="local-pill">
+        <i></i>
+        <span>Local only</span>
+        <code>127.0.0.1</code>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Text → listening → judgment</p>
+          <h1>
+            <span>由文字，</span>
+            <span><em>試聽下一步</em>嘅</span>
+            <span>廣東話聲音。</span>
+          </h1>
+          <p class="lede">
+            今日先聽 Qwen teacher；細模型蒸餾完成後，同一頁會多一把
+            E12 student，可以用同一句做 A/B 對照。所有音頻都喺呢部機生成。
+          </p>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="sound-core">
+            <span>粵</span>
+          </div>
+          <div class="float-note note-one">tone</div>
+          <div class="float-note note-two">mel-100</div>
+          <div class="float-note note-three">24 kHz</div>
+        </div>
+      </section>
+
+      <section class="metric-strip" aria-label="系統狀態">
+        <article>
+          <span class="metric-label">Teacher</span>
+          <strong>1.7B</strong>
+          <small>quality oracle</small>
+        </article>
+        <article>
+          <span class="metric-label">Target</span>
+          <strong>294k</strong>
+          <small>ESP32-S3 student</small>
+        </article>
+        <article>
+          <span class="metric-label">Audio</span>
+          <strong>24 kHz</strong>
+          <small>local FLAC</small>
+        </article>
+        <article class="status-metric">
+          <span class="metric-label">Runtime</span>
+          <strong id="runtime-status"><i></i> Checking</strong>
+          <small>offline renderer</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <div class="studio-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 · Voice</p>
+              <h2>揀一把聲嚟聽</h2>
+            </div>
+            <p class="section-aside">Student adapter 已預留</p>
+          </div>
+          <div id="voice-list" class="voice-grid" aria-live="polite"></div>
+
+          <div class="divider"></div>
+
+          <div class="section-heading text-heading">
+            <div>
+              <p class="eyebrow">02 · Utterance</p>
+              <h2>輸入一句粵語</h2>
+            </div>
+            <p class="section-aside">建議 35 字以內</p>
+          </div>
+
+          <div class="phrase-row" aria-label="預設句子">
+            <button class="phrase-chip" type="button" data-preset="greeting">
+              日常
+            </button>
+            <button class="phrase-chip" type="button" data-preset="numbers">
+              數字・地方
+            </button>
+            <button class="phrase-chip" type="button" data-preset="switch">
+              粵英混讀
+            </button>
+            <button class="phrase-chip" type="button" data-preset="home">
+              家居指令
+            </button>
+          </div>
+
+          <form id="synthesis-form" novalidate>
+            <label class="sr-only" for="text-input">要生成的粵語文字</label>
+            <div class="text-shell">
+              <textarea
+                id="text-input"
+                name="text"
+                rows="4"
+                maxlength="35"
+                spellcheck="false"
+                placeholder="例如：今日天氣好好，我哋一齊去海邊睇日落啦。"
+              ></textarea>
+              <div class="text-tools">
+                <span id="char-count" class="count">0 / 35</span>
+                <button id="clear-text" class="text-button" type="button">清除</button>
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>進階設定</summary>
+              <div class="advanced-grid">
+                <label>
+                  <span>Seed</span>
+                  <input id="seed-input" type="number" min="0" value="20261226" />
+                </label>
+                <button id="reroll-seed" class="ghost-button" type="button">
+                  換一個 seed
+                </button>
+                <p>
+                  同一個 seed 喺同一 runtime 會重播同一 take，方便日後比較
+                  teacher 和 student。
+                </p>
+              </div>
+            </details>
+
+            <div class="action-row">
+              <button id="generate-button" class="primary-button" type="submit">
+                <span class="button-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+                <span class="button-copy">
+                  <strong>生成並播放</strong>
+                  <small>只喺本機運算</small>
+                </span>
+              </button>
+              <button id="cancel-button" class="cancel-button" type="button" hidden>
+                取消生成
+              </button>
+              <p id="form-hint" class="form-hint" aria-live="polite">
+                第一次生成會載入模型，大約需要 7–15 秒。
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="listening-card" aria-labelledby="listening-title">
+          <div class="listening-top">
+            <div>
+              <p class="eyebrow">03 · Listen</p>
+              <h2 id="listening-title">你聽到啲乜？</h2>
+            </div>
+            <span id="job-status-pill" class="status-pill idle">待命</span>
+          </div>
+
+          <div id="empty-player" class="empty-player">
+            <div class="wave-mark" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p>生成之後，音頻同 listening notes 會出現喺呢度。</p>
+          </div>
+
+          <div id="active-player" class="active-player" hidden>
+            <p id="active-text" class="active-text"></p>
+            <div class="audio-frame">
+              <audio id="audio-player" controls preload="metadata"></audio>
+            </div>
+            <div id="take-metadata" class="take-metadata"></div>
+            <div class="take-actions">
+              <a id="download-link" class="secondary-button" download>
+                下載 FLAC
+              </a>
+              <button id="replay-button" class="secondary-button" type="button">
+                再播一次
+              </button>
+            </div>
+            <div class="listening-note">
+              <span>Listening note</span>
+              <textarea
+                id="listening-note-input"
+                rows="2"
+                placeholder="例如：『鐵』聲調錯；尾字漏咗；English 部分自然。"
+              ></textarea>
+              <div id="flag-row" class="flag-row" aria-label="聲音問題標記">
+                <button type="button" data-flag="漏尾">漏尾</button>
+                <button type="button" data-flag="聲調">聲調</button>
+                <button type="button" data-flag="機械音">機械音</button>
+                <button type="button" data-flag="粵英混讀">粵英混讀</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="progress-panel" class="progress-panel" hidden>
+            <div class="progress-rings" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div>
+              <strong id="progress-title">準備模型</strong>
+              <p id="progress-detail">未離開呢部機。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">04 · Takes</p>
+            <h2>今次試聽紀錄</h2>
+          </div>
+          <p class="section-aside">錄音只保留到 server 關閉</p>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="history-empty">
+            <span>未有任何 take</span>
+            <p>生成第一句之後，可以喺度重播、下載同記低問題。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="target-note">
+        <div class="target-icon" aria-hidden="true">ESP</div>
+        <div>
+          <p class="eyebrow">Final destination</p>
+          <h2>由 host student 走到 ESP32-S3</h2>
+          <p>
+            呢個頁面試嘅係蒸餾後模型嘅 host 版本。當質素過關，同一份
+            duration／acoustic／decoder weights 會經 E12 exporter 轉成
+            int8，再放入 ESPHome component。
+          </p>
+        </div>
+        <div class="target-path">
+          <span>Qwen audio</span>
+          <b>→</b>
+          <span>E12 student</span>
+          <b>→</b>
+          <span>S3 + I2S</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell">
+      <p>聲谷 · local listening bench</p>
+      <p>Teacher 聲音只作合成資料及聆聽評估，最終 student 先係部署目標。</p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
