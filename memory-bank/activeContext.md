@@ -38,10 +38,10 @@
     Cantonese TTS projects are PC/server-class.
 - **Stage 2 M1–M5: COMPLETE — PASS (2026-12-30)** — `docs/stage2-m1-m5-report.md`.
   - M1: full app replaces speed-only build; boot heap_free 234,128/largest 172,032,
-    dict 245,288 B SHA-OK, arena pool **88,000 B** (capped; runtime peak 84,208),
+    dict 245,180 B SHA-OK, arena pool **88,000 B** (capped; runtime peak 84,208),
     PCM ring 10,240 samples (20,480 B), serial driver 1, WiFi STA 192.168.128.120.
   - M2: on-device G2P 8,000 chars + **7,000 phrase exceptions** (all true exceptions;
-    expanded from 5,000 per Wed) = 245,288 B, 1,896 syllables, sha256 `b6339af5…`;
+    expanded from 5,000 per Wed) = 245,180 B, 1,891 syllables, sha256 `9e54371d…`;
     oracle parity MATCH on 5 cases (incl 85-Han/348 tokens/unknown=8 ASCII skipped).
     ADR 0001 amended. Host oracle `scripts/g2p_reference.py`; generator
     `scripts/build_g2p_dict.py`; `requirements-g2p.txt`.
@@ -60,10 +60,14 @@
   - M5: final bench 5 sentences ×5 runs (null sink, on-device G2P, WiFi/website up):
     RTF median s1 0.2744, s2 0.2889, s3 0.2885, s4 0.2862, s5 0.2869; G2P 0.34–6.0 ms;
     first_pcm 102–254 ms; 25/25 `scalar=0`; arena_peak 84,208; bench heap_free 11,844/
-    min 11,380; PSRAM 8,311,868; raw log has 25 runs + 5 summaries.
+    min 11,268; PSRAM 8,300,240; raw log has 25 runs + 5 summaries.
   - Key fixes found on hardware: I2S task stack 2,560→3,584 (240-sample blocks);
     g2p decode scratch moved stack→PSRAM (HTTP 4KB stack crash on long API `say`);
     HTTP stack 4,096→5,120; arena cap 88,000 (was 98,704 starving bench 8KB stack).
+- Follow-up fix (2026-12-30): dinner sentence 12 clauses > old max 8 → 400; raised
+  `CFG_MAX_CLAUSES` to 24; dict selection fixed to HK/TW `s2hk`/`s2tw` and forces
+  `為吃説嚐`; final dict 245,180 B / sha `9e54371d`; `「」『』` ignored. M1–M5 commit
+  `0780632` was already pushed; follow-up fix to commit/push after verification.
 - Git: prior pushes `cf1df7b`, `8c051a4`, `08a0609`; M1–M5 changes uncommitted at
   session end; push next.
 
@@ -127,7 +131,7 @@
    `scripts/build_g2p_dict.py` (`/tmp/g2p-venv` or `requirements-g2p.txt`),
    `scripts/sync_wifi_secrets.py`; `~/.espressif/idf-env.json` v6.1 targets had
    `esp32s3` added locally (backup `.bak-stage2-idf61`).
-5. Git: prior pushes `cf1df7b`, `8c051a4`, `08a0609`; final M1–M5 commit/push pending
-   (see report + evidence). No secrets committed; vendor/build/secrets gitignored.
+5. Git: pushes `cf1df7b`, `8c051a4`, `08a0609`, `0780632`; follow-up dinner-sentence/dict fix
+   commit/push after verification. No secrets committed; vendor/build/secrets gitignored.
 
-*Last Updated: 2026-12-30 (Stage 2 M1–M5 complete; final commit/push pending)*
+*Last Updated: 2026-12-30 (Stage 2 M1–M5 complete + dinner-sentence/universal-dict follow-up committed/pushed)*

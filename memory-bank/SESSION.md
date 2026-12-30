@@ -193,7 +193,7 @@ later request ("universal ones").
 **Actions:**
 - Built `scripts/build_g2p_dict.py` from ToJyutping 3.3.0 data + E12 inventory; final
   dict `release/g2p-dict-v1/dict_v1.bin`: **8,000 chars + 7,000 phrase exceptions**,
-  1,896 syllables, **245,288 B** (all 7,000 selected phrases are true exceptions);
+  1,891 syllables, **245,180 B** (all 7,000 selected phrases are true exceptions);
   manifest + `firmware/main/g2p_format.h`/`g2p_inventory_v1.h`; BSD-2 licence copied.
   Initial version 5,000 phrases/193,768 B; expanded after Wed asked "more universal
   ones" + "what should be considered universal? how big": kept 8,000 common Traditional
@@ -230,12 +230,12 @@ later request ("universal ones").
 
 **Verified (final firmware, real hardware):**
 - Boot: IDF v6.1, heap_free 234,128/largest 172,032, PSRAM 8,388,608; model load
-  25,009 µs, dict 245,288 B load 16,950 µs SHA OK; meta match=1; arena 88,000;
+  25,009 µs, dict 245,180 B load 16,950 µs SHA OK; meta match=1; arena 88,000;
   PCM ring 20,480 B; boot heap_free 22,968; WiFi STA 192.168.128.120 PS off.
 - M2 parity: all 5 cases MATCH ids+Jyutping (22/42/48/75/348 tokens); sentence4
   unknown=8 (E S P 3 2 - S 3) logged+skipped; long 85-Han = 348 tokens, 91 chars.
 - M3: API 200/400/409/403 statuses all pass; 513 B oversize 400; mobile page 5,653 B,
-  Chromium 390×844 G2P preview works, status model/dict 245288 B shown; secrets 0 hits.
+  Chromium 390×844 G2P preview works, status model/dict 245180 B shown; secrets 0 hits.
 - M3/M4 streaming: long say 6 clauses/358 tokens first PCM 218.1 ms/audio 22.4533 s/
   playback 22.693 s/underruns 0; short 2 clauses/3.104 s first 177 ms/playback 3.299 s/
   underruns 0; ids path 6 tokens/0.5013 s/underruns 0; stop mid-play after 2 s
@@ -246,7 +246,7 @@ later request ("universal ones").
 - M5 final: s1–s5 tokens 10/48/43/75/348; RTF medians 0.2744/0.2889/0.2885/0.2862/
   0.2869 (min–max in report); G2P medians 344/1133/963/1979/6001 µs; first_ms 102.3/
   182.6/180.6/188.2/254.3; 25 runs `scalar=0`; arena_peak 84,208; heap during bench
-  11,844/min 11,380; PSRAM 8,311,868; 25 run lines + 5 summaries + done canceled=0.
+  11,844/min 11,268; PSRAM 8,300,240; 25 run lines + 5 summaries + done canceled=0.
 
 **Decisions:** Keep persistent arena capped 88,000 B; PCM ring 10,240 samples (427 ms)
 for smooth clauses; dict 8k chars/7k exceptions (ADR 0001 update); LAN-only web no auth;
@@ -255,3 +255,20 @@ hardware-tested; data A/B update, bad-OTA rollback test, fade acoustic measureme
 and STT/VAD/audio_in/dialogue remain out of scope/limits.
 
 **Status:** M1–M5 PASS; reports/evidence in working tree. Final commit/push still to do.
+
+
+## 2026-12-30 — Fix dinner sentence 400 + final dict universal glyph fix
+
+- Earlier M1–M5 commit `0780632` was already pushed; confirmed remote `origin/main` equals HEAD.
+- User reported `上星期晚，我第一次為女朋友準備晚餐。…最後，我們點了外賣。` → HTTP 400 `invalid_text`.
+- Root causes: 12 clauses > old `CFG_MAX_CLAUSES=8`; dict missed `為`/`吃` due `s2t` variants;
+  `説`/`嚐` not guaranteed; `「」` not ignored.
+- Fix: `CFG_MAX_CLAUSES 8→24`; generator uses `s2hk`/`s2tw` validity/weights and forces
+  `為吃説嚐`; ignore `「」『』`; dict final 8,000 chars/7,000 phrases = **245,180 B**, 1,891
+  syllables, sha `9e54371d…`; rebuild/flash app+dict.
+- Verified: `/api/g2p` 200 (100 chars, 358 tokens, unknown=[]); `/api/say` 200 clauses=12,
+  tokens=380, audio 24.064 s, first audio 182 ms, playback 24.265 s, underruns=0,
+  playback_rtf=1.0084. Parity 6/6 MATCH; M5 rerun final dict RTF medians
+  0.2762/0.2888/0.2875/0.2863/0.2870; 25/25 scalar=0; 25 runs+5 summaries.
+- Evidence refreshed: `stage2-m3-user-sentence-*`, API tests, boot/serial, meta write/match,
+  M2 parity, M5 bench; report/README/ADR/memory updated.

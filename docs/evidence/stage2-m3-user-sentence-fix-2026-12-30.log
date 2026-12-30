@@ -1,0 +1,28 @@
+   11420 [BOOT] stats reset
+[BOOT] stats reset
+>    11829 [G2P] clause=0 chars=5 tokens=19 unknown=0 jyutping=soeng6 sing1 kei4 maan5
+   11830 [G2P] clause=1 chars=13 tokens=51 unknown=0 jyutping=ngo5 dai6 jat1 ci3 wai6 neoi5 pang4 jau5 zeon2 bei6 maan5 caan1
+   11831 [G2P] clause=2 chars=12 tokens=47 unknown=0 jyutping=ngo5 zoi6 mong5 soeng6 zaau2 dou3 liu5 jat1 go3 sik6 pou2
+   11832 [G2P] clause=3 chars=7 tokens=27 unknown=0 jyutping=hon3 hei2 loi4 han2 gaan2 daan1
+   11832 [G2P] clause=4 chars=3 tokens=11 unknown=0 jyutping=bat1 gwo3
+   11832 [G2P] clause=5 chars=7 tokens=27 unknown=0 jyutping=ngo5 baa2 tong4 dong3 sing4 jim4
+   11833 [G2P] clause=6 chars=15 tokens=59 unknown=0 jyutping=ji4 ce2 fong3 liu5 loeng5 daai6 si4 neoi5 pang4 jau5 soeng4 liu5 jat1 hau2
+   11834 [G2P] clause=7 chars=6 tokens=23 unknown=0 jyutping=zing6 liu5 jat1 wui6 ji4
+   11834 [G2P] clause=8 chars=7 tokens=27 unknown=0 jyutping=jin4 hau6 jing6 zan1 dei6 syut3
+   11835 [G2P] clause=9 chars=13 tokens=51 unknown=0 jyutping=ze5 si6 ngo5 hek3 gwo3 zeoi3 tim4 dik1 faan1 ke2 caau2 daan2
+   11835 [G2P] clause=10 chars=3 tokens=11 unknown=0 jyutping=zeoi3 hau6
+   11836 [G2P] clause=11 chars=7 tokens=27 unknown=0 jyutping=ngo5 mun4 dim2 liu5 ngoi6 maai6
+   12770 [TTS] clause id=1 1/12 tokens=19 frames=117 samples=29696 synth_us=933120 first_pcm_ms=181.6 simd=25699584 scalar=0
+   15770 [TTS] clause id=1 2/12 tokens=51 frames=282 samples=71936 synth_us=2999415 first_pcm_ms=185.8 simd=72506784 scalar=0
+   18760 [TTS] clause id=1 3/12 tokens=47 frames=281 samples=71680 synth_us=2989429 first_pcm_ms=183.5 simd=71837952 scalar=0
+   20440 [TTS] clause id=1 4/12 tokens=27 frames=159 samples=40448 synth_us=1679423 first_pcm_ms=177.2 simd=39988608 scalar=0
+   21210 [TTS] clause id=1 5/12 tokens=11 frames=73 samples=18432 synth_us=769423 first_pcm_ms=104.5 simd=15962496 scalar=0
+   23180 [TTS] clause id=1 6/12 tokens=27 frames=186 samples=47360 synth_us=1969426 first_pcm_ms=178.2 simd=45611808 scalar=0
+   26780 [TTS] clause id=1 7/12 tokens=59 frames=338 samples=86272 synth_us=3599432 first_pcm_ms=192.8 simd=85021856 scalar=0
+   28050 [TTS] clause id=1 8/12 tokens=23 frames=120 samples=30464 synth_us=1269425 first_pcm_ms=155.6 simd=26655648 scalar=0
+   29840 [TTS] clause id=1 9/12 tokens=27 frames=169 samples=43008 synth_us=1789432 first_pcm_ms=177.2 simd=41986560 scalar=0
+   33030 [TTS] clause id=1 10/12 tokens=51 frames=300 samples=76544 synth_us=3189441 first_pcm_ms=184.5 simd=76195744 scalar=0
+   33880 [TTS] clause id=1 11/12 tokens=11 frames=81 samples=20480 synth_us=849428 first_pcm_ms=112.3 simd=17609856 scalar=0
+   35600 [TTS] clause id=1 12/12 tokens=27 frames=162 samples=41216 synth_us=1719445 first_pcm_ms=177.4 simd=40483872 scalar=0
+   36098 [I2S] done id=1 first_audio_us=182266 playback_us=24262102 played=577536 underruns=0
+   36102 [TTS] done id=1 audio_s=24.0640 playback_ms=24265 first_audio_ms=182 playback_rtf=1.0084 underruns=0

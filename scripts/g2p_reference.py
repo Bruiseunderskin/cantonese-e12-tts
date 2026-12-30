@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DICT = ROOT / "release/g2p-dict-v1/dict_v1.bin"
 INV = ROOT / "distillation/cantonese-token-inventory-v1.json"
 PUNCT = {",":5,"，":5,":":5,"：":5,"、":5,".":6,"。":6,"?":7,"？":7,"!":8,"！":8,";":9,"；":9}
-IGNORED = set(" \t\r\n\"'“”‘’()（）[]【】《》\ufffc")
+IGNORED = set(" \t\r\n\"'“”‘’()（）[]【】《》「」『』\ufffc")
 class Dict:
     def __init__(self, path=DICT, inv=INV):
         b = path.read_bytes(); h = struct.unpack_from("<14I", b, 0)

@@ -51,10 +51,18 @@ def split_syllable(s: str, front: CantoneseFrontend) -> tuple[int, int, int]:
 
 def main() -> int:
     front = CantoneseFrontend()
-    t2s, s2t = OpenCC("t2s"), OpenCC("s2t")
-    def is_trad(c: str) -> bool:
-        a, b = t2s.convert(c), s2t.convert(c)
-        return len(a) == 1 and len(b) == 1 and (a != c or b == c)
+    t2s, s2hk, s2tw = OpenCC("t2s"), OpenCC("s2hk"), OpenCC("s2tw")
+    valid_cache: dict[str, bool] = {}
+    def is_valid_char(c: str) -> bool:
+        """Accept HK/TW traditional forms and shared/changed glyphs; reject simplified-only."""
+        v = valid_cache.get(c)
+        if v is not None:
+            return v
+        a = t2s.convert(c)
+        b = s2hk.convert(c)
+        v = len(a) == 1 and len(b) == 1 and (b == c or a != c)
+        valid_cache[c] = v
+        return v
     def is_cjk(c: str) -> bool:
         o = ord(c)
         return 0x3400 <= o <= 0x4dbf or 0x4e00 <= o <= 0x9fff or 0xf900 <= o <= 0xfaff or 0x20000 <= o <= 0x323af
@@ -69,19 +77,22 @@ def main() -> int:
         for ch, child in n.items():
             if ch not in ("v", "m"): walk(child, path + ch)
     walk(root, "")
-    allowed_chars = {c: s for c, s in chars.items() if is_cjk(c) and is_trad(c) and all(syl_ok(x, front) for x in s)}
-    allowed_phrases = {p: s for p, s in phrases.items() if 2 <= len(p) <= 6 and all(is_cjk(c) and is_trad(c) for c in p) and len(s) <= 8 and all(syl_ok(x, front) for x in s)}
+    allowed_chars = {c: s for c, s in chars.items() if is_cjk(c) and is_valid_char(c) and all(syl_ok(x, front) for x in s)}
+    allowed_phrases = {p: s for p, s in phrases.items() if 2 <= len(p) <= 6 and all(is_cjk(c) and is_valid_char(c) for c in p) and len(s) <= 8 and all(syl_ok(x, front) for x in s)}
     # Character ranking: wordfreq top words (offline ranking only) + forced chars + Cantonese common.
     weights: dict[str, float] = {}
     for w in top_n_list("zh", 100000):
         z = zipf_frequency(w, "zh")
         if z <= 0: continue
-        tw = s2t.convert(w)
         wt = 10 ** (z - 8)
-        for c in set(tw):
-            if c in allowed_chars: weights[c] = weights.get(c, 0.0) + wt
+        # s2hk/s2tw keep common shared glyphs (吃) and standard forms (為),
+        # unlike s2t which can prefer obscure variants (喫/爲).
+        for tw in {s2hk.convert(w), s2tw.convert(w)}:
+            for c in set(tw):
+                if c in allowed_chars: weights[c] = weights.get(c, 0.0) + wt
     forced = set(c for t in PRIORITY for c in t if c in allowed_chars)
     forced.update(c for c in CANTONESE_COMMON if c in allowed_chars)
+    forced.update(c for c in "為吃説嚐" if c in allowed_chars)
     ranked = sorted(allowed_chars, key=lambda c: (-weights.get(c, 0.0), c))
     sel_chars = set(forced)
     for c in ranked:
@@ -190,7 +201,7 @@ def main() -> int:
                 "format_version": 1, "token_version": 1, "chars": len(sel_chars), "phrases": len(sel_phrases), "syllables": len(syl_set),
                 "bytes": total, "sha256": hashlib.sha256(bytes(sections)).hexdigest(), "phrase_exceptions": sum(1 for p, syl in sel_phrases if syl != [s for c in p for s in allowed_chars[c]]),
                 "ranking_note": "wordfreq 0.x offline ranking only; not redistributed",
-                "universal_scope": "8000 traditional CJK chars (modern zh wordfreq + Cantonese colloquial + forced); true phrase exceptions ranked by wordfreq + forced; excludes Simplified/English/digits/rare Ext-B variants; <=252KiB safety margin"}
+                "universal_scope": "8000 HK/TW traditional common chars (wordfreq zh converted via s2hk/s2tw + Cantonese colloquial + forced); true phrase exceptions ranked by wordfreq + forced; excludes simplified-only/English/digits; <=252KiB safety margin"}
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
     return 0

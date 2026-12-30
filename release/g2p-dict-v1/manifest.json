@@ -6,10 +6,10 @@
   "token_version": 1,
   "chars": 8000,
   "phrases": 7000,
-  "syllables": 1896,
-  "bytes": 245288,
-  "sha256": "b6339af5e535360ed3e7c206f1c222aab90d93e0046385f2b464153b49823c8c",
+  "syllables": 1891,
+  "bytes": 245180,
+  "sha256": "9e54371d9a4d17e0ad6951a1ea4aeec5bbf51d71857de5dc3402a837a0ec10d1",
   "phrase_exceptions": 7000,
   "ranking_note": "wordfreq 0.x offline ranking only; not redistributed",
-  "universal_scope": "8000 traditional CJK chars (modern zh wordfreq + Cantonese colloquial + forced); true phrase exceptions ranked by wordfreq + forced; excludes Simplified/English/digits/rare Ext-B variants; <=252KiB safety margin"
+  "universal_scope": "8000 HK/TW traditional common chars (wordfreq zh converted via s2hk/s2tw + Cantonese colloquial + forced); true phrase exceptions ranked by wordfreq + forced; excludes simplified-only/English/digits; <=252KiB safety margin"
 }

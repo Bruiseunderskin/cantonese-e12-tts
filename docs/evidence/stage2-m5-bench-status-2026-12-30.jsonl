@@ -1,25 +1,25 @@
-{"phase": "before", "t": 0.5, "status": {"ok": true, "state": "bench", "busy": true, "active_req": 0, "queue": 0, "ring": 0, "volume": 30, "model_version": 1, "token_version": 1, "dict_format": 1, "dict_bytes": 245288, "heap_free": 11496, "heap_min": 11404, "psram_free": 8303792, "wifi_mode": "sta", "wifi_ip": "192.168.128.120", "requests": 0, "completed": 0, "canceled": 0, "errors": 0, "unknown_total": 0, "last_tokens": 0, "last_clauses": 0, "last_audio_s": 0.0, "last_rtf": 0.0, "last_first_audio_ms": 0, "last_playback_ms": 0, "last_g2p_us": 0, "underruns": 0, "bench_running": true, "bench_done": false}}
-{"phase": "during", "t": 2.6, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 4.6, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 6.64, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 8.68, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 10.7, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 12.76, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 14.8, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 16.81, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 18.84, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 20.89, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 22.91, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 24.93, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 26.97, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 29.0, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 31.04, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 33.05, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 35.09, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 37.13, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 39.15, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 41.16, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 43.19, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 45.22, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8303792}
-{"phase": "during", "t": 47.22, "state": "idle", "bench_running": false, "bench_done": true, "heap_free": 19796, "psram_free": 8310196}
-{"phase": "after", "t": 47.77, "status": {"ok": true, "state": "idle", "busy": false, "active_req": 0, "queue": 0, "ring": 0, "volume": 30, "model_version": 1, "token_version": 1, "dict_format": 1, "dict_bytes": 245288, "heap_free": 19796, "heap_min": 11380, "psram_free": 8310196, "wifi_mode": "sta", "wifi_ip": "192.168.128.120", "requests": 0, "completed": 0, "canceled": 0, "errors": 0, "unknown_total": 0, "last_tokens": 0, "last_clauses": 0, "last_audio_s": 0.0, "last_rtf": 0.0, "last_first_audio_ms": 0, "last_playback_ms": 0, "last_g2p_us": 0, "underruns": 0, "bench_running": false, "bench_done": true}}
+{"phase": "before", "t": 0.46, "status": {"ok": true, "state": "bench", "busy": true, "active_req": 0, "queue": 0, "ring": 0, "volume": 30, "model_version": 1, "token_version": 1, "dict_format": 1, "dict_bytes": 245180, "heap_free": 11496, "heap_min": 11268, "psram_free": 8292144, "wifi_mode": "sta", "wifi_ip": "192.168.128.120", "requests": 0, "completed": 0, "canceled": 0, "errors": 0, "unknown_total": 0, "last_tokens": 0, "last_clauses": 0, "last_audio_s": 0.0, "last_rtf": 0.0, "last_first_audio_ms": 0, "last_playback_ms": 0, "last_g2p_us": 0, "underruns": 0, "bench_running": true, "bench_done": false}}
+{"phase": "during", "t": 2.52, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292144}
+{"phase": "during", "t": 4.55, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292144}
+{"phase": "during", "t": 6.57, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 8.62, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8290604}
+{"phase": "during", "t": 10.67, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 12.68, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 14.7, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8290388}
+{"phase": "during", "t": 16.73, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8289044}
+{"phase": "during", "t": 18.73, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8290592}
+{"phase": "during", "t": 20.75, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 22.76, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8290604}
+{"phase": "during", "t": 24.77, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 26.78, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 28.79, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 30.82, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 32.85, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8290604}
+{"phase": "during", "t": 34.89, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 36.93, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 38.95, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 40.98, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292164}
+{"phase": "during", "t": 43.0, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 45.03, "state": "bench", "bench_running": true, "bench_done": false, "heap_free": 11496, "psram_free": 8292152}
+{"phase": "during", "t": 47.03, "state": "idle", "bench_running": false, "bench_done": true, "heap_free": 19796, "psram_free": 8298556}
+{"phase": "after", "t": 47.71, "status": {"ok": true, "state": "idle", "busy": false, "active_req": 0, "queue": 0, "ring": 0, "volume": 30, "model_version": 1, "token_version": 1, "dict_format": 1, "dict_bytes": 245180, "heap_free": 19796, "heap_min": 11268, "psram_free": 8298568, "wifi_mode": "sta", "wifi_ip": "192.168.128.120", "requests": 0, "completed": 0, "canceled": 0, "errors": 0, "unknown_total": 0, "last_tokens": 0, "last_clauses": 0, "last_audio_s": 0.0, "last_rtf": 0.0, "last_first_audio_ms": 0, "last_playback_ms": 0, "last_g2p_us": 0, "underruns": 0, "bench_running": false, "bench_done": true}}

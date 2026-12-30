@@ -10,6 +10,7 @@
 - 第一版只支援繁體中文、廣東話口語字同標點；英文、數字、簡體字當 unknown，記錄並跳過，唔估讀音。
 - 字典第一版 8,000 字加 7,000 詞組例外，上限 252KB（partition 256KB，留 10KB 邊界）。
 - 2026-12-30 按 Wed 要求擴充「通用」詞組例外：由 5,000 增至 7,000；8,000 字不變。
+- 字形以香港／台灣通用繁體為準（OpenCC `s2hk`/`s2tw` 排名）；排除 simplified-only；「」『』視為 ignored 標點。
 - TTS model 目標約 2MB；RTF 接近 1 就停放大。
 - 未知字、TTS busy、I2S underrun 全部要 log，唔准 crash 或靜默失敗。
 

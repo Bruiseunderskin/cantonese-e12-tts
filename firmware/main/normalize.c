@@ -51,7 +51,7 @@ bool norm_is_ignored(uint32_t cp) {
         case 0x201C: case 0x201D: case 0x2018: case 0x2019:
         case '(': case ')': case 0xFF08: case 0xFF09:
         case '[': case ']': case 0x3010: case 0x3011:
-        case 0x300A: case 0x300B: case 0xFFFC: return true;
+        case 0x300A: case 0x300B: case 0x300C: case 0x300D: case 0x300E: case 0x300F: case 0xFFFC: return true;
         default: return false;
     }
 }

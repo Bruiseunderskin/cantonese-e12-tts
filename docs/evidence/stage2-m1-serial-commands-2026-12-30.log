@@ -7,10 +7,10 @@ I (30) boot: End of partition table
 I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0b0020 size=28eech (167660) map
 I (61) esp_image: segment 1: paddr=00048f14 vaddr=3fc99a00 size=05648h ( 22088) load
 I (66) esp_image: segment 2: paddr=0004e564 vaddr=40374000 size=01ab4h (  6836) load
-I (68) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=a23cch (664524) map
-I (190) esp_image: segment 4: paddr=000f23f4 vaddr=40375ab4 size=13e84h ( 81540) load
-I (209) esp_image: segment 5: paddr=00106280 vaddr=50000000 size=00024h (    36) load
-I (219) boot: Loaded app from partition at offset 0x20000
+I (68) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=a23b4h (664500) map
+I (190) esp_image: segment 4: paddr=000f23dc vaddr=40375ab4 size=13e84h ( 81540) load
+I (209) esp_image: segment 5: paddr=00106268 vaddr=50000000 size=00024h (    36) load
+I (218) boot: Loaded app from partition at offset 0x20000
 I (219) boot: Disabling RNG early entropy source...
 I (220) octal_psram: vendor id    : 0x0d (AP)
 I (220) octal_psram: dev id       : 0x02 (generation 3)
@@ -32,9 +32,9 @@ I (646) cpu_start: Pro cpu start user code
 I (646) cpu_start: cpu freq: 240000000 Hz
 I (646) app_init: Application information:
 I (646) app_init: Project name:     cantonese-e12-s3
-I (646) app_init: App version:      v0.1.0-friend-test-3-g08a0609-d
-I (646) app_init: Compile time:     Dec 30 2026 16:19:44
-I (647) app_init: ELF file SHA256:  aa854fd20...
+I (646) app_init: App version:      v0.1.0-friend-test-4-g0780632-d
+I (646) app_init: Compile time:     Dec 30 2026 16:52:02
+I (646) app_init: ELF file SHA256:  63d68204a...
 I (647) app_init: ESP-IDF:          v6.1
 I (647) efuse_init: Min chip rev:     v0.0
 I (647) efuse_init: Max chip rev:     v0.99 
@@ -56,32 +56,30 @@ I (652) main_task: Calling app_main()
        4 [BOOT] idf=v6.1 target=esp32s3 reset_reason=11 heap_free=234128 heap_largest=172032 psram=8388608
        4 [BOOT] chip=esp32s3 cores=2 rev=2 cpu=240MHz flash=16MB pins bclk=15 ws=16 dout=7 volume=30
        5 [BOOT] ota rollback=enabled partition=app0 state=2
-I (679) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25009
-      48 [MEM] dict addr=0xc20000 mmap=262144 chars=8000 phrases=7000 syls=1896 bytes=245288 tokens=1 sha256_ok=1 load_us=16952
+I (679) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25020
+      48 [MEM] dict addr=0xc20000 mmap=262144 chars=8000 phrases=7000 syls=1891 bytes=245180 tokens=1 sha256_ok=1 load_us=16995
       49 [MEM] meta match=1 model_v=1 dict_fmt=1
 W (714) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
 I (715) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
-    1893 [BOOT] wifi state=on mode=sta ip=192.168.128.120 power_save=0
-    1894 [MEM] arena_pool bytes=88000 internal=1 free_after=67372 largest_after=31744
-    1894 [MEM] pcm_ring bytes=20480 free_internal=46888
-    1895 [I2S] init bclk=15 ws=16 dout=7 rate=24000 bits=16 mono=1 dma=6x240 volume=30
-    1896 [BOOT] tts task core=1 prio=6 stack=8192 queue=8
-    1899 [WEB] http server started port=80 routes=7
-    1900 [BOOT] boot complete wifi_mode=sta ip=192.168.128.120 heap_free=22968 heap_min=22968 psram_free=8312548
-    1900 [BOOT] serial driver=1
+    1818 [BOOT] wifi state=on mode=sta ip=192.168.128.120 power_save=0
+    1818 [MEM] arena_pool bytes=88000 internal=1 free_after=67372 largest_after=31744
+    1819 [MEM] pcm_ring bytes=20480 free_internal=46888
+    1820 [I2S] init bclk=15 ws=16 dout=7 rate=24000 bits=16 mono=1 dma=6x240 volume=30
+    1821 [BOOT] tts task core=1 prio=6 stack=8192 queue=24
+    1824 [WEB] http server started port=80 routes=7
+    1825 [BOOT] boot complete wifi_mode=sta ip=192.168.128.120 heap_free=22968 heap_min=22968 psram_free=8300900
+    1826 [BOOT] serial driver=1
 [BOOT] ready (type help)
 > commands: help status mem say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off
-> [BOOT] fw=stage2-m1-m5 idf=v6.1 model_v=1 token_v=1 dict_fmt=1 dict_bytes=245288
-> [MEM] model front=194784 dec=164224 hash_ok=1 format=1 model=1 tokens=1 load_us=25009
-[MEM] dict bytes=245288 sha256_ok=1
->     4702 [MEM] heap_free=20144 heap_min=19688 heap_largest=12288 psram_free=8311868 psram_largest=8257536 arena_bytes=88000 arena_peak=0 stack_main=6404
-[MEM] heap_free=20144 heap_min=19688 psram_free=8311868 arena=88000 peak=0
+> [BOOT] fw=stage2-m1-m5 idf=v6.1 model_v=1 token_v=1 dict_fmt=1 dict_bytes=245180
+> [MEM] model front=194784 dec=164224 hash_ok=1 format=1 model=1 tokens=1 load_us=25020
+[MEM] dict bytes=245180 sha256_ok=1
+>     4364 [MEM] heap_free=20144 heap_min=19680 heap_largest=11776 psram_free=8300220 psram_largest=8257536 arena_bytes=88000 arena_peak=0 stack_main=6260
+[MEM] heap_free=20144 heap_min=19680 psram_free=8300220 arena=88000 peak=0
 > [BOOT] wifi mode=sta ip=192.168.128.120
->     6400 [I2S] volume=30
+>     5857 [I2S] volume=30
 [I2S] volume=30
 > [I2S] volume=30
-> [BOOT] log_level=warn
-> [BOOT] log_level=info
 > [G2P] chars=5 tokens=22 syllables=5 unknown=0
 [G2P] jyutping=do1 ze6 gam3 do1 wai6
 [G2P] ids=1,15,60,84,4,26,48,89,4,19,42,86,4,15,60,84,4,25,40,89,4,2
@@ -93,14 +91,14 @@ I (715) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
 [G2P] jyutping=gam1 jat6 tin1 hei3 hou2 hou2 ngo5 dei6 heoi3 jam2 caa4
 [G2P] ids=1,19,42,84,4,29,46,89,4,16,55,84,4,22,49,86,4,22,62,85,4,22,62,85,
        4,5,21,60,88,4,15,49,89,4,22,76,86,4,29,42,85,4,27,30,87,4,6,2
->    12521 [G2P] unknown codepoint U+0045 skipped
-   12521 [G2P] unknown codepoint U+0053 skipped
-   12521 [G2P] unknown codepoint U+0050 skipped
-   12521 [G2P] unknown codepoint U+0033 skipped
-   12521 [G2P] unknown codepoint U+0032 skipped
-   12522 [G2P] unknown codepoint U+002D skipped
-   12522 [G2P] unknown codepoint U+0053 skipped
-   12522 [G2P] unknown codepoint U+0033 skipped
+>    10955 [G2P] unknown codepoint U+0045 skipped
+   10956 [G2P] unknown codepoint U+0053 skipped
+   10956 [G2P] unknown codepoint U+0050 skipped
+   10956 [G2P] unknown codepoint U+0033 skipped
+   10956 [G2P] unknown codepoint U+0032 skipped
+   10956 [G2P] unknown codepoint U+002D skipped
+   10956 [G2P] unknown codepoint U+0053 skipped
+   10957 [G2P] unknown codepoint U+0033 skipped
 [G2P] chars=29 tokens=75 syllables=18 unknown=8
 [G2P] jyutping=ngo5 ji4 gaa1 caak1 si3 gan2 soeng6 min6 ge3 gwong2 dung1 waa2 jyu5 jam1 hap6 sing4 cuk1 dou6
 [G2P] ids=1,21,60,88,4,29,52,87,4,19,30,84,4,27,38,84,4,28,52,86,4,19,43,85,
@@ -108,23 +106,22 @@ I (715) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
        4,29,79,88,4,29,42,84,4,22,45,89,4,28,56,87,4,27,72,84,4,15,62,89,
        4,6,2
 [G2P] unknown=U+0045,U+0053,U+0050,U+0033,U+0032,U+002D
-> [TTS] invalid input (UTF-8/empty/length)
->    15488 [TTS] enqueue id=1 clauses=1 tokens=6 unknown=0 g2p_us=0
-   15488 [TTS] input source=serial ids n=6
+>    12181 [TTS] enqueue id=1 clauses=1 tokens=6 unknown=0 g2p_us=0
+   12181 [TTS] input source=serial ids n=6
 [TTS] ids accepted id=1 tokens=6
->    15652 [TTS] clause id=1 1/1 tokens=6 frames=48 samples=12032 synth_us=164018 first_pcm_ms=101.0 simd=10391616 scalar=0
-   16116 [I2S] done id=1 first_audio_us=102062 playback_us=627877 played=12032 underruns=0
-   16148 [TTS] done id=1 audio_s=0.5013 playback_ms=660 first_audio_ms=102 playback_rtf=1.3173 underruns=0
-   22355 [G2P] clause=0 chars=7 tokens=27 unknown=0 jyutping=gam1 jat6 tin1 hei3 hou2 hou2
-   22356 [G2P] clause=1 chars=6 tokens=23 unknown=0 jyutping=ngo5 dei6 heoi3 jam2 caa4
-   22356 [TTS] input source=serial text="今日天氣好好，我哋去飲茶。"
-   22356 [TTS] enqueue id=2 clauses=2 tokens=50 unknown=0 g2p_us=1115
+>    12345 [TTS] clause id=1 1/1 tokens=6 frames=48 samples=12032 synth_us=164431 first_pcm_ms=101.5 simd=10391616 scalar=0
+   12810 [I2S] done id=1 first_audio_us=102126 playback_us=628951 played=12032 underruns=0
+   12903 [TTS] done id=1 audio_s=0.5013 playback_ms=722 first_audio_ms=102 playback_rtf=1.4411 underruns=0
+   19036 [G2P] clause=0 chars=7 tokens=27 unknown=0 jyutping=gam1 jat6 tin1 hei3 hou2 hou2
+   19037 [G2P] clause=1 chars=6 tokens=23 unknown=0 jyutping=ngo5 dei6 heoi3 jam2 caa4
+   19037 [TTS] input source=serial text="今日天氣好好，我哋去飲茶。"
+   19038 [TTS] enqueue id=2 clauses=2 tokens=50 unknown=0 g2p_us=1163
 [TTS] accepted id=2 clauses=2 tokens=50 unknown=0
->    23746 [TTS] clause id=2 1/2 tokens=27 frames=160 samples=40704 synth_us=1388758 first_pcm_ms=176.8 simd=40133280 scalar=0
-   25156 [TTS] clause id=2 2/2 tokens=23 frames=133 samples=33792 synth_us=1409441 first_pcm_ms=167.4 simd=32692224 scalar=0
-   25656 [I2S] done id=2 first_audio_us=177234 playback_us=3299054 played=74496 underruns=0
-   25697 [TTS] done id=2 audio_s=3.1040 playback_ms=3340 first_audio_ms=177 playback_rtf=1.0762 underruns=0
-   25749 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=20144 heap_min=19688 psram_free=8311868 req=2 done=2 cancel=0 underruns=0 last_rtf=1.0762 first_audio_ms=177
-[BOOT] status_check wifi=sta ip=192.168.128.120 heap=20144 psram=8311868 queue=0
->    26577 [BOOT] stats reset
-[BOOT] stats reset
+>    20431 [TTS] clause id=2 1/2 tokens=27 frames=160 samples=40704 synth_us=1392301 first_pcm_ms=177.3 simd=40133280 scalar=0
+   21841 [TTS] clause id=2 2/2 tokens=23 frames=133 samples=33792 synth_us=1409443 first_pcm_ms=167.3 simd=32692224 scalar=0
+   22340 [I2S] done id=2 first_audio_us=177930 playback_us=3301766 played=74496 underruns=0
+   22438 [TTS] done id=2 audio_s=3.1040 playback_ms=3400 first_audio_ms=177 playback_rtf=1.0955 underruns=0
+   22488 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=20144 heap_min=19304 psram_free=8300220 req=2 done=2 cancel=0 underruns=0 last_rtf=1.0955 first_audio_ms=177
+[BOOT] status_check wifi=sta ip=192.168.128.120 heap=20144 psram=8300220 queue=0
+   22488 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=20144 heap_min=19304 psram_free=8300220 req=2 done=2 cancel=0 underruns=0 last_rtf=1.0955 first_audio_ms=177
+[BOOT] status_check wifi=sta ip=192.168.128.120 heap=20144 psram=8300220 queue=0

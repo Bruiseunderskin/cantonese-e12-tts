@@ -16,7 +16,7 @@ known limitations.
 | `main/app_main.c` | boot, OTA validity, model/dict load, meta, WiFi STA/AP fallback, tasks, serial console |
 | `main/config.h` | pins, ring/task sizes, timeouts, volume default (30%) |
 | `main/log_ring.{c,h}` | non-blocking structured log ring drained on Core0 |
-| `main/normalize.{c,h}` | strict UTF-8 validation + bounded clause splitting (≤8 clauses, ≤40 cps hard split) |
+| `main/normalize.{c,h}` | strict UTF-8 validation + bounded clause splitting (≤24 clauses, ≤40 cps hard split) |
 | `main/dict.{c,h}` | `dict` partition mmap + bounds/version/SHA-256 validation + lookups |
 | `main/g2p.{c,h}` | on-device Cantonese G2P (longest phrase then char; punctuation; unknown log+skip) |
 | `main/pcm_ring.{c,h}` | internal-SRAM SPSC PCM ring (10,240 samples / 427 ms, 20,480 B) |
@@ -42,7 +42,7 @@ SSL_CERT_FILE=/etc/ssl/cert.pem python3 scripts/bootstrap.py --no-vocos --vendor
 python3 scripts/build_model_partition.py          # model partition image
 python3 scripts/sync_wifi_secrets.py              # gitignored secrets_wifi.h (SSID/pass/AP password; values never printed)
 python3 -m venv /tmp/g2p-venv && /tmp/g2p-venv/bin/pip install -r requirements-g2p.txt
-/tmp/g2p-venv/bin/python scripts/build_g2p_dict.py  # dict_v1.bin (245,288 B) + manifest + generated headers
+/tmp/g2p-venv/bin/python scripts/build_g2p_dict.py  # dict_v1.bin (245,180 B) + manifest + generated headers
 ```
 
 IDF v6.1 environment (the local `~/.espressif/idf-env.json` was patched to add
@@ -119,6 +119,9 @@ expose to untrusted networks. Logs/API/site never contain WiFi/AP/API secrets.
   (`docs/evidence/stage2-m2-g2p-parity-*`).
 - `docs/evidence/stage2-m3-api-tests-2026-12-30.log` — HTTP status codes, UTF-8 rejection,
   busy 409, cross-origin 403, volume edge cases.
+- `docs/evidence/stage2-m3-user-sentence-fix-2026-12-30.log` / `.json` — 12-clause,
+  100-char sentence: 200, unknown 0, 24.064 s audio, 0 underruns (fixes old 8-clause limit
+  and missing 為/吃 glyphs).
 - `docs/evidence/stage2-m4-*` — long clause streaming, stop mid-play, WiFi off/reboot
   recovery, meta erase/rewrite/read, boot/serial logs.
 - `docs/evidence/stage2-m5-bench-serial-2026-12-30.log` + `stage2-m5-summary-2026-12-30.json`
