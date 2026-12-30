@@ -32,3 +32,17 @@
 - Raw audio must stay on device by default; cloud LLM receives recognised text only (`docs/stt-plan/adr/0007-privacy-dialogue-boundary.md`).
 - Teacher-generated labels are derived data; check teacher licence/output rights before committing to a product track.
 - This ledger records evidence status, not legal advice; unclear rows stay excluded.
+
+## 2026-12-30 更新：Self-use posture
+
+Wed confirmed this effort is **personal self-use only** (non-commercial, no product, no publication/rehosting).
+This lowers commercial/NC risk but does **not** waive dataset terms:
+
+- **Common Voice `yue`**: still download only through Mozilla Data Collective (validated email/no-share), never mirror/rehost; age/consent and speaker-identification rules still apply.
+- **MCE**: original Whisper_MCE says research-only/commercial requires permission; HF card has no licence. Self-use research may fit the stated research purpose, but confirm with author before download/use.
+- **MDCC**: signed research licence still required; no commercial/redistribution; sign and email CAiRE/HKUST.
+- **WenetSpeech-Yue**: dataset card says CC-BY-NC-4.0; repo code says Apache-2.0; record the conflict, treat as non-commercial research candidate only until clarified.
+- **ShefCE / MagicData / longmaodata**: CC-BY-NC-ND-4.0; self-use non-commercial is still subject to ND ambiguity for trained models; do not use until clarified. No redistribution.
+- **wordshk_cantonese_speech**: CC-BY-4.0; attribution and provenance check still needed.
+- **zoengjyutgaai / FLEURS**: CC0 / CC-BY-4.0; self-use fine with attribution (FLEURS); domain limits remain.
+- **Downloads/installs/accounts**: explicit approval still required; no data has been downloaded and no training has started.

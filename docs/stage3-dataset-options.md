@@ -2,7 +2,8 @@
 
 日期：2026-12-30  
 用途：回答「除 Common Voice 外仲有咩 Cantonese dataset 可以用」。以下全部係 **web research / author-reported**，未下載、未訓練；licence 要再核對原始條款。  
-來源：Keenable search/fetch + Parallel web search（2026-12-30）；連結列於每行。
+來源：Keenable search/fetch + Parallel web search（2026-12-30）；連結列於每行。  
+**Wed 2026-12-30 補充：本項目只作 personal self-use（非商業、非產品、唔 rehost/唔 publish）。** 這會降低 NC 條款的商業風險，但 **唔會繞過**：Common Voice MDC terms/no-rehost、MDCC 簽署 research licence、MCE 作者 research-only 確認、CUMIX 申請、ShefCE/MagicData 的 ND 不明確性，以及「下載前要 explicit approval」。
 
 | 優先 | Dataset | 類型 / 規模 | Licence / 條款 | 取得方式 / 限制 | 對本專案適用性 |
 | --- | --- | --- | --- | --- | --- |
@@ -22,15 +23,15 @@
 | 14 | ELRA / DataoceanAI | ELRA-S0228 24.18 h desktop（51 speakers, €5,400 non-commercial）；DataoceanAI 156.9 h telephone | Paid licence | 需要報價/採購 | 唔係免費；有預算才考慮 |
 | — | Common Voice `zh-HK` (older CV locale, ~108 h) | Read speech | 同 Common Voice CC0/terms | 可能只係舊版本/MDC；要查 locale 是否仍提供 | 若可用，同 CV `yue` 一樣受 no-rehost/帳號限制；written-style，權重低 |
 
-## 建議（以本專案 M1–M3 為準）
+## 建議（以本專案 M1–M3 為準；self-use）
 
-1. **主 train**：Common Voice `yue`（203.39 h validated，CC0）— 但先批准合法下載；若唔批，只能用 public permissive sets。
+1. **主 train**：Common Voice `yue`（203.39 h validated，CC0）— 但先批准合法下載；若唔批，只能用 public permissive sets。Self-use 仍然唔可以經 mirror 取得或 rehost。
 2. **唔需要申請/相對寬鬆嘅補充**：`wordshk_cantonese_speech`（CC-BY-4.0）＋ `zoengjyutgaai`（CC0，但單一講古 voice/domain mismatch）；`FLEURS yue_hant_hk` 留作 **eval**。
-3. **Code-switch 專項**：`MCE`（34.8 h）最 fit，但 licence 未清，先 contact 作者；`CUMIX`（16 h）要 CUHK licence；`ShefCE` 受 NC-ND 限制，只作有限 eval。
-4. **Read speech 擴充**：MDCC（簽 research licence）或 WenetSpeech-Yue（CC-BY-NC-4.0；先解 licence conflict，只 self-use/non-commercial）。
-5. **避免**：任何 Common Voice derivative/mirror（ModelScope/Kaggle 等）— CV 明文禁止 re-host；unlicensed radio；把 TTS/API synthetic 當自然 speech（`NCEPU-CHEN/cantone` 等只可作 phoneme 輔助，唔可作 main train）。
+3. **Code-switch 專項**：`MCE`（34.8 h）最 fit；self-use research 可能落在其 research-only 範圍，但 HF 未列 licence，先 contact 作者確認；`CUMIX`（16 h）要 CUHK licence；`ShefCE` 受 NC-ND 限制，只作有限 eval（ND 對模型衍生嘅影響要確認）。
+4. **Read speech 擴充**：WenetSpeech-Yue（HF CC-BY-NC-4.0；self-use/non-commercial 研究候選，但要先解 repo Apache vs dataset CC-BY-NC 差異及確認下載）；MDCC（要簽 research licence，self-use 仍須簽署）。
+5. **避免**：任何 Common Voice derivative/mirror（ModelScope/Kaggle 等）— CV 明文禁止 re-host；unlicensed radio；把 TTS/API synthetic 當自然 speech（`NCEPU-CHEN/cantone` 等只可作 phoneme 輔助，唔可作 main train）。Paid ELRA/DataoceanAI 即使 self-use 仍要付費/licence，唔優先。
 
 ## 仍然係 blocker
 
 - 以上全部 **未下載、未訓練**；`wordshk` provenance、MCE licence、WenetSpeech-Yue licence conflict、CV/MDCC 帳號/簽署全部要 Wed 批准或作者/機構確認。
-- CV/MDCC 同意後才更新 `docs/stage3-licence-ledger.md` 並進入 M1；未清之前 M0 gate 仍然 FAIL/BLOCKED。
+- Self-use 只係使用範圍；下載/安裝/帳號仍要 **explicit approval**（目前未批）。CV/MDCC/MCE 同意後才更新 `docs/stage3-licence-ledger.md` 並進入 M1；未清之前 M0 gate 仍然 FAIL/BLOCKED。
