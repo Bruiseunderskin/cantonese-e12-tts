@@ -1,0 +1,148 @@
+--- esp-idf-monitor 1.11.0 on /dev/cu.usbmodem1101 115200
+--- Standard input is not a TTY, running in Command-Stream Mode. Reading commands from stdin: reset, flash, flash-all, app-flash, output, log, timestamps, bootloader, send <text>, sleep <seconds>, expect [--timeout <seconds>] <regex>, exit | Quit: 'exit' command, EOF or Ctrl+C
+Executing action: monitor
+Running idf_monitor in directory /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware
+Executing "/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python /Users/wed/.espressif/v6.1/esp-idf/tools/idf_monitor.py -p /dev/cu.usbmodem1101 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_m0_prof/cantonese-e12-s3.elf /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_m0_prof/bootloader/bootloader.elf --timestamps --timestamp-format %H:%M:%S --disable-auto-color -m '/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python' '/Users/wed/.espressif/v6.1/esp-idf/tools/idf.py' '-B' 'build_m0_prof' '-p' '/dev/cu.usbmodem1101'"...
+15:07:39 ESP-ROM:esp32s3-20210327
+15:07:39 Build:Mar 27 2021
+15:07:39 rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+15:07:39 Saved PC:0x4037b95a
+15:07:39 --- 0x4037b95a: esp_cpu_wait_for_intr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_hw_support/cpu.c:64
+15:07:39 SPIWP:0xee
+15:07:39 mode:DIO, clock div:1
+15:07:39 load:0x3fce2820,len:0x1548
+15:07:39 load:0x403c8700,len:0xdac
+15:07:39 --- 0x403c8700: _stext at ??:?
+15:07:39 load:0x403cb700,len:0x2fa8
+15:07:39 entry 0x403c8900
+15:07:39 --- 0x403c8900: call_start_cpu0 at /Users/wed/.espressif/v6.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+15:07:39 I (24) boot: ESP-IDF v6.1 2nd stage bootloader
+15:07:39 I (24) boot: compile time Dec 30 2026 14:56:56
+15:07:39 I (25) boot: Multicore bootloader
+15:07:39 I (25) boot: chip revision: v0.2
+15:07:39 I (25) boot: efuse block revision: v1.3
+15:07:39 I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+15:07:39 I (26) boot.esp32s3: SPI Mode       : DIO
+15:07:39 I (26) boot.esp32s3: SPI Flash Size : 16MB
+15:07:39 I (26) boot: Enabling RNG early entropy source...
+15:07:39 I (26) boot: Partition Table:
+15:07:39 I (26) boot: ## Label            Usage          Type ST Offset   Length
+15:07:39 I (27) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+15:07:39 I (27) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+15:07:39 I (27) boot:  2 app0             OTA app          00 10 00020000 00500000
+15:07:39 I (28) boot:  3 app1             OTA app          00 11 00520000 00500000
+15:07:39 I (28) boot:  4 model            Unknown data     01 40 00a20000 00200000
+15:07:39 I (29) boot:  5 dict             Unknown data     01 40 00c20000 00040000
+15:07:39 I (29) boot:  6 meta             Unknown data     01 40 00c60000 00010000
+15:07:39 I (29) boot:  7 spare            Unknown data     01 40 00c70000 00390000
+15:07:39 I (30) boot: End of partition table
+15:07:39 I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0a0020 size=6823ch (426556) map
+15:07:39 I (108) esp_image: segment 1: paddr=00088264 vaddr=3fc98f00 size=05608h ( 22024) load
+15:07:39 I (113) esp_image: segment 2: paddr=0008d874 vaddr=40374000 size=027a4h ( 10148) load
+15:07:39 I (116) esp_image: segment 3: paddr=00090020 vaddr=42000020 size=94cd0h (609488) map
+15:07:39 I (228) esp_image: segment 4: paddr=00124cf8 vaddr=403767a4 size=12688h ( 75400) load
+15:07:39 I (245) esp_image: segment 5: paddr=00137388 vaddr=50000000 size=00024h (    36) load
+15:07:39 I (255) boot: Loaded app from partition at offset 0x20000
+15:07:39 I (255) boot: Disabling RNG early entropy source...
+15:07:39 I (256) octal_psram: vendor id    : 0x0d (AP)
+15:07:39 I (256) octal_psram: dev id       : 0x02 (generation 3)
+15:07:39 I (257) octal_psram: density      : 0x03 (64 Mbit)
+15:07:39 I (257) octal_psram: good-die     : 0x01 (Pass)
+15:07:39 I (257) octal_psram: Latency      : 0x01 (Fixed)
+15:07:39 I (257) octal_psram: VCC          : 0x01 (3V)
+15:07:39 I (257) octal_psram: SRF          : 0x01 (Fast Refresh)
+15:07:39 I (258) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+15:07:39 I (258) octal_psram: BurstLen     : 0x01 (32 Byte)
+15:07:39 I (258) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+15:07:39 I (258) octal_psram: DriveStrength: 0x00 (1/1)
+15:07:39 I (258) MSPI Timing: Enter psram timing tuning
+15:07:39 I (259) esp_psram: Found 8MB PSRAM device
+15:07:39 I (259) esp_psram: Speed: 80MHz
+15:07:39 I (260) cpu_start: Multicore app
+15:07:40 I (673) esp_psram: SPI SRAM memory test OK
+15:07:40 I (682) cpu_start: Pro cpu start user code
+15:07:40 I (682) cpu_start: cpu freq: 240000000 Hz
+15:07:40 I (682) app_init: Application information:
+15:07:40 I (682) app_init: Project name:     cantonese-e12-s3
+15:07:40 I (682) app_init: App version:      v0.1.0-friend-test-1-gcf1df7b
+15:07:40 I (683) app_init: Compile time:     Dec 30 2026 15:07:20
+15:07:40 I (683) app_init: ELF file SHA256:  7e49ac8bf...
+15:07:40 I (683) app_init: ESP-IDF:          v6.1
+15:07:40 I (683) efuse_init: Min chip rev:     v0.0
+15:07:40 I (683) efuse_init: Max chip rev:     v0.99 
+15:07:40 I (683) efuse_init: Chip rev:         v0.2
+15:07:40 I (683) heap_init: Initializing. RAM available for dynamic allocation:
+15:07:40 I (684) heap_init: At 3FCB76C0 len 00032050 (200 KiB): RAM
+15:07:40 I (684) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+15:07:40 I (684) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+15:07:40 I (684) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+15:07:40 I (684) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+15:07:40 I (685) spi_flash: detected chip: generic
+15:07:40 I (685) spi_flash: flash io: dio
+15:07:40 I (686) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+15:07:40 I (687) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+15:07:40 I (687) main_task: Started on CPU0
+15:07:40 I (688) main_task: Calling app_main()
+15:07:40 
+15:07:40 [BOOT] cantonese-e12-s3-m0 boot
+15:07:40 I (688) [BOOT]: idf=v6.1 project=cantonese-e12-s3-m0 target=esp32s3 prof_build=1 gcc=15.2.0 reset_reason=11
+15:07:40 I (688) [BOOT]: chip=ESP32-S3 cores=2 revision=0.2 features=0x12 cpu_mhz=240 xtal_mhz=40
+15:07:40 I (689) [BOOT]: flash_bytes=16777216 (16MB) flash_get_rc=ESP_OK psram_init=1 psram_bytes=8388608 (8MB) psram_mode_oct_config=1 psram_speed_80m_config=1
+15:07:40 I (689) [MEM]: boot internal_free=234428 internal_largest=172032 internal_min_free=234356 psram_free=8386192 psram_largest=8257536
+15:07:40 I (715) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25387
+15:07:40 I (715) [MEM]: model_ready front=194784 dec=164224 hash_ok=1 load_us=25387
+15:07:40 W (733) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+15:07:40 I (733) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+15:07:42 I (2590) [BOOT]: wifi state=on sta_associated=1 ip=192.168.128.120 ps_mode=0 ps_get_rc=ESP_OK
+15:07:42 I (2591) [BOOT]: wifi_valid=1 ip=192.168.128.120
+15:07:42 I (2591) [BOOT]: creating m0 task core=1 stack=12288 priority=5
+15:07:42 I (2591) main_task: Returned from app_main()
+15:07:42 I (2591) [BENCH]: m0 config fixture=cv22-0393421b43 tokens=42 frames=280 samples=71424 seed=13151026165292221292 arena_reserve=16000 volume=750 core=1 prof_build=1
+15:07:42 I (2592) [MEM]: arena_pool alloc_bytes=86416 internal=1 largest_before=102400 free_before=161124 free_after=74704 largest_after=31744
+15:07:43 I (3613) [BENCH]: m0 kind=gate mode=null wifi=on phase=gate run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=1019922 internal_us=1015158 compute_rtf=0.3427 first_pcm_us=205873 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:07:43 I (3614) [MEM]: m0 heap mode=null wifi=on phase=gate run=0 before_free=74704 before_largest=31744 before_min_free=74584 peak_free=74704 peak_largest=31744 after_free=74704 after_largest=31744 after_min_free=74304 psram_before_free=8319488 psram_after_free=8319484
+15:07:43 I (3615) [TTS]: gate fixture=cv22-0393421b43 samples_compared=71424 corr=0.985955 rms_ratio=1.013893 ==> PASS
+15:07:43 I (3615) [BENCH]: prof build: stage shares only; absolute RTF comes from non-PROF build
+15:07:44 I (4610) [BENCH]: m0 kind=bench mode=null wifi=on phase=warmup run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=993943 internal_us=993898 compute_rtf=0.3340 first_pcm_us=180144 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:07:44 I (4611) [MEM]: m0 heap mode=null wifi=on phase=warmup run=0 before_free=74704 before_largest=31744 before_min_free=74304 peak_free=74704 peak_largest=31744 after_free=74704 after_largest=31744 after_min_free=74304 psram_before_free=8319484 psram_after_free=8319488
+15:07:45 [BENCH] prof_begin frames=280 audio_s=2.9760
+15:07:45   stage                      us    share   us/s-audio
+15:07:45   duration                10919     1.1%         3669
+15:07:45   acoustic               180682    18.5%        60713
+15:07:45   embed+stemLN            66818     6.8%        22452
+15:07:45   trunk dw+LN             46552     4.8%        15642
+15:07:45   trunk pw int8           83111     8.5%        27927
+15:07:45   head LN+quant            5094     0.5%         1712
+15:07:45   head int8+spec par     190706    19.5%        64081
+15:07:45   ifft                   156831    16.0%        52699
+15:07:45   ola+emit+dc            237121    24.2%        79678
+15:07:45   TOTAL(profiled)        977834   100.0%       328573   (frames 280)
+15:07:45   -- FLOAT GLUE (already counted inside the stages above) --
+15:07:45   primitive                  us    share   us/s-audio        calls    ns/call
+15:07:45   LayerNorm calls         12632     1.3%         4245         1800     7017.8  [CPU-us summed over cores]
+15:07:45   GLUE TOTAL              12632     1.3%         4245   (LayerNorm only; exp/sincos are
+15:07:45                                                   inside the parallel bin range)
+15:07:45 [BENCH] prof_end
+15:07:45 I (5617) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=0 prof=1 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=1001043 internal_us=1000996 compute_rtf=0.3364 first_pcm_us=182102 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:07:45 I (5618) [MEM]: m0 heap mode=null wifi=on phase=measure run=0 before_free=74704 before_largest=31744 before_min_free=74304 peak_free=74704 peak_largest=31744 after_free=74704 after_largest=31744 after_min_free=74304 psram_before_free=8319488 psram_after_free=8319488
+15:07:46 [BENCH] prof_begin frames=280 audio_s=2.9760
+15:07:46   stage                      us    share   us/s-audio
+15:07:46   duration                10930     1.1%         3673
+15:07:46   acoustic               180387    18.5%        60614
+15:07:46   embed+stemLN            67226     6.9%        22589
+15:07:46   trunk dw+LN             46369     4.7%        15581
+15:07:46   trunk pw int8           83012     8.5%        27894
+15:07:46   head LN+quant            4958     0.5%         1666
+15:07:46   head int8+spec par     190708    19.5%        64082
+15:07:46   ifft                   156766    16.0%        52677
+15:07:46   ola+emit+dc            237103    24.3%        79672
+15:07:46   TOTAL(profiled)        977459   100.0%       328447   (frames 280)
+15:07:46   -- FLOAT GLUE (already counted inside the stages above) --
+15:07:46   primitive                  us    share   us/s-audio        calls    ns/call
+15:07:46   LayerNorm calls         12569     1.3%         4223         1800     6982.8  [CPU-us summed over cores]
+15:07:46   GLUE TOTAL              12569     1.3%         4223   (LayerNorm only; exp/sincos are
+15:07:46                                                   inside the parallel bin range)
+15:07:46 [BENCH] prof_end
+15:07:46 I (6623) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=1 prof=1 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=1000413 internal_us=1000367 compute_rtf=0.3362 first_pcm_us=181641 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:07:46 I (6624) [MEM]: m0 heap mode=null wifi=on phase=measure run=1 before_free=74704 before_largest=31744 before_min_free=74304 peak_free=74704 peak_largest=31744 after_free=74704 after_largest=31744 after_min_free=74304 psram_before_free=8319488 psram_after_free=8319484
+15:07:46 I (6624) [BOOT]: m0_sequence_done rc=0

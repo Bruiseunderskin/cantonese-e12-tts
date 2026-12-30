@@ -1,0 +1,199 @@
+--- esp-idf-monitor 1.11.0 on /dev/cu.usbmodem1101 115200
+--- Standard input is not a TTY, running in Command-Stream Mode. Reading commands from stdin: reset, flash, flash-all, app-flash, output, log, timestamps, bootloader, send <text>, sleep <seconds>, expect [--timeout <seconds>] <regex>, exit | Quit: 'exit' command, EOF or Ctrl+C
+Executing action: monitor
+Running idf_monitor in directory /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware
+Executing "/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python /Users/wed/.espressif/v6.1/esp-idf/tools/idf_monitor.py -p /dev/cu.usbmodem1101 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_speed_1/cantonese-e12-s3.elf /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_speed_1/bootloader/bootloader.elf --timestamps --timestamp-format %H:%M:%S --disable-auto-color -m '/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python' '/Users/wed/.espressif/v6.1/esp-idf/tools/idf.py' '-B' 'build_speed_1' '-p' '/dev/cu.usbmodem1101'"...
+15:43:08 ESP-ROM:esp32s3-20210327
+15:43:08 Build:Mar 27 2021
+15:43:08 rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+15:43:08 Saved PC:0x4037b95a
+15:43:08 --- 0x4037b95a: esp_cpu_wait_for_intr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_hw_support/cpu.c:64
+15:43:08 SPIWP:0xee
+15:43:08 mode:DIO, clock div:1
+15:43:08 load:0x3fce2820,len:0x1548
+15:43:08 load:0x403c8700,len:0xdac
+15:43:08 --- 0x403c8700: _stext at ??:?
+15:43:08 load:0x403cb700,len:0x2fa8
+15:43:08 entry 0x403c8900
+15:43:08 --- 0x403c8900: call_start_cpu0 at /Users/wed/.espressif/v6.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+15:43:08 I (24) boot: ESP-IDF v6.1 2nd stage bootloader
+15:43:08 I (24) boot: compile time Dec 30 2026 14:56:56
+15:43:08 I (25) boot: Multicore bootloader
+15:43:08 I (25) boot: chip revision: v0.2
+15:43:08 I (25) boot: efuse block revision: v1.3
+15:43:08 I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+15:43:08 I (26) boot.esp32s3: SPI Mode       : DIO
+15:43:08 I (26) boot.esp32s3: SPI Flash Size : 16MB
+15:43:08 I (26) boot: Enabling RNG early entropy source...
+15:43:08 I (26) boot: Partition Table:
+15:43:08 I (26) boot: ## Label            Usage          Type ST Offset   Length
+15:43:08 I (27) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+15:43:08 I (27) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+15:43:08 I (27) boot:  2 app0             OTA app          00 10 00020000 00500000
+15:43:08 I (28) boot:  3 app1             OTA app          00 11 00520000 00500000
+15:43:08 I (28) boot:  4 model            Unknown data     01 40 00a20000 00200000
+15:43:08 I (29) boot:  5 dict             Unknown data     01 40 00c20000 00040000
+15:43:08 I (29) boot:  6 meta             Unknown data     01 40 00c60000 00010000
+15:43:08 I (29) boot:  7 spare            Unknown data     01 40 00c70000 00390000
+15:43:08 I (30) boot: End of partition table
+15:43:08 I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0a0020 size=237e4h (145380) map
+15:43:08 I (57) esp_image: segment 1: paddr=0004380c vaddr=3fc98f00 size=05608h ( 22024) load
+15:43:08 I (62) esp_image: segment 2: paddr=00048e1c vaddr=40374000 size=071fch ( 29180) load
+15:43:08 I (69) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=95d10h (613648) map
+15:43:08 I (182) esp_image: segment 4: paddr=000e5d38 vaddr=4037b1fc size=0dc54h ( 56404) load
+15:43:08 I (195) esp_image: segment 5: paddr=000f3994 vaddr=50000000 size=00024h (    36) load
+15:43:08 I (204) boot: Loaded app from partition at offset 0x20000
+15:43:08 I (204) boot: Disabling RNG early entropy source...
+15:43:08 I (206) octal_psram: vendor id    : 0x0d (AP)
+15:43:08 I (206) octal_psram: dev id       : 0x02 (generation 3)
+15:43:08 I (206) octal_psram: density      : 0x03 (64 Mbit)
+15:43:08 I (206) octal_psram: good-die     : 0x01 (Pass)
+15:43:08 I (207) octal_psram: Latency      : 0x01 (Fixed)
+15:43:08 I (207) octal_psram: VCC          : 0x01 (3V)
+15:43:08 I (207) octal_psram: SRF          : 0x01 (Fast Refresh)
+15:43:08 I (207) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+15:43:08 I (208) octal_psram: BurstLen     : 0x01 (32 Byte)
+15:43:08 I (208) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+15:43:08 I (208) octal_psram: DriveStrength: 0x00 (1/1)
+15:43:08 I (208) MSPI Timing: Enter psram timing tuning
+15:43:08 I (209) esp_psram: Found 8MB PSRAM device
+15:43:08 I (209) esp_psram: Speed: 80MHz
+15:43:08 I (209) cpu_start: Multicore app
+15:43:09 I (623) esp_psram: SPI SRAM memory test OK
+15:43:09 I (631) cpu_start: Pro cpu start user code
+15:43:09 I (632) cpu_start: cpu freq: 240000000 Hz
+15:43:09 I (632) app_init: Application information:
+15:43:09 I (632) app_init: Project name:     cantonese-e12-s3
+15:43:09 I (632) app_init: App version:      v0.1.0-friend-test-1-gcf1df7b-d
+15:43:09 I (632) app_init: Compile time:     Dec 30 2026 15:20:34
+15:43:09 I (632) app_init: ELF file SHA256:  ef3172f20...
+15:43:09 I (633) app_init: ESP-IDF:          v6.1
+15:43:09 I (633) efuse_init: Min chip rev:     v0.0
+15:43:09 I (633) efuse_init: Max chip rev:     v0.99 
+15:43:09 I (633) efuse_init: Chip rev:         v0.2
+15:43:09 I (633) heap_init: Initializing. RAM available for dynamic allocation:
+15:43:09 I (633) heap_init: At 3FCB7690 len 00032080 (200 KiB): RAM
+15:43:09 I (634) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+15:43:09 I (634) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+15:43:09 I (634) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+15:43:09 I (634) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+15:43:09 I (635) spi_flash: detected chip: generic
+15:43:09 I (635) spi_flash: flash io: dio
+15:43:09 I (636) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+15:43:09 I (636) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+15:43:09 I (637) main_task: Started on CPU0
+15:43:09 I (638) main_task: Calling app_main()
+15:43:09 
+15:43:09 [BOOT] cantonese-e12-s3 speed follow-up boot
+15:43:09 I (638) [BOOT]: idf=v6.1 project=cantonese-e12-s3-m0 target=esp32s3 prof_build=0 speed_mode=5 gcc=15.2.0 reset_reason=11
+15:43:09 I (638) [BOOT]: chip=ESP32-S3 cores=2 revision=0.2 features=0x12 cpu_mhz=240 xtal_mhz=40
+15:43:09 I (639) [BOOT]: flash_bytes=16777216 (16MB) flash_get_rc=ESP_OK psram_init=1 psram_bytes=8388608 (8MB) psram_mode_oct_config=1 psram_speed_80m_config=1
+15:43:09 I (639) [MEM]: boot internal_free=234476 internal_largest=172032 internal_min_free=234404 psram_free=8386192 psram_largest=8257536
+15:43:09 I (665) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25379
+15:43:09 I (665) [MEM]: model_ready front=194784 dec=164224 hash_ok=1 load_us=25379
+15:43:09 W (682) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+15:43:09 I (683) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+15:43:10 I (1981) [BOOT]: wifi state=on sta_associated=1 ip=192.168.128.120 ps_mode=0 ps_get_rc=ESP_OK
+15:43:10 I (1982) [BOOT]: wifi_valid=1 ip=192.168.128.120
+15:43:10 I (1982) [MEM]: arena_pool alloc_bytes=98704 internal=1 largest_before=114688 free_before=155808 free_after=57100 largest_after=31744
+15:43:10 I (1983) [WEB]: api_status listening port=80 route=GET /status requests=0
+15:43:10 I (1983) [BOOT]: api_status=on
+15:43:10 I (1984) [BOOT]: creating speed task core=1 stack=16384 priority=5
+15:43:10 I (1984) main_task: Returned from app_main()
+15:43:10 I (1984) [BENCH]: speed_suite mode=i2s_clause core=1 wifi=on api=on prof=0 runs=10 arena_bytes=98704 drain_ms=60 stream_ring=6144 volume_permille=300
+15:43:10 I (1986) [I2S]: init bclk=15 ws=16 dout=7 rate=24000 bits=16 mono=1 dma_desc=6 dma_frames=240
+15:43:10 I (1986) [MEM]: stream_ring alloc_bytes=12288 free_after=33932 largest_after=15360
+15:43:10 I (1987) [BENCH]: fixture sentence=s1 text_bytes=15 tokens=22 clauses=1 text="多謝咁多位"
+15:43:12 I (3696) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=warmup run=0 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=195012 first_i2s_start_us=195132 first_i2s_end_us=195190 feed_us=1649028 playback_finish_us=1709028 playback_rtf=1.1363 synth_sum_us=1378518 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:12 I (3698) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=warmup run=0 before_free=33932 before_largest=15360 before_min=33932 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8318816 psram_after_free=8317612
+15:43:13 I (5396) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=0 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=169730 first_i2s_start_us=169851 first_i2s_end_us=169904 feed_us=1626909 playback_finish_us=1686909 playback_rtf=1.1216 synth_sum_us=1356466 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:13 I (5398) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8317612 psram_after_free=8316128
+15:43:15 I (7096) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=1 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=172771 first_i2s_start_us=172893 first_i2s_end_us=172941 feed_us=1627967 playback_finish_us=1687967 playback_rtf=1.1223 synth_sum_us=1357562 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:15 I (7098) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=1 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8316128 psram_after_free=8315280
+15:43:17 I (8796) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=2 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=175138 first_i2s_start_us=175255 first_i2s_end_us=175330 feed_us=1627946 playback_finish_us=1687946 playback_rtf=1.1223 synth_sum_us=1357592 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:17 I (8798) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=2 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:18 I (10496) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=3 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=174268 first_i2s_start_us=174391 first_i2s_end_us=174461 feed_us=1627960 playback_finish_us=1687960 playback_rtf=1.1223 synth_sum_us=1357566 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:18 I (10498) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=3 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:20 I (12196) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=4 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=175120 first_i2s_start_us=175240 first_i2s_end_us=175299 feed_us=1627958 playback_finish_us=1687958 playback_rtf=1.1223 synth_sum_us=1357548 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:20 I (12198) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=4 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8312148
+15:43:22 I (13896) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=5 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=170812 first_i2s_start_us=170932 first_i2s_end_us=170995 feed_us=1627949 playback_finish_us=1687949 playback_rtf=1.1223 synth_sum_us=1357569 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:22 I (13898) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=5 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8312148 psram_after_free=8315280
+15:43:24 I (15596) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=6 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=175534 first_i2s_start_us=175654 first_i2s_end_us=175763 feed_us=1627966 playback_finish_us=1687966 playback_rtf=1.1223 synth_sum_us=1357561 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:24 I (15598) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=6 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:25 I (17296) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=7 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=173525 first_i2s_start_us=173645 first_i2s_end_us=173698 feed_us=1627825 playback_finish_us=1687825 playback_rtf=1.1222 synth_sum_us=1357342 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:25 I (17298) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=7 before_free=33820 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8313460 psram_after_free=8315280
+15:43:27 I (18996) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=8 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=170223 first_i2s_start_us=170341 first_i2s_end_us=170427 feed_us=1627964 playback_finish_us=1687964 playback_rtf=1.1223 synth_sum_us=1357572 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:27 I (18998) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=8 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:29 I (20696) [BENCH]: speed mode=i2s_clause sentence=s1 core=1 wifi=on api=on prof=0 phase=measure run=9 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 clauses=1 first_pcm_us=175670 first_i2s_start_us=175790 first_i2s_end_us=175865 feed_us=1627955 playback_finish_us=1687955 playback_rtf=1.1223 synth_sum_us=1357550 underruns=0 arena_bytes=98704 arena_peak=76528 arena_internal=1
+15:43:29 I (20698) [MEM]: speed_heap mode=i2s_clause sentence=s1 phase=measure run=9 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:29 I (20708) [BENCH]: fixture sentence=s2 text_bytes=30 tokens=42 clauses=1 text="港交所想學人哋倫交所"
+15:43:32 I (23716) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=warmup run=0 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=184867 first_i2s_start_us=184984 first_i2s_end_us=185046 feed_us=2947678 playback_finish_us=3007678 playback_rtf=1.0681 synth_sum_us=2667296 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:32 I (23718) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=warmup run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315160
+15:43:35 I (26736) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=0 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=183252 first_i2s_start_us=183372 first_i2s_end_us=183441 feed_us=2947949 playback_finish_us=3007949 playback_rtf=1.0682 synth_sum_us=2667602 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:35 I (26738) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315160 psram_after_free=8315280
+15:43:38 I (29756) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=1 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=181175 first_i2s_start_us=181292 first_i2s_end_us=181372 feed_us=2947936 playback_finish_us=3007936 playback_rtf=1.0682 synth_sum_us=2667569 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:38 I (29758) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=1 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:41 I (32777) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=2 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=179807 first_i2s_start_us=179930 first_i2s_end_us=179996 feed_us=2948121 playback_finish_us=3008121 playback_rtf=1.0682 synth_sum_us=2667567 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:41 I (32778) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=2 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:44 I (35796) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=3 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=179964 first_i2s_start_us=180082 first_i2s_end_us=180161 feed_us=2946919 playback_finish_us=3006919 playback_rtf=1.0678 synth_sum_us=2666540 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:44 I (35798) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=3 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:47 I (38816) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=4 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=184895 first_i2s_start_us=185015 first_i2s_end_us=185090 feed_us=2947942 playback_finish_us=3007942 playback_rtf=1.0682 synth_sum_us=2667569 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:47 I (38818) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=4 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:50 I (41837) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=5 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=184181 first_i2s_start_us=184298 first_i2s_end_us=184384 feed_us=2948480 playback_finish_us=3008480 playback_rtf=1.0684 synth_sum_us=2667815 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:50 I (41838) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=5 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315160 psram_after_free=8312148
+15:43:53 I (44856) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=6 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=179983 first_i2s_start_us=180102 first_i2s_end_us=180187 feed_us=2946908 playback_finish_us=3006908 playback_rtf=1.0678 synth_sum_us=2666492 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:53 I (44858) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=6 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:43:56 I (47876) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=7 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=183871 first_i2s_start_us=183993 first_i2s_end_us=184055 feed_us=2947952 playback_finish_us=3007952 playback_rtf=1.0682 synth_sum_us=2667575 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:56 I (47878) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=7 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315492
+15:43:59 I (50896) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=8 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=179740 first_i2s_start_us=179857 first_i2s_end_us=179949 feed_us=2947959 playback_finish_us=3007959 playback_rtf=1.0682 synth_sum_us=2667582 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:43:59 I (50898) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=8 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315492 psram_after_free=8315280
+15:44:02 I (53916) [BENCH]: speed mode=i2s_clause sentence=s2 core=1 wifi=on api=on prof=0 phase=measure run=9 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 clauses=1 first_pcm_us=181700 first_i2s_start_us=181819 first_i2s_end_us=181892 feed_us=2947948 playback_finish_us=3007948 playback_rtf=1.0682 synth_sum_us=2667754 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:44:02 I (53918) [MEM]: speed_heap mode=i2s_clause sentence=s2 phase=measure run=9 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:02 I (53928) [BENCH]: fixture sentence=s3 text_bytes=39 tokens=48 clauses=2 text="今日天氣好好，我哋去飲茶。"
+15:44:05 I (57186) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=warmup run=0 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=180463 first_i2s_start_us=180586 first_i2s_end_us=180643 feed_us=3197619 playback_finish_us=3257619 playback_rtf=1.0641 synth_sum_us=2947407 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:05 I (57188) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=warmup run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:08 I (60456) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=0 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=180363 first_i2s_start_us=180481 first_i2s_end_us=180529 feed_us=3197962 playback_finish_us=3257962 playback_rtf=1.0642 synth_sum_us=2946020 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:08 I (60458) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:12 I (63726) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=1 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=181945 first_i2s_start_us=182065 first_i2s_end_us=182137 feed_us=3197964 playback_finish_us=3257964 playback_rtf=1.0642 synth_sum_us=2949238 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:12 I (63728) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=1 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:15 I (66986) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=2 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=174824 first_i2s_start_us=174944 first_i2s_end_us=175001 feed_us=3187959 playback_finish_us=3247959 playback_rtf=1.0610 synth_sum_us=2943695 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:15 I (66988) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=2 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:18 I (70256) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=3 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=180387 first_i2s_start_us=180505 first_i2s_end_us=180572 feed_us=3196911 playback_finish_us=3256911 playback_rtf=1.0639 synth_sum_us=2950477 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:18 I (70258) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=3 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8312148
+15:44:22 I (73526) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=4 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=181423 first_i2s_start_us=181541 first_i2s_end_us=181614 feed_us=3197948 playback_finish_us=3257948 playback_rtf=1.0642 synth_sum_us=2947387 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:22 I (73528) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=4 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8312148 psram_after_free=8315280
+15:44:25 I (76787) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=5 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=176199 first_i2s_start_us=176317 first_i2s_end_us=176384 feed_us=3188155 playback_finish_us=3248155 playback_rtf=1.0610 synth_sum_us=2937996 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:25 I (76789) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=5 before_free=33932 before_largest=15360 before_min=33092 after_free=33820 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8313664
+15:44:28 I (80056) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=6 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=175553 first_i2s_start_us=175670 first_i2s_end_us=175719 feed_us=3195905 playback_finish_us=3255905 playback_rtf=1.0636 synth_sum_us=2936135 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:28 I (80058) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=6 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315280
+15:44:31 I (83326) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=7 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=179532 first_i2s_start_us=179651 first_i2s_end_us=179729 feed_us=3197900 playback_finish_us=3257900 playback_rtf=1.0642 synth_sum_us=2945790 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:31 I (83328) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=7 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315160 psram_after_free=8315280
+15:44:35 I (86596) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=8 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=177999 first_i2s_start_us=178118 first_i2s_end_us=178206 feed_us=3197964 playback_finish_us=3257964 playback_rtf=1.0642 synth_sum_us=2935766 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:35 I (86599) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=8 before_free=33932 before_largest=15360 before_min=33092 after_free=33820 after_largest=15360 after_min=33092 psram_before_free=8315160 psram_after_free=8312092
+15:44:38 I (89866) [BENCH]: speed mode=i2s_clause sentence=s3 core=1 wifi=on api=on prof=0 phase=measure run=9 rc=0 tokens=50 frames=289 samples=73472 audio_s=3.0613 clauses=2 first_pcm_us=176636 first_i2s_start_us=176753 first_i2s_end_us=176807 feed_us=3196909 playback_finish_us=3256909 playback_rtf=1.0639 synth_sum_us=2934684 underruns=0 arena_bytes=98704 arena_peak=79984 arena_internal=1
+15:44:38 I (89868) [MEM]: speed_heap mode=i2s_clause sentence=s3 phase=measure run=9 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8313708 psram_after_free=8315160
+15:44:38 I (89878) [BENCH]: fixture sentence=s4 text_bytes=273 tokens=348 clauses=6 text="今日係十二月三十號，我想試下喺呢部機上面跑廣東話語音合成，睇下速度夠唔夠快，可唔可以順暢咁講完一段長啲嘅說話，等我知道實際表現同埋仲有咩地方要改善，然後再決定下一步應該點樣做會好啲。"
+15:45:00 I (112406) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=warmup run=0 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=180553 first_i2s_start_us=180673 first_i2s_end_us=180759 feed_us=22466697 playback_finish_us=22526697 playback_rtf=1.0085 synth_sum_us=22186179 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:45:00 I (112408) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=warmup run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8312148 psram_after_free=8315280
+15:45:23 I (134946) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=0 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=181032 first_i2s_start_us=181150 first_i2s_end_us=181227 feed_us=22467970 playback_finish_us=22527970 playback_rtf=1.0086 synth_sum_us=22187511 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:45:23 I (134948) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=0 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315280 psram_after_free=8315300
+15:45:45 I (157486) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=1 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=184579 first_i2s_start_us=184698 first_i2s_end_us=184751 feed_us=22467962 playback_finish_us=22527962 playback_rtf=1.0086 synth_sum_us=22187514 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:45:45 I (157488) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=1 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:46:08 I (180026) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=2 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=181273 first_i2s_start_us=181391 first_i2s_end_us=181454 feed_us=22467966 playback_finish_us=22527966 playback_rtf=1.0086 synth_sum_us=22187525 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:46:08 I (180028) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=2 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:46:31 I (202566) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=3 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=185196 first_i2s_start_us=185314 first_i2s_end_us=185377 feed_us=22467962 playback_finish_us=22527962 playback_rtf=1.0086 synth_sum_us=22187495 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:46:31 I (202568) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=3 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:46:53 I (225107) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=4 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=184935 first_i2s_start_us=185058 first_i2s_end_us=185118 feed_us=22468705 playback_finish_us=22528705 playback_rtf=1.0086 synth_sum_us=22187511 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:46:53 I (225109) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=4 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315180
+15:47:16 I (247646) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=5 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=180988 first_i2s_start_us=181106 first_i2s_end_us=181186 feed_us=22466910 playback_finish_us=22526910 playback_rtf=1.0085 synth_sum_us=22186396 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:47:16 I (247648) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=5 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8313740 psram_after_free=8315300
+15:47:38 I (270186) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=6 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=185412 first_i2s_start_us=185532 first_i2s_end_us=185588 feed_us=22467962 playback_finish_us=22527962 playback_rtf=1.0086 synth_sum_us=22187508 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:47:38 I (270189) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=6 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:48:01 I (292726) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=7 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=181218 first_i2s_start_us=181338 first_i2s_end_us=181422 feed_us=22465800 playback_finish_us=22525800 playback_rtf=1.0085 synth_sum_us=22185254 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:48:01 I (292728) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=7 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8312168 psram_after_free=8315300
+15:48:23 I (315266) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=8 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=185200 first_i2s_start_us=185324 first_i2s_end_us=185383 feed_us=22467947 playback_finish_us=22527947 playback_rtf=1.0086 synth_sum_us=22187495 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:48:23 I (315268) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=8 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:48:46 I (337806) [BENCH]: speed mode=i2s_clause sentence=s4 core=1 wifi=on api=on prof=0 phase=measure run=9 rc=0 tokens=358 frames=2100 samples=536064 audio_s=22.3360 clauses=6 first_pcm_us=184986 first_i2s_start_us=185104 first_i2s_end_us=185166 feed_us=22467975 playback_finish_us=22527975 playback_rtf=1.0086 synth_sum_us=22187512 underruns=0 arena_bytes=98704 arena_peak=84208 arena_internal=1
+15:48:46 I (337808) [MEM]: speed_heap mode=i2s_clause sentence=s4 phase=measure run=9 before_free=33932 before_largest=15360 before_min=33092 after_free=33932 after_largest=15360 after_min=33092 psram_before_free=8315300 psram_after_free=8315300
+15:48:46 I (337818) [BENCH]: speed_suite_done mode=i2s_clause core=1 wifi=on api=on failed=0
+15:48:46 I (337818) [BOOT]: speed_task_done rc=0
