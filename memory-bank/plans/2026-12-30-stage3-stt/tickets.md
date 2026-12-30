@@ -12,4 +12,4 @@
 | T8 | Real data training (CV 10h) | requires CV data on 4060 + approved runtime | BLOCKED (no data) |
 | T9 | Real hardware M0/M5 tests | requires board, IDF v6.1, INMP441, TTS regressions | BLOCKED |
 | T10 | Live cloud LLM M6 | requires endpoint/key/terms + hardware | BLOCKED |
-| T11 | Docs/memory/review/commit | report, verification.md, reviewer findings, commit | IN PROGRESS |
+| T11 | Docs/memory/review/commit | report, verification.md, reviewer findings fixed (c4a54c697d), commits local | DONE (local; not pushed) |

@@ -148,6 +148,11 @@ Voice/manifests are not present on this desktop and M0 gate is not PASS.
 5. **M6 live**: put provider URL/key in gitignored `firmware/main/secrets_stt.h`, flash,
    test `chat <text>` and `/api/dialogue`; confirm raw audio privacy boundary.
 
-## 8. Commit
+## 8. Commits
 
-Uncommitted at report time; commit SHA recorded in `memory-bank/SESSION.md` after commit.
+On `stage3-stt-handoff` (not pushed; `main` fast-forwarded to include them):
+- `5bdea28878` — Stage 3 STT implementation (vocab, scripts, firmware, ADRs, evidence, report)
+- `732e991b91` — STT reverse lexicon/LM binary blob
+- `c4a54c697d` — reviewer fixes (timeout, half-duplex dialogue gate, resume normalization,
+  beam parity, 96-syllable cap, dropped-row counts, weights_only load)
+- docs follow-up commit (SESSION/activeContext/report finalization)

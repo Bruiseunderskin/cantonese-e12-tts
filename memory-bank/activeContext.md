@@ -6,8 +6,9 @@
   branch `main`, HEAD `fc87fb6` (fast-forward merge of `origin/stage3-stt-handoff`).
   Earlier Stage 1/2 work was done on Wed's Mac (`/Users/wed/...`); those hardware facts
   remain historical until re-measured.
-- Uncommitted at report writing: Stage 3 STT implementation (see below); commit locally
-  after review. Do not push without Wed's confirmation.
+- Implemented on `stage3-stt-handoff` (commits `5bdea28878`, `732e991b91`, `c4a54c697d` +
+  docs follow-up); `main` fast-forwarded to include them. Not pushed; no push without
+  Wed's confirmation. Reviewer findings fixed and recorded in verification.md.
 - Note: `memory-bank/SESSION-INDEX.md` does not exist; `SESSION.md` is append-only.
 
 ## Current stage

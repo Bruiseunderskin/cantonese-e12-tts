@@ -419,3 +419,80 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
   No package installed and no training run; install approval still required.
 - Estimated local preflight: install ~1-3 min; default 600 s training loop +
   validation ~10-12 min; not measured. M0 gate still FAIL; M1 not PASS.
+
+---
+
+## 2026-12-30 — Stage 3 STT implementation (Windows desktop, handoff merge)
+
+**Objective:** Merge `origin/stage3-stt-handoff`, read the handoff/pipeline rules, and
+implement Stage 3 STT end-to-end as far as this desktop allows (no hardware/data/cloud
+credentials present), keeping M0 gate honesty.
+
+**Actions:**
+- Read RULES.md (from `wedsamuel1230/skills` main), AGENTS.md, PIPELINE.md,
+  activeContext/SESSION; `SESSION-INDEX.md` absent (recorded skipped in omp). Chose
+  multi-session playbook and copied its steps verbatim into todo with skipped reasons.
+- Fast-forward merged `main` with `origin/stage3-stt-handoff` (`fc87fb6`); implemented on
+  `stage3-stt-handoff` tree.
+- Froze factorized vocab + ADR 0008 (main 683 = blank + 644 toneless + 38 English
+  graphemes; onset 21/final 55/tone 7; 1,891 syllables; sha256 `9e8d143f…`).
+- Built deterministic reverse lexicon/LM + ADR 0009: `release/stt-lm-v0/stt_lm.bin`
+  492,036 B (1,891 syl / 7,919 chars / 7,000 phrases / 8,329 bigrams, sha `bafc1cb4…`).
+- Added `scripts/stt_features.py`, `stt_model.py` (1,775,360 params causal conv, int8
+  per-output-channel export), `stt_decode.py`, `stt_train.py` (factorized CTC + aux
+  forced-align CE, checkpoints/resume/budget, synthetic fixture), `stt_export.py`,
+  `stt_eval.py`, `stt_selftest.py`, `stt_host_selftest.c`, `build_stt_partition.py`,
+  and `build_stt_reverse_lexicon.py`.
+- Implemented firmware `stt_format.h`, `stt_partition.*`, `stt/{stt_features,stt_model,
+  stt_decode,stt}.*`, `audio_in/audio_in.*`, `vad/vad.*`, `dialogue/dialogue.*`,
+  `secrets_stt.example.h`; partitioned `stt` 2 MiB @0xC70000 + `stt_lm` 1 MiB @0xE70000
+  + `spare` 0x90000 @0xF70000 (dual OTA preserved, ADR 0010); integrated boot/serial
+  (`listen`, `stt`, `chat`), `control` busy/stop/status, HTTP `/api/stt`, `/api/listen`,
+  `/api/dialogue`, and website Listen/Partial/Text/Dialogue panel.
+- Ran synthetic CUDA smoke on RTX 4060 (torch 2.7.1+cu118), export/parity/eval, C host
+  parity (MSYS2 gcc 15.2.0), partition audit, and IDF v5.5.3 compile-only check with
+  gitignored vendor compile stubs (not v6.1, not hardware).
+- Fresh-context reviewer `Stage3Review` found 7 issues (P1 timeout unreachable; P2
+  dialogue half-duplex gap, resume normalization mismatch, beam-width parity overclaim;
+  P3 syllable cap silent drop, dropped-row silent skip, unsafe torch.load). All fixed
+  and re-verified; findings recorded in `memory-bank/plans/2026-12-30-stage3-stt/verification.md`.
+
+**Verified (commands/results):**
+- `git merge --ff-only origin/stage3-stt-handoff` → `fc87fb6`.
+- `python scripts/stt_selftest.py` → `stt_selftest_ok` (11/11 bool checks;
+  `docs/evidence/stage3-m3-host-selftest.json`).
+- `python scripts/stt_train.py --fixture synthetic --device cuda --epochs 20 --steps 160
+  --batch 8` → CUDA true, RTX 4060; params 1,775,360; 160 steps in 5.82 s; loss
+  10.9908 → 0.0092; **synthetic only, NOT M1 gate** (`stage3-m1-synthetic-smoke-2026-12-30.json`).
+- `python scripts/stt_export.py --checkpoint ... --out ...` → 1,813,496 B (1,771,264
+  weights + 25,592 scales + 16,384 LN + 256 header); fits 2 MiB with 283,656 B margin;
+  `stage3-m4-int8-export-2026-12-30.json`.
+- `python scripts/stt_eval.py --fixture synthetic --checkpoint ... --model-bin ...` →
+  quant parity main cosine min 0.999998; unit CER 0.0 on fixture
+  (`stage3-m3-synthetic-eval-2026-12-30.json`).
+- C host parity (MSYS2 gcc, `scripts/stt_host_selftest.c`) → status pass: mel max_abs
+  9.63e-5; logits cosine ≈1.0 / max_abs 1e-5; 17/17 greedy tokens match; text match;
+  `nei5 hou2`→`你好`; ambiguous 13-syllable match (`你好今日天氣好好我地去飲茶`);
+  80-syllable run rc=0 len=240; `停`→stop (`stage3-m4-c-host-parity-2026-12-30.json`).
+- Resume smoke: 8-step checkpoint + resume 8-step → step 16, input_mean/std 0/1 restored.
+- `python scripts/stt_partition_audit.py` → end 16,777,216 exact; stt 2,097,152;
+  stt_lm 1,048,576; LM 492,036 fits; spare 589,824; dual OTA preserved.
+- `idf.py -B build_check build` (ESP-IDF v5.5.3 + temporary gitignored vendor stubs +
+  placeholder secrets) → exit 0; app `cantonese-e12-s3.bin` 0xe0cc0 = 920,768 B; 82% free.
+  **Compile-only caveat: not v6.1, stub vendor not real TTS, not hardware.**
+- Hardware: **not run** (no serial board; only COM1; no IDF v6.1; CV data/gold set/cloud
+  key absent). M0 gate remains **FAIL/BLOCKED**; M1–M6 not PASS.
+
+**Decisions:** ADR 0008 English graphemes in main CTC head + aux heads; ADR 0009
+deterministic reverse lexicon + bigram LM from dict_v1.bin + built-in commands; ADR 0010
+partition split / PSRAM buffers / half-duplex / privacy boundary.
+
+**Lessons:** (1) Host parity test caught real C frontend chunk/frame bugs and decode
+tie-order issues that compile checks alone would not. (2) Compile check with explicit
+stubs is valuable for integration but must be labelled compile-only. (3) Reviewer found
+real device-logic bugs (unreachable timeout, dialogue half-duplex gap) — keep fresh-context
+review before any hardware flash.
+
+**Status:** Commits on `stage3-stt-handoff`: `5bdea28878` (implementation), `732e991b91`
+(LM blob), `c4a54c697d` (reviewer fixes) + docs follow-up; not pushed. M0 gate remains
+FAIL/BLOCKED; next unblock = real CV data/gold set/licences + Mac IDF v6.1 hardware run.
