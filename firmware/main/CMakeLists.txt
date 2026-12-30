@@ -24,6 +24,7 @@ set(APP_SRCS
     "stt_partition.c"
     "stt/stt_features.c"
     "stt/stt_model.c"
+    "stt/stt_dot_esp32s3.S"
     "stt/stt_decode.c"
     "stt/stt.c"
     "audio_in/audio_in.c"
@@ -56,3 +57,4 @@ idf_component_register(
         esp-tls
 )
 target_compile_definitions(${COMPONENT_LIB} PRIVATE SNT_NANO_FAST_MATH=1)
+set_source_files_properties(stt/stt_model.c PROPERTIES COMPILE_OPTIONS "-O3;-funroll-loops")

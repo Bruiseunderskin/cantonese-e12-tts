@@ -85,3 +85,12 @@ R3 model flash + hardware smoke (2026-12-31 ~04:00):
 - listen with R3 model (ambient quiet room, no sound output): speech_start db=-20.7;
   result dur_ms=1565 encode_ms=5520.1 rtf=3.527 decode_us=28 tokens=0 cov=1.0 text="";
   mic off ring cleared. RTF 3.53 (scalar C; vendor SIMD stub) still too slow for daily use.
+
+
+Speed + webpage update (2026-12-31):
+- Final firmware: PSRAM model copy + batch-4 pointwise + ESP32-S3 PIE int8 dot.
+- HTTP /api/listen -> /api/stt: rtf=0.7978, compute_us=1152840, enc_frames=36,
+  duration_ms=1445, tokens=0 (ambient), error="".
+- AP fallback fixed: WIFI_AP_DEF netif + DHCP server created; PC obtained
+  192.168.4.2; GET / and /api/stt work; POST /api/listen works.
+- TTS still stub (no sound); STT local pipeline verified.

@@ -72,6 +72,14 @@ int main(int argc, char **argv) {
             nmel++;
         }
     }
+    {
+        stt_logits_t lg;
+        while (stt_model_flush(model, &lg)) {
+            fwrite(&lg, sizeof(lg), 1, fl);
+            stt_ctc_push_frame(&ctc, &lg);
+            n_enc_frames++;
+        }
+    }
     fclose(fl);
     FILE *fm = fopen(mel_path, "wb");
     fwrite(mels, sizeof(float), (size_t)nmel * STT_FEAT_MELS, fm); fclose(fm);

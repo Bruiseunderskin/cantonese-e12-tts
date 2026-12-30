@@ -617,3 +617,15 @@ device test.
   production caveats: gold set 0/300, real vendor kernel benchmark, RTF 3.53, English CS
   unsolved, IDF v6.1 app not used (app v5.5.3 / bootloader v6.1), WiFi AP not browser-tested.
 - Commits: hardware fixes 5e36db3b3c; R3 model/docs pending local commit.
+
+
+## 2026-12-31 — COM6 speed, AP webpage, English limit
+Verified:
+- `python scripts/stt_host_parity.py` on R3 model with batch-4/int8 PIE path -> pass (cosine 0.99999, tokens/text match, flush included).
+- IDF v5.5.3 build with temporary vendor stubs -> exit 0; flashed COM6 app only; STT/model partitions preserved.
+- Hardware API: POST /api/listen -> GET /api/stt -> rtf=0.7978 (was 3.53), compute_us=1152840, enc_frames=36, duration_ms=1445, tokens=0 ambient, error="".
+- PC connected to board AP `cantonese-e12-s3` / `example-ap-password`, got 192.168.4.2; GET http://192.168.4.1/ and /api/stt work; headless screenshot verified STT section on same TTS page.
+- `git status` clean after commit (pending).
+Decision / Rejected / Why:
+- English-only R5 fine-tune (val char CER ~0.55) rejected: destroys Cantonese (Han CER 1.00 / toneless SER 0.999). Checkpoint merge failed to preserve both. 25fps char CTC + 2MiB partition is the limiting constraint; TinyASR 30-38MiB INT4 does not fit device partition. Manual: user needs to speak into INMP441 on the live page; ambient hardware run cannot verify recognition text.
+- AP fallback originally lacked WIFI_AP_DEF netif/DHCP server (clients got 169.254.x, page unreachable); fixed.

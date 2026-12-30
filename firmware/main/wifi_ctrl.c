@@ -71,6 +71,12 @@ bool wifi_ctrl_start(const char *ssid, const char *pass, const char *ap_ssid, co
     log_emit(TAG, LOG_WARN, "wifi sta unavailable; starting fallback AP");
     if (strlen(ap_pass) < 8) { log_emit(TAG_ERR, LOG_ERROR, "AP password too short"); return false; }
     esp_wifi_stop();
+    /* AP fallback needs its own netif + DHCP server or clients associate but
+     * never get 192.168.4.x (page unreachable). */
+    if (!esp_netif_create_default_wifi_ap()) {
+        log_emit(TAG_ERR, LOG_ERROR, "AP netif create failed");
+        return false;
+    }
     wifi_config_t ac; memset(&ac, 0, sizeof(ac));
     snprintf((char *)ac.ap.ssid, sizeof(ac.ap.ssid), "%s", ap_ssid);
     ac.ap.ssid_len = (uint8_t)strlen(ap_ssid);

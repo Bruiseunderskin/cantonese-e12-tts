@@ -2,7 +2,7 @@
 
 ## Workspace
 
-- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` at `0933651`
+- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` (latest local speed/AP/English-limit commit; COM6 AP 192.168.4.1 page live)
   (local commits `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin, `0933651ae5` session notes, `5e36db3b3c` hardware fixes; not pushed; R3 model/docs pending commit).
 - Initialized project `RULES.md` and `memory-bank/SESSION-INDEX.md` on 2026-12-30
   (previously absent).

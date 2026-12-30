@@ -29,6 +29,7 @@ static const char *TAG_ERR = "[ERROR]";
 static bool s_available;
 static stt_mapped_t s_model_map, s_lm_map;
 static stt_model_t *s_model;
+static void *s_model_blob;
 static stt_lm_t s_lm;
 static void *s_model_ws, *s_decode_ws;
 static stt_features_t *s_feat;
@@ -165,6 +166,13 @@ static void finalize_result(void) {
     int64_t t0 = esp_timer_get_time();
     stt_decode_result_t res;
     memset(&res, 0, sizeof(res));
+    if (s_model) {
+        stt_logits_t lg;
+        while (stt_model_flush(s_model, &lg)) {
+            stt_ctc_push_frame(&s_ctc, &lg);
+            s_enc_frames++;
+        }
+    }
     stt_ctc_finalize(&s_ctc);
     int rc = stt_decode_tokens(&s_lm, s_ctc.toks, s_ctc.n, s_decode_ws, &res);
     uint32_t dec_us = (uint32_t)(esp_timer_get_time() - t0);
@@ -271,8 +279,17 @@ bool stt_init(void) {
     }
     if (stt_partition_load_model(&s_model_map) != ESP_OK) { log_emit(TAG_ERR, LOG_WARN, "stt unavailable: model partition"); return false; }
     if (stt_partition_load_lm(&s_lm_map) != ESP_OK) { log_emit(TAG_ERR, LOG_WARN, "stt unavailable: lm partition"); stt_partition_unmap(&s_model_map); return false; }
+    /* Flash-mapped mmap weights are cache-cold: each 25fps frame streams the
+     * full 1.77MB weight blob, dominating encode time. Copy once to PSRAM. */
+    s_model_blob = heap_caps_aligned_alloc(16, s_model_map.size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!s_model_blob) {
+        log_emit(TAG_ERR, LOG_ERROR, "stt model psram copy alloc failed bytes=%u", (unsigned)s_model_map.size);
+        stt_partition_unmap(&s_model_map); stt_partition_unmap(&s_lm_map);
+        return false;
+    }
+    memcpy(s_model_blob, s_model_map.base, s_model_map.size);
     s_model = stt_model_create(s_model_ws, stt_model_workspace_bytes());
-    int mrc = s_model ? stt_model_bind(s_model, s_model_map.base, s_model_map.size) : -99;
+    int mrc = s_model ? stt_model_bind(s_model, s_model_blob, s_model_map.size) : -99;
     int lrc = mrc == 0 ? stt_lm_bind(&s_lm, s_lm_map.base, s_lm_map.size) : -98;
     if (mrc != 0 || lrc != 0) {
         snprintf(s_error, sizeof(s_error), "model_bind=%d lm_bind=%d", mrc, lrc);
@@ -290,8 +307,8 @@ bool stt_init(void) {
         return false;
     }
     s_available = true;
-    const stt_model_header_t *mh = (const stt_model_header_t *)s_model_map.base;
-    log_emit(TAG, LOG_INFO, "stt init ok model_blob=%u params=%lu vocab_v=%u input_mean=%.3f std=%.3f psram_ws=%u+%u task_core=%d stack=%d vad=energy silence_ms=%d max_ms=%d",
+    const stt_model_header_t *mh = (const stt_model_header_t *)s_model_blob;
+    log_emit(TAG, LOG_INFO, "stt init ok model_blob=%u model_src=psram params=%lu vocab_v=%u input_mean=%.3f std=%.3f psram_ws=%u+%u task_core=%d stack=%d vad=energy silence_ms=%d max_ms=%d",
              (unsigned)mh->total_size, (unsigned long)mh->total_params,
              (unsigned)STT_VOCAB_VERSION, mean, std, (unsigned)stt_model_workspace_bytes(),
              (unsigned)stt_decode_workspace_bytes(), CFG_STT_CORE, CFG_STT_STACK, CFG_STT_SILENCE_MS, CFG_STT_MAX_MS);
