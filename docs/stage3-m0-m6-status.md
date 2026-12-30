@@ -22,8 +22,8 @@
 | --- | --- | --- | --- | --- |
 | Audit | 讀完 plan/ADR/prior art/things-needed/pre-mortem；列矛盾、缺證、licence、flash/heap；分 measured/author/estimated/unknown | **COMPLETE** | `docs/stage3-stt-audit.md`；`docs/stt-plan/` | — |
 | M0 | Data/label/metrics + 5 kill tests | **FAIL / BLOCKED** | `docs/stage3-m0-report.md`；`release/stt-labels-v0/inventory.json`；`docs/evidence/stage3-m0-*` | gold set 0/300；internal heap 16 KB/64 KB alloc fail；kernel block 只有 proxy、未跑 STT block；licence ledger 未清 |
-| M1 | 10 h legally obtained subset smoke train；loss/CER 改善；export shapes 可行；projection ≤25 GPU h | **BLOCKED (data preflight ready)** | CV `yue` 28.0 下載+解壓；`~/data/cantonese-stt/manifests/train10h-v1.tsv`（9,566 clips / 10.0004 h / 107 speakers）；`stage3-m0-cv-audit-2026-12-30.json`；`stage3-m0-cv-train10h-2026-12-30.json` | 冇 torch/torchaudio 或 approved runtime；依賴 M0 PASS |
-| M2 | Kaggle full train 2M；每 epoch checkpoint；≤25 GPU h | **BLOCKED** | 無 | 依賴 M1；冇數據、冇 Kaggle 使用批准、冇 training runtime |
+| M1 | 10 h legally obtained subset smoke train；loss/CER 改善；export shapes 可行；projection ≤25 GPU h | **BLOCKED (preflight only)** | CV `yue` 28.0 下載+解壓；`train10h-v1.tsv`（9,566 clips / 10.0004 h / 107 speakers）；Kaggle `stt-test` char-CTC preflight on MCE 10.0005 h（3,983 items; 1,976,658 params; loss 11.01→5.06; val CER 1.0）；`stage3-m1-kaggle-preflight-2026-12-30.json` | Preflight 只係 CPU char CTC、MCE mirror licence 未清；CV pending；依賴 M0 PASS |
+| M2 | Kaggle full train 2M；每 epoch checkpoint；≤25 GPU h | **BLOCKED** | 無 | 依賴 M1；只有 CPU char-CTC preflight，未開始 2M gate training；GPU probe queued |
 | M3 | Host eval CER ≤30% clear-short；syllable/tone/code-switch/noise slices | **BLOCKED** | metrics harness `scripts/stt_metrics.py`（只驗 metric 実作，非 model 結果） | 冇 STT model/gold set；冇 baseline CER |
 | M4 | int8 QAT quality gate；ESP-DL/PIE operator audit；partition/arena fit | **BLOCKED** | partition arithmetic + PIE/scalar matvec proxy（非 model/operator audit） | 冇 quantized model；IDF v6.1 冇 esp-dl/esp-nn/esp-sr；quantization runtime 未安裝 |
 | M5 | S3 half-duplex integration；真機 RTF <0.8、latency、heap、arena | **BLOCKED** | baseline TTS/PSRAM/internal heap probe；INMP441 `micprobe` ws=4/sck=5/sd=6，RMS 2313；production `audio_in` 仍 reserve-only | 冇 STT model/production audio_in driver/半雙工 state machine |
@@ -48,9 +48,10 @@
 | Claim | Evidence | Source / date | Status |
 | --- | --- | --- | --- |
 | M1 data preflight | CV `yue` 28.0 downloaded/verified; 10 h leak-free manifest built (9,566 clips, 10.0004 h, 107 speakers, 0 overlap); label audit: ToJyutping missing Han 0, dict unknown rows 645/9,566, dict-vs-ToJyutping mismatch 294/8,921; 16 CV syllables outside device inventory | `stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json`; `stage3-m0-cv-labels-2026-12-30.json` | Measured/parsed |
+| M1 Kaggle preflight | CPU char-CTC on MCE 10.0005 h: 3983 items, 1,976,658 params, 400 steps, 523.34 s, loss first20 11.0094 → last20 5.0648, val loss 4.9265, val CER 1.0; not factorized Jyutping; no gate | `stage3-m1-kaggle-preflight-2026-12-30.json`; `wedsamuel1230/stt-test` v6 | Measured (preflight only; M0 still FAIL) |
 | On-device G2P over 10 h manifest | 9,566/9,566 requests ok, 0 errors, 645 unknown rows, device tokens 396,513, HTTP median 35.78 ms / p95 126.09 ms | `stage3-m0-device-g2p-cv10h-2026-12-30.json` | Measured (HTTP wall-clock) |
-| M1 training not started | no torch/torchaudio or approved Kaggle/runtime; M0 gate still FAIL | `stage3-m0-runtime-audit-2026-12-30.txt` | Blocked |
-| 未聲稱 loss/CER/export 結果 | 冇任何 training log/checkpoint | repo 搜尋 | Unknown |
+| M1 gate training not started | only CPU char-CTC preflight on MCE; no factorized Jyutping 2M training; M0 gate still FAIL | `stage3-m1-kaggle-preflight-2026-12-30.json` | Blocked |
+| 未聲稱 M1 gate loss/CER/export 結果 | 只有 CPU char-CTC preflight (val CER 1.0); 冇 factorized 2M model | `stage3-m1-kaggle-preflight-2026-12-30.json` | Preflight only / gate blocked |
 
 ### M2
 | Claim | Evidence | Source / date | Status |

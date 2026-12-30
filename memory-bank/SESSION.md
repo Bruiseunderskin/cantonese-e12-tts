@@ -393,3 +393,18 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
   time-limited presigned URL route is required.
 - CV tarball not uploaded to Kaggle (MDC no-rehost); M0 gate still FAIL and no
   training started.
+
+### Stage 3 Kaggle M1 preflight completed (CPU)
+
+- `wedsamuel1230/stt-test` v6 completed with public Kaggle MCE mirror
+  `johnsonhk88/hong-kong-cleaned-mixed-cantonese-english-speech` (Kaggle page
+  licence missing; original Whisper_MCE research-only; preflight only).
+- 3,983 clips selected = 10.0005 h; 3,783 train / 200 val; char vocab 2,417;
+  model 1,976,658 params (CNN + BiGRU char-level CTC; not factorized Jyutping).
+- 400 steps; train 523.34 s; device CPU torch 2.11.0+cpu; loss first-20 mean
+  11.0094 -> last-20 mean 5.0648; val loss 4.9265; val CER 1.0.
+- Checkpoint `/kaggle/working/m1_preflight.pt` (SHA-256 `689aa140…`) saved
+  locally under `~/data/cantonese-stt/preflight/`.
+- Evidence: `docs/evidence/stage3-m1-kaggle-preflight-2026-12-30.json`.
+  Status: **preflight only; M0 still FAIL; not M1 PASS; CV pending.**
+- No CV data uploaded to Kaggle; GPU probe still queued.

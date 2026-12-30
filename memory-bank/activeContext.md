@@ -175,5 +175,9 @@
   On-device G2P eval over 10 h manifest: 9,566/9,566 requests ok, 0 errors,
   645 unknown rows, 396,513 device tokens, HTTP latency median 35.78 ms /
   p95 126.09 ms (wall-clock). Evidence: stage3-m0-device-g2p-cv10h-2026-12-30.json.
+  Kaggle `wedsamuel1230/stt-test` v6 CPU char-CTC preflight on public MCE mirror:
+  10.0005 h / 3,983 clips; 1,976,658 params; 400 steps; 523.34 s; loss 11.0094 →
+  5.0648; val loss 4.9265; val CER 1.0. Preflight only; M0 still FAIL; CV pending;
+  checkpoint local `~/data/cantonese-stt/preflight/m1_preflight.pt`.
 
 *Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*
