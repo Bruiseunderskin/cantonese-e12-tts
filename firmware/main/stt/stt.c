@@ -99,6 +99,7 @@ static void reset_engine(void) {
 }
 
 static void update_partial(void) {
+    stt_ctc_finalize(&s_ctc);
     stt_decode_result_t res;
     if (stt_decode_tokens(&s_lm, s_ctc.toks, s_ctc.n, s_decode_ws, &res) != 0) return;
     snprintf(s_partial, sizeof(s_partial), "%s", res.text);
@@ -164,6 +165,7 @@ static void finalize_result(void) {
     int64_t t0 = esp_timer_get_time();
     stt_decode_result_t res;
     memset(&res, 0, sizeof(res));
+    stt_ctc_finalize(&s_ctc);
     int rc = stt_decode_tokens(&s_lm, s_ctc.toks, s_ctc.n, s_decode_ws, &res);
     uint32_t dec_us = (uint32_t)(esp_timer_get_time() - t0);
     if (rc == 0) {

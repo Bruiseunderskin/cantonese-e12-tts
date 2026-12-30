@@ -304,3 +304,177 @@ if __name__ == "__main__":
     assert res["text"], res
     assert match_local_command("停") == "stop"
     print("stt_decode_selftest_ok")
+
+
+# ---------------------------------------------------------------------------
+# Soft-tone / tone-CTC decoding (Stage 3 v4 experimental; Python eval first)
+# ---------------------------------------------------------------------------
+def _tone_probs_from_logits(tone_logits: np.ndarray) -> np.ndarray:
+    return softmax(tone_logits)
+
+
+def _collapse_ctc_ids(am: np.ndarray, blank: int = 0) -> list[tuple[int, int]]:
+    """Return [(id, frame)] collapsed CTC tokens."""
+    out = []
+    prev = None
+    for t, v in enumerate(am):
+        v = int(v)
+        if v != 0 and v != prev:
+            out.append((v, t))
+        prev = v
+    return out
+
+
+def decode_tokens_soft(logits: dict, vocab: dict, use_tone_ctc: bool = False) -> list[dict]:
+    """Greedy main/onset/final + tone probabilities per syllable token.
+
+    If use_tone_ctc, collapse the tone head CTC stream and pair tone tokens with
+    syllable tokens in order when counts match; otherwise read tone at main spike.
+    """
+    main = np.asarray(logits["main"], dtype=np.float32)
+    tone = np.asarray(logits["tone"], dtype=np.float32)
+    onset = np.asarray(logits["onset"], dtype=np.float32)
+    final = np.asarray(logits["final"], dtype=np.float32)
+    pm = softmax(main); pt = _tone_probs_from_logits(tone)
+    po = softmax(onset); pf = softmax(final)
+    am = pm.argmax(-1); at = pt.argmax(-1); ao = po.argmax(-1); af = pf.argmax(-1)
+    toneless = vocab["main"]["toneless"]; eng_off = vocab["main"]["english_offset"]
+    english = vocab["main"]["english"]
+    o_units = vocab["onset"]["units"]; f_units = vocab["final"]["units"]
+    # main tokens with frames
+    raw = []
+    prev = None
+    for t in range(am.shape[0]):
+        idx = int(am[t])
+        if idx == 0 or idx == prev:
+            prev = idx
+            continue
+        prev = idx
+        if 1 <= idx < eng_off:
+            base = toneless[idx - 1]
+            oi = int(ao[t]); fi = int(af[t])
+            o_s = o_units[oi - 1] if oi > 0 else "?"
+            f_s = f_units[fi - 1] if fi > 0 else "?"
+            raw.append({"type": "syllable", "base": base, "frame": t,
+                        "main_conf": float(pm[t, idx]),
+                        "tone_probs": pt[t].astype(np.float32).copy(),
+                        "aux_agree": bool((o_s + f_s == base) or (o_s == "∅" and f_s == base))})
+        else:
+            raw.append({"type": "english", "value": english[idx - eng_off],
+                        "frame": t, "main_conf": float(pm[t, idx])})
+    syls = [r for r in raw if r["type"] == "syllable"]
+    if use_tone_ctc:
+        tone_seq = _collapse_ctc_ids(pt.argmax(-1), blank=0)
+        if len(tone_seq) == len(syls) and syls:
+            for s, (tid, tf) in zip(syls, tone_seq):
+                s["tone_probs"] = pt[tf].astype(np.float32).copy()
+                s["tone_frame"] = tf
+    # assign hard tone string from tone_probs argmax (for compatibility)
+    t_units = vocab["tone"]["units"]
+    for s in syls:
+        ti = int(np.argmax(s["tone_probs"][1:])) + 1
+        s["tone"] = t_units[ti - 1]
+        s["value"] = s["base"] + s["tone"]
+    return raw
+
+
+def _decode_lm_candidates(lm: ReverseLM, cand_lists: list[list[tuple[str, float]]], beam: int = 8) -> tuple[str, float, float]:
+    """Beam lexicon decode with per-position candidate (syllable, acoustic_logweight)."""
+    n = len(cand_lists)
+    if n == 0:
+        return "", 1.0, 0.0
+    layers = [[("", None, 0.0)] for _ in range(n + 1)]
+
+    def prune(states):
+        best = {}
+        for text, last, sc in states:
+            if text not in best or sc > best[text][0]:
+                best[text] = (sc, last)
+        return [(t, v[1], v[0]) for t, v in sorted(best.items(), key=lambda kv: -kv[1][0])[:beam]]
+
+    for pos in range(n):
+        frontier = layers[pos] if pos == 0 else prune(layers[pos])
+        sid_texts = []
+        for syl, lw in cand_lists[pos]:
+            sid = lm.syl_to_id.get(syl)
+            sid_texts.append((syl, sid, lw))
+        for text, last, sc in frontier:
+            found = False
+            for syl, sid, lw in sid_texts:
+                if sid is None:
+                    continue
+                found = True
+                for cp, csc in lm.chars[sid]:
+                    ch = chr(cp)
+                    add = (lm.bigram(last, cp) if last is not None else 0.0) + csc + lw
+                    layers[pos + 1].append((text + ch, cp, sc + add))
+                for ph in lm.phrases_for_first(sid):
+                    ns = len(ph["sids"])
+                    if pos + ns > n:
+                        continue
+                    # phrase must match one of the candidate toned syllables per position
+                    ok = True
+                    wsum = lw
+                    for k in range(1, ns):
+                        m = [lw2 for s2, lw2 in cand_lists[pos + k] if lm.syl_to_id.get(s2) == ph["sids"][k]]
+                        if not m:
+                            ok = False; break
+                        wsum += max(m)
+                    if not ok:
+                        continue
+                    cps = ph["text_cps"]
+                    extra = lm.bigram(last, cps[0]) if last is not None else 0.0
+                    for a, b in zip(cps, cps[1:]):
+                        extra += lm.bigram(a, b) * 0.5
+                    layers[pos + ns].append((text + ph["text"], cps[-1], sc + ph["score"] + extra + wsum))
+            if not found:
+                layers[pos + 1].append((text + "<" + sid_texts[0][0] + ">", None, sc - 3.0))
+        layers[pos + 1] = prune(layers[pos + 1])
+    text, last, sc = max(layers[n], key=lambda st: st[2])
+    cov = sum(1 for cl in cand_lists if any(lm.syl_to_id.get(s) is not None for s, _ in cl)) / n
+    return text, float(cov), float(sc)
+
+
+def decode_logits_soft(logits: dict, vocab: dict, lm: ReverseLM, tone_weight: float = 0.2,
+                       use_tone_ctc: bool = False, beam: int = 8) -> dict:
+    toks = decode_tokens_soft(logits, vocab, use_tone_ctc=use_tone_ctc)
+    cand_lists = []
+    for t in toks:
+        if t["type"] == "syllable":
+            cl = []
+            for i, sym in enumerate(vocab["tone"]["units"], start=1):
+                syl = t["base"] + sym
+                if syl in lm.syl_to_id:
+                    lp = float(np.log(max(float(t["tone_probs"][i]), 1e-6)))
+                    cl.append((syl, tone_weight * lp))
+            if not cl:
+                cl = [(t["value"], 0.0)]
+            cand_lists.append(cl)
+        else:
+            cand_lists.append([])
+    # convert token stream with English parts: decode contiguous syllable runs via candidates
+    parts = []; syl_cands = []; eng_word = ""
+
+    def flush_eng():
+        nonlocal eng_word
+        if eng_word:
+            parts.append(eng_word); eng_word = ""
+
+    def flush_syl():
+        nonlocal syl_cands
+        if syl_cands:
+            txt, cov, sc = _decode_lm_candidates(lm, syl_cands, beam=beam)
+            parts.append(txt); syl_cands = []
+
+    for t, cl in zip(toks, cand_lists):
+        if t["type"] == "syllable":
+            flush_eng(); syl_cands.append(cl)
+        else:
+            flush_syl()
+            ch = t["value"]
+            if ch.isalnum() or ch in "'-":
+                eng_word += ch
+            else:
+                flush_eng()
+    flush_syl(); flush_eng()
+    return {"text": "".join(parts), "tokens": toks}

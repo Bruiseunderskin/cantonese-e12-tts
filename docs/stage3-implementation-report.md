@@ -163,3 +163,31 @@ On `stage3-stt-handoff` (not pushed; `main` fast-forwarded to include them):
 - `c4a54c697d` — reviewer fixes (timeout, half-duplex dialogue gate, resume normalization,
   beam parity, 96-syllable cap, dropped-row counts, weights_only load)
 - docs follow-up commit (SESSION/activeContext/report finalization)
+
+
+---
+
+## Real-data distillation follow-up (2026-12-30 overnight → 2026-12-31)
+
+- Added open-data pipeline (FLEURS yue CC-BY-4.0 + FLEURS en_us CC-BY-4.0 + Common Voice
+  yue CC0, 86.48h unique v5 mix), Qwen3-ASR-0.6B sequence-level teacher + ctl frame-KD v1,
+  external advisor loop (Poe Gemini-4-Neon + Muse AI, 3 rounds), and v2→v5 anti-overfitting
+  training experiments. See `docs/stage3-real-data-distillation.md`,
+  `docs/stage3-model-improvement-advisors.md`, `docs/stage3-teacher-selection.md`,
+  `docs/stage3-open-dataset-fleurs.md`.
+- Final experimental weights: `release/stt-v0/model_stt.bin` (1,813,496 B, int8, vocab sha
+  `9e8d143f…`, input mean -8.8721/std 3.9382) trained/selected on v5 epoch2 (step 8778,
+  external FLEURS dev unit CER 0.4201).
+- Final metrics (soft-tone decoder): FLEURS test_units n=667 Han CER 0.7425 / MER 0.7485 /
+  toneless SER 0.3899 / tone acc 0.6018; CV test300 n=296 Han CER 0.5995 / toneless SER
+  0.3023 / tone acc 0.7027; FLEURS CS smoke slices English recall 0.0; FLEURS en validation
+  English output mangled. **Not production-ready; English code-switch unsolved.**
+- Decoder/runtime: Python soft-tone/tone-CTC decoder (`stt_decode.py`), `stt_eval_v2.py`,
+  C soft-tone candidate beam + tone-CTC finalize (`stt_decode.c/.h`, `stt.c`,
+  `stt_host_selftest.c`); C vs Python parity on final model passes (mel max 5.5e-5,
+  logits cosine 1.0, tokens/text match); IDF v5.5.3 compile-only check exit 0 (app 0xe1160
+  = 922,976 B; temp stubs removed). Evidence:
+  `docs/evidence/stage3-real-data-distillation-2026-12-30.json`,
+  `docs/evidence/stage3-open-data-and-teacher-2026-12-30.json`,
+  `docs/evidence/stage3-m4-c-host-parity-soft-v5-2026-12-30.json`.
+- M0 gate remains **FAIL/BLOCKED**; hardware/IDF v6.1/live cloud not run.

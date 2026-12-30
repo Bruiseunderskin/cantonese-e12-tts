@@ -75,6 +75,7 @@ int main(int argc, char **argv) {
     fclose(fl);
     FILE *fm = fopen(mel_path, "wb");
     fwrite(mels, sizeof(float), (size_t)nmel * STT_FEAT_MELS, fm); fclose(fm);
+    stt_ctc_finalize(&ctc);
     printf("mels=%d enc_frames=%d tokens=%d overflow=%d\n", nmel, n_enc_frames, ctc.n, ctc.overflow);
     for (int i = 0; i < ctc.n; i++) {
         fprintf(ft, "%c %s %.6f %d\n", ctc.toks[i].type == STT_TOKEN_SYLLABLE ? 'S' : 'E',

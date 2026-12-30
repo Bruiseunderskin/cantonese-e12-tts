@@ -157,10 +157,10 @@ def make_example(row: dict, vocab: dict, clips: Path | None = None) -> dict | No
         "duration_ms": int(row.get("duration_ms", 0)),
         "slice": row.get("slice", "unspecified"),
     }
-    if clips is not None:
+    if row.get("path"):
         p = Path(row["path"])
         if not p.is_absolute():
-            p = clips / p
+            p = (clips if clips is not None else Path(".")) / p
         if not p.exists():
             return None
         out["path"] = str(p)

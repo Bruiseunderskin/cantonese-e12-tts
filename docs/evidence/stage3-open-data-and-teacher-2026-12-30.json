@@ -1,0 +1,180 @@
+{
+  "schema": "stage3-open-data-and-teacher-2026-12-30/1",
+  "date": "2026-12-30",
+  "datasets": {
+    "fleurs_yue_hant_hk": {
+      "source": "google/fleurs",
+      "licence": "CC-BY-4.0",
+      "teacher_pseudolabels": {
+        "model": "koelony/Qwen3-ASR-0.6B-Cantonese-HK",
+        "licence": "Apache-2.0",
+        "rows": 1935,
+        "hours": 7.2439,
+        "syllables": 63655,
+        "english_units": 1228,
+        "english_ref_tokens": 143,
+        "skipped": {
+          "digits": 4
+        },
+        "teacher_han_cer_vs_fleurs_text": 0.0696
+      }
+    },
+    "fleurs_en_us": {
+      "source": "google/fleurs",
+      "licence": "CC-BY-4.0",
+      "train": {
+        "rows_kept": 1425,
+        "hours_kept": 3.9467,
+        "english_units": 146448,
+        "skipped": {
+          "digits": 375
+        }
+      },
+      "validation": {
+        "rows_kept": 343,
+        "hours_kept": 0.8773
+      }
+    },
+    "common_voice_yue": {
+      "source": "JackyHoCL/common_voice_22_yue mirror; original Mozilla Common Voice yue CC0-1.0; mirror card labels mitnc-1.0 packaging",
+      "note": "used as public dataset per Wed approval; raw audio/transcripts stay outside git",
+      "shards": [
+        {
+          "manifest": "train",
+          "rows": 7366,
+          "hours": 8.2214,
+          "skipped": {
+            "oov_syllable": 53
+          }
+        },
+        {
+          "manifest": "validated0",
+          "rows": 6610,
+          "hours": 8.4958,
+          "skipped": {
+            "oov_syllable": 57
+          }
+        },
+        {
+          "manifest": "validated0_00001",
+          "rows": 6606,
+          "hours": 7.9413,
+          "skipped": {
+            "oov_syllable": 61
+          }
+        },
+        {
+          "manifest": "validated0_00002",
+          "rows": 6608,
+          "hours": 7.4645,
+          "skipped": {
+            "oov_syllable": 58
+          }
+        },
+        {
+          "manifest": "validated1_00000",
+          "rows": 6623,
+          "hours": 7.4993,
+          "skipped": {
+            "oov_syllable": 44
+          }
+        },
+        {
+          "manifest": "validated1_00001",
+          "rows": 6598,
+          "hours": 7.7174,
+          "skipped": {
+            "oov_syllable": 69
+          }
+        },
+        {
+          "manifest": "validated1_00002",
+          "rows": 6619,
+          "hours": 7.7009,
+          "skipped": {
+            "oov_syllable": 47
+          }
+        },
+        {
+          "manifest": "validated2_00000",
+          "rows": 6617,
+          "hours": 7.0201,
+          "skipped": {
+            "oov_syllable": 50
+          }
+        },
+        {
+          "manifest": "validated2_00001",
+          "rows": 6606,
+          "hours": 6.6061,
+          "skipped": {
+            "oov_syllable": 61
+          }
+        },
+        {
+          "manifest": "validated2_00002",
+          "rows": 6609,
+          "hours": 6.6224,
+          "skipped": {
+            "oov_syllable": 57
+          }
+        }
+      ],
+      "total_hours": 75.2892,
+      "total_rows": 66862
+    },
+    "mce": {
+      "status": "quarantined; no licence in card; not used"
+    },
+    "wordshk_cantonese_speech": {
+      "status": "rejected: synthetic hiujin TTS provenance",
+      "not_used": true
+    }
+  },
+  "teacher_reference_eval_100_each": {
+    "schema": "stage3-teacher-eval/1",
+    "model": "koelony/Qwen3-ASR-0.6B-Cantonese-HK",
+    "manifests": "D:/stt-data/fleurs-yue/prepared/validation_units.jsonl,D:/stt-data/fleurs-yue/prepared/test_cs.jsonl,D:/stt-data/cv-yue/prepared/test300.jsonl,D:/stt-data/fleurs-yue/prepared/test_units.jsonl",
+    "wall_seconds": 67.55,
+    "model_load_seconds": 9.24,
+    "slices": {
+      "fleurs-yue_hant_hk": {
+        "n": 200,
+        "han_cer": 0.0429,
+        "mer": 0.0448,
+        "english_wer": 0.7647,
+        "english_recall_mean": 0.9625,
+        "ins": 25,
+        "del": 15,
+        "sub": 243,
+        "han_ref": 6298,
+        "eng_ref": 17
+      },
+      "fleurs-yue_hant_hk-cs": {
+        "n": 48,
+        "han_cer": 0.0706,
+        "mer": 0.1023,
+        "english_wer": 0.8182,
+        "english_recall_mean": 0.3073,
+        "ins": 31,
+        "del": 36,
+        "sub": 119,
+        "han_ref": 1742,
+        "eng_ref": 77
+      },
+      "cv-yue-22": {
+        "n": 100,
+        "han_cer": 0.0558,
+        "mer": 0.0558,
+        "english_wer": null,
+        "english_recall_mean": 1.0,
+        "ins": 0,
+        "del": 0,
+        "sub": 55,
+        "han_ref": 986,
+        "eng_ref": 0
+      }
+    }
+  },
+  "note": "exact clip/transcript data live outside repo under D:/stt-data; only aggregate stats committed."
+}

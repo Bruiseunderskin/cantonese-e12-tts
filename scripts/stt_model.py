@@ -68,6 +68,7 @@ class STTConfig:
     english_offset: int = 645
     toneless_count: int = 644
     english_count: int = 38
+    dropout: float = 0.1
 
 
 def config_from_vocab(vocab: dict) -> STTConfig:
@@ -126,6 +127,7 @@ def build_torch_model(cfg: STTConfig):
             self.conv2 = CausalConv1d(d, d, 3, stride=2)
             self.ln_down = nn.LayerNorm(d)
             self.blocks = nn.ModuleList([Block(d, cfg.expansion, cfg.kernel) for _ in range(cfg.n_blocks)])
+            self.drop = nn.Dropout(float(cfg.dropout))
             self.ln_final = nn.LayerNorm(d)
             self.head_main = nn.Linear(d, cfg.main_classes, bias=False)
             self.head_onset = nn.Linear(d, cfg.onset_classes, bias=False)
@@ -137,7 +139,7 @@ def build_torch_model(cfg: STTConfig):
             x = F.gelu(self.ln_stem(self.conv1(x).transpose(1, 2)).transpose(1, 2), approximate="tanh")
             x = F.gelu(self.ln_down(self.conv2(x).transpose(1, 2)).transpose(1, 2), approximate="tanh")
             for b in self.blocks:
-                x = b(x)
+                x = self.drop(b(x))
             x = self.ln_final(x.transpose(1, 2))
             return {
                 "main": self.head_main(x),

@@ -62,3 +62,18 @@ host selftest + C parity + resume smoke + IDF compile-check re-run (see below).
 - Added VAD + dialogue_parse host tests (see rows above); IDF v5.5.3 compile-check after
   dialogue_parse refactor -> exit 0, app 0xe0ce0.
 - Hardware timeout/half-duplex and live cloud rows remain BLOCKED (not claimed).
+
+## Real-data distillation follow-up (2026-12-31)
+
+| Requirement / claim | Check (command) | Evidence | Status |
+| --- | --- | --- | --- |
+| Open datasets downloaded/prepared outside git | `scripts/fleurs_prepare.py`, `cv_prepare.py`, `fleurs_en_prepare.py`, `teacher_pseudolabel.py`; summaries | `docs/evidence/stage3-open-data-and-teacher-2026-12-30.json`; `docs/stage3-open-dataset-fleurs.md` (86.48h v5 unique mix) | PASS (host data prep; licences documented: FLEURS CC-BY-4.0, CV yue CC0 original/mirror mitnc packaging) |
+| Teacher selection + independent review | model card/API inspection + measured tests; Poe Gemini-4-Neon + Muse AI 3 rounds | `docs/stage3-teacher-selection.md`, `docs/stage3-model-improvement-advisors.md` | PASS (documented; round-3 consensus) |
+| Teacher reference metrics | `python scripts/teacher_eval.py ...` | FLEURS val+test 200 Han CER 0.0429 / MER 0.0448; CV 100 Han CER 0.0558; FLEURS CS 48 Han CER 0.0706 / EN recall 0.307 (`stage3-real-data-distillation-2026-12-30.json`) | PASS (teacher reference only) |
+| v1..v5 training runs | `scripts/stt_train_v2.py` / `stt_distill_train.py`; logs/summaries under `D:/stt-data/runs` | v5 best epoch2/step 8778 external FLEURS dev unit CER 0.4201 (v1 0.853 at ep20 / best 0.760; v3 0.485; v4 0.490) | PASS (research runs; NOT M1/M3 gate) |
+| v5 eval (student) | `python scripts/stt_eval_v2.py ...` | FLEURS val308 Han CER 0.740 / toneless SER 0.411; FLEURS test667 Han CER 0.7425 / toneless 0.3899 / tone acc 0.6018; CV test300 Han CER 0.5995 / toneless 0.3023 / tone acc 0.7027; CS smoke EN recall 0.0; pure EN output mangled | MEASURED — **not usable for daily mixed HK yet**; M3 gate not passed |
+| int8 model export + reload eval | `scripts/stt_export.py`; `stt_eval_v2 --model-bin`; `stt_eval.py` quant; C parity | `release/stt-v0/model_stt.bin` 1,813,496 B (fits 2 MiB, margin 283,656); int8 val30 Han CER 0.7427 / toneless 0.3831; C parity final model: mel max 5.519e-5, logits cos 1.0, tokens/text match (`stage3-m4-c-host-parity-soft-v5-2026-12-30.json`) | PASS (host parity; no hardware) |
+| Soft-tone C/Python decoder parity | `scripts/stt_host_parity.py` (host gcc, real FLEURS clip, final model, alpha 0.25) | `docs/evidence/stage3-m4-c-host-parity-soft-v5-2026-12-30.json`; v4 tone-CTC parity also passed | PASS (host) |
+| Firmware compile/link after decoder changes | `idf.py -B build_check build` (IDF v5.5.3 + temp gitignored stubs) | `docs/evidence/stage3-m5-idf55-compile-check-2026-12-30.txt` late check: exit 0, app 0xe1160 = 922,976 B; stubs/build removed | PASS (compile-only; NOT v6.1/hardware) |
+| Host selftests after all edits | `python scripts/stt_selftest.py`; `python scripts/stt_decode.py` | `stt_selftest_ok` 11/11; `stt_decode_selftest_ok` | PASS |
+| M0 gate / hardware / live cloud | required gold set 300, licence ledger, device heap/kernel, IDF v6.1 hardware, cloud LLM key | not present | FAIL/BLOCKED (unchanged) |

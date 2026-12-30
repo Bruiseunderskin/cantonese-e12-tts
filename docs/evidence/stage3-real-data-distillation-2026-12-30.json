@@ -1,0 +1,341 @@
+{
+  "schema": "stage3-real-data-distillation-evidence/1",
+  "date": "2026-12-31",
+  "v5_best_checkpoint": {
+    "step": 8778,
+    "epoch": 2,
+    "unit_cer_external_dev120": 0.42014350252458144,
+    "used_ema": false,
+    "input_mean": -8.872110093123787,
+    "input_std": 3.9382227716673075
+  },
+  "v5_evals": {
+    "eval_fleurs_val308": {
+      "n": 308,
+      "han_cer": 0.74,
+      "mer": 0.7448,
+      "english_wer": 4.4348,
+      "english_recall_mean": 0.9416,
+      "toneless_ser": 0.4106,
+      "toned_ser": 0.66,
+      "tone_accuracy_aligned": 0.5964,
+      "ins": 139,
+      "del": 455,
+      "sub": 6721,
+      "length_ratio": 0.9677,
+      "han_ref": 9798,
+      "syl_ref": 9798
+    },
+    "eval_fleurs_val100_hard": {
+      "n": 100,
+      "han_cer": 0.7917,
+      "mer": 0.8317,
+      "english_wer": 30.5,
+      "english_recall_mean": 0.95,
+      "toneless_ser": 0.4173,
+      "toned_ser": 0.6624,
+      "tone_accuracy_aligned": 0.5881,
+      "ins": 90,
+      "del": 644,
+      "sub": 1826,
+      "length_ratio": 0.8197,
+      "han_ref": 3072,
+      "syl_ref": 3072
+    },
+    "eval_fleurs_test667": {
+      "n": 667,
+      "han_cer": 0.7425,
+      "mer": 0.7485,
+      "english_wer": 3.4026,
+      "english_recall_mean": 0.928,
+      "toneless_ser": 0.3899,
+      "toned_ser": 0.6465,
+      "tone_accuracy_aligned": 0.6018,
+      "ins": 372,
+      "del": 923,
+      "sub": 15370,
+      "length_ratio": 0.9752,
+      "han_ref": 22189,
+      "syl_ref": 22189
+    },
+    "eval_cs_val18": {
+      "n": 18,
+      "han_cer": 0.82,
+      "mer": 0.8219,
+      "english_wer": 1.0,
+      "english_recall_mean": 0.0,
+      "toneless_ser": 0.5093,
+      "toned_ser": 0.7827,
+      "tone_accuracy_aligned": 0.5492,
+      "ins": 62,
+      "del": 27,
+      "sub": 414,
+      "length_ratio": 1.0594,
+      "han_ref": 589,
+      "syl_ref": 589
+    },
+    "eval_cs_test48": {
+      "n": 48,
+      "han_cer": 0.8542,
+      "mer": 0.8648,
+      "english_wer": 1.2208,
+      "english_recall_mean": 0.0,
+      "toneless_ser": 0.5299,
+      "toned_ser": 0.7767,
+      "tone_accuracy_aligned": 0.5541,
+      "ins": 102,
+      "del": 159,
+      "sub": 1312,
+      "length_ratio": 0.9673,
+      "han_ref": 1742,
+      "syl_ref": 1742
+    },
+    "eval_cv_test300": {
+      "n": 296,
+      "han_cer": 0.5995,
+      "mer": 0.5993,
+      "english_wer": 2.0,
+      "english_recall_mean": 0.9966,
+      "toneless_ser": 0.3023,
+      "toned_ser": 0.52,
+      "tone_accuracy_aligned": 0.7027,
+      "ins": 33,
+      "del": 74,
+      "sub": 1634,
+      "length_ratio": 0.9859,
+      "han_ref": 2904,
+      "syl_ref": 2904
+    },
+    "eval_model_bin_val30": {
+      "n": 30,
+      "han_cer": 0.7427,
+      "mer": 0.7464,
+      "english_wer": 8.0,
+      "english_recall_mean": 0.9667,
+      "toneless_ser": 0.3831,
+      "toned_ser": 0.6584,
+      "tone_accuracy_aligned": 0.5635,
+      "ins": 14,
+      "del": 28,
+      "sub": 623,
+      "length_ratio": 0.9843,
+      "han_ref": 890,
+      "syl_ref": 890
+    },
+    "eval_fleurs_en_val100": {
+      "n": 100,
+      "han_cer": 1824.0,
+      "mer": 1.1458,
+      "english_wer": 1.0,
+      "english_recall_mean": 0.0,
+      "toneless_ser": 0.2664,
+      "toned_ser": 0.2664,
+      "tone_accuracy_aligned": 0.9734,
+      "ins": 296,
+      "del": 287,
+      "sub": 1743,
+      "length_ratio": 1.0036,
+      "han_ref": 0,
+      "syl_ref": 2519
+    }
+  },
+  "teacher_reference_slices": {
+    "fleurs-yue_hant_hk": {
+      "n": 200,
+      "han_cer": 0.0429,
+      "mer": 0.0448,
+      "english_wer": 0.7647,
+      "english_recall_mean": 0.9625,
+      "ins": 25,
+      "del": 15,
+      "sub": 243,
+      "han_ref": 6298,
+      "eng_ref": 17
+    },
+    "fleurs-yue_hant_hk-cs": {
+      "n": 48,
+      "han_cer": 0.0706,
+      "mer": 0.1023,
+      "english_wer": 0.8182,
+      "english_recall_mean": 0.3073,
+      "ins": 31,
+      "del": 36,
+      "sub": 119,
+      "han_ref": 1742,
+      "eng_ref": 77
+    },
+    "cv-yue-22": {
+      "n": 100,
+      "han_cer": 0.0558,
+      "mer": 0.0558,
+      "english_wer": null,
+      "english_recall_mean": 1.0,
+      "ins": 0,
+      "del": 0,
+      "sub": 55,
+      "han_ref": 986,
+      "eng_ref": 0
+    }
+  },
+  "runs": {
+    "stt-distill-v1": {
+      "steps_executed": 4460,
+      "epochs_requested": 20,
+      "train_seconds": 1193.461,
+      "unique_items": null,
+      "unique_hours": null,
+      "train_list_items": null,
+      "best_external_unit_cer": null,
+      "params": 1775360,
+      "stop_reason": "epochs",
+      "history_last": [
+        {
+          "epoch": 18,
+          "step": 4014,
+          "train_loss_mean": 0.65427074103612,
+          "kd_mean": 0.9727349147668334,
+          "val_loss": 2.520088756084442,
+          "val_unit_cer": 0.28763334650335837,
+          "val_units": 5062
+        },
+        {
+          "epoch": 19,
+          "step": 4237,
+          "train_loss_mean": 0.6174113361557503,
+          "kd_mean": 0.9461707822945086,
+          "val_loss": 2.6330929338932036,
+          "val_unit_cer": 0.3018569735282497,
+          "val_units": 5062
+        },
+        {
+          "epoch": 20,
+          "step": 4460,
+          "train_loss_mean": 0.6129296094580081,
+          "kd_mean": 0.9339394029480459,
+          "val_loss": 2.664901378750801,
+          "val_unit_cer": 0.30541288028447255,
+          "val_units": 5062
+        }
+      ],
+      "status": "distillation run; M0 gate still FAIL/BLOCKED (not an M1/M3 gate pass)"
+    }
+  },
+  "c_host_parity_final_model": {
+    "schema": "stage3-m4-c-host-parity-v2/1",
+    "model_bin": "release/stt-v0/model_stt.bin",
+    "model_bytes": 1813496,
+    "wave_f32": "D:/stt-data/runs/stt-v4-58h/parity_wave.f32",
+    "tone_ctc": false,
+    "tone_weight": 0.25,
+    "mel_frames": [
+      796,
+      796
+    ],
+    "mel_max_abs": 5.519390106201172e-05,
+    "logits_frames": [
+      199,
+      199
+    ],
+    "logits_parity": {
+      "main": {
+        "cosine": 1.0,
+        "max_abs": 4.76837158203125e-05
+      },
+      "onset": {
+        "cosine": 1.0,
+        "max_abs": 2.47955322265625e-05
+      },
+      "final": {
+        "cosine": 1.0,
+        "max_abs": 3.4332275390625e-05
+      },
+      "tone": {
+        "cosine": 1.0,
+        "max_abs": 3.719329833984375e-05
+      }
+    },
+    "tokens_c": 27,
+    "tokens_py": 27,
+    "tokens_match": true,
+    "c_text": "詞布個開頭線青筒尾個真隊中東正出儘係公開邊輪定應聲公色",
+    "py_text": "詞布個開頭線青筒尾個真隊中東正出儘係公開邊輪定應聲公色",
+    "text_match": true,
+    "host_stdout_tail": [
+      "header magic=0x31545453 params=1775360 mean=-8.8721 std=3.9382",
+      "model_bind rc=0 workspace=31104",
+      "lm_bind rc=0 syllables=1891 phrases=7000 bigrams=8329",
+      "mels=796 enc_frames=199 tokens=27 overflow=0",
+      "decode rc=0 text=\"詞布個開頭線青筒尾個真隊中東正出儘係公開邊輪定應聲公色\" english=\"\" cov=1.0000 conf=0.7688 unknown=0",
+      "fixed_decode text=\"你好\" cov=1.0000",
+      "fixed_cmd=none",
+      "stop_cmd=stop",
+      "ambig_decode text=\"你好今日天氣好好我地去飲茶\" cov=1.0000 score=27.108770",
+      "long_decode rc=0 text_len=240 syllables=80"
+    ],
+    "wall_seconds": 0.53,
+    "status": "pass"
+  },
+  "c_host_parity_v4_tone_ctc": {
+    "schema": "stage3-m4-c-host-parity-v2/1",
+    "model_bin": "D:/stt-data/runs/stt-v4-58h/model_stt.bin",
+    "model_bytes": 1813496,
+    "wave_f32": "D:/stt-data/runs/stt-v4-58h/parity_wave.f32",
+    "tone_ctc": true,
+    "tone_weight": 0.25,
+    "mel_frames": [
+      796,
+      796
+    ],
+    "mel_max_abs": 5.519390106201172e-05,
+    "logits_frames": [
+      199,
+      199
+    ],
+    "logits_parity": {
+      "main": {
+        "cosine": 1.0,
+        "max_abs": 2.6702880859375e-05
+      },
+      "onset": {
+        "cosine": 1.0,
+        "max_abs": 1.621246337890625e-05
+      },
+      "final": {
+        "cosine": 1.0,
+        "max_abs": 1.52587890625e-05
+      },
+      "tone": {
+        "cosine": 1.0,
+        "max_abs": 1.239776611328125e-05
+      }
+    },
+    "tokens_c": 27,
+    "tokens_py": 27,
+    "tokens_match": true,
+    "c_text": "詞布個開頭線青筒尾個真隊中東正出儘係公開邊量定應聲公色",
+    "py_text": "詞布個開頭線青筒尾個真隊中東正出儘係公開邊量定應聲公色",
+    "text_match": true,
+    "host_stdout_tail": [
+      "header magic=0x31545453 params=1775360 mean=-8.8721 std=3.9382",
+      "model_bind rc=0 workspace=31104",
+      "lm_bind rc=0 syllables=1891 phrases=7000 bigrams=8329",
+      "mels=796 enc_frames=199 tokens=27 overflow=0",
+      "decode rc=0 text=\"詞布個開頭線青筒尾個真隊中東正出儘係公開邊量定應聲公色\" english=\"\" cov=1.0000 conf=0.6933 unknown=0",
+      "fixed_decode text=\"你好\" cov=1.0000",
+      "fixed_cmd=none",
+      "stop_cmd=stop",
+      "ambig_decode text=\"你好今日天氣好好我地去飲茶\" cov=1.0000 score=27.108770",
+      "long_decode rc=0 text_len=240 syllables=80"
+    ],
+    "wall_seconds": 0.53,
+    "status": "pass"
+  },
+  "idf_compile_check": "docs/evidence/stage3-m5-idf55-compile-check-2026-12-30.txt (late check app 0xe1160 = 922,976 B; compile-only with stubs)",
+  "data_summary": "docs/evidence/stage3-open-data-and-teacher-2026-12-30.json",
+  "caveats": [
+    "M0 gate FAIL/BLOCKED (gold set 0/300, licence ledger, device heap/kernel)",
+    "v5 FLEURS test toneless SER 0.390 / Han CER 0.743; CV test300 toneless SER 0.302 / Han CER 0.600",
+    "English code-switch not solved: FLEURS Latin CS slices English recall 0.0; pure English output mangled",
+    "No hardware/IDF v6.1 run; C decoder parity host-only"
+  ]
+}

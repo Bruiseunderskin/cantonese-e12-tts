@@ -24,3 +24,9 @@ NOT an ESP-IDF v6.1 build and NOT hardware verification.
 - Still required before any M5 claim: IDF v6.1 build on the Mac hardware environment,
   flash app + `stt`/`stt_lm` partition images, real INMP441 capture, real-time factor,
   latency, heap/PSRAM, half-duplex regression with TTS/G2P (see docs/stage3-implementation-report.md).
+
+Late check after soft-tone C decoder + tone-CTC finalize changes (2026-12-30 ~23:30):
+- ESP-IDF v5.5.3 + temporary gitignored vendor compile stubs + placeholder secrets; exit 0,
+  "Project build complete."
+- app cantonese-e12-s3.bin = 0xe1160 bytes (922,976 B); earlier 0xe0ce0 = 920,800 B.
+- stubs/build/secrets removed after check. Still compile-only: NOT v6.1, NOT hardware.

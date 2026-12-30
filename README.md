@@ -18,6 +18,15 @@ host listening tests and ESP32-S3 bring-up.
 > heap/kernel tests) and no trained STT weights are committed. See
 > `docs/stage3-implementation-report.md` and `docs/stage3-m0-m6-status.md`.
 
+> **Stage 3 real-data distillation update (2026-12-31):** trained experimental
+> `release/stt-v0/model_stt.bin` (1,813,496 B) on 86.5 h open data (FLEURS yue/en
+> CC-BY-4.0 + Common Voice yue CC0) using `koelony/Qwen3-ASR-0.6B-Cantonese-HK`
+> (Apache-2.0) as sequence teacher; added soft-tone/tone-CTC decoder in Python and C
+> (host parity pass) and v5 eval. Measured: FLEURS test Han CER 0.743 / toneless SER
+> 0.390; CV test300 Han CER 0.600 / toneless SER 0.302; **English code-switch not
+> solved (recall 0 on FLEURS Latin smoke)**. **M0 gate still FAIL/BLOCKED; not
+> production-ready.** See `docs/stage3-real-data-distillation.md`.
+
 ## Results
 
 | Metric | Result |

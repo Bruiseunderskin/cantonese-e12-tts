@@ -18,15 +18,20 @@ typedef struct {
     uint8_t aux_agree;
     char value[8]; /* full Jyutping syllable, or one lowercase English char */
     float conf;
+    float tone_probs[STT_TONE_CLASSES]; /* soft tone distribution (class 0 = blank) */
 } stt_token_t;
 
 typedef struct {
     stt_token_t toks[STT_MAX_TOKENS];
     int n;
     int prev_main;
+    int prev_tone;
     int overflow;
     float conf_sum;
     int conf_n;
+    int tone_n;
+    uint8_t tone_ids[STT_MAX_TOKENS];
+    float tone_probs[STT_MAX_TOKENS][STT_TONE_CLASSES];
 } stt_ctc_state_t;
 
 typedef struct {
@@ -64,6 +69,8 @@ size_t stt_decode_workspace_bytes(void);
 void stt_ctc_reset(stt_ctc_state_t *st);
 /* Process one encoder frame (25 fps) of head logits; emits/extends greedy tokens. */
 void stt_ctc_push_frame(stt_ctc_state_t *st, const stt_logits_t *logits);
+/* Pair separately collapsed tone-CTC stream with syllable tokens (tone head v4). */
+void stt_ctc_finalize(stt_ctc_state_t *st);
 
 /* Decode accumulated tokens into UTF-8 text (lexicon + bigram beam). */
 int stt_decode_tokens(const stt_lm_t *lm, const stt_token_t *toks, int ntok,

@@ -1,9 +1,11 @@
 /* Stage 3 STT decode implementation (pure C, host parity target scripts/stt_decode.py). */
 #include "stt_decode.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define STT_LM_BEAM 8
+#define STT_TONE_WEIGHT 0.25f
 
 typedef struct {
     char text[STT_TEXT_MAX];
@@ -26,6 +28,19 @@ static int argmax(const float *v, int n) {
     return best;
 }
 
+static void softmax_probs(const float *v, int n, float *out) {
+    float mx = v[0];
+    for (int i = 1; i < n; i++) if (v[i] > mx) mx = v[i];
+    double sum = 0.0;
+    for (int i = 0; i < n; i++) {
+        float p = (float)exp((double)(v[i] - mx));
+        out[i] = p;
+        sum += p;
+    }
+    if (sum <= 0.0) { for (int i = 0; i < n; i++) out[i] = 0.0f; return; }
+    for (int i = 0; i < n; i++) out[i] = (float)(out[i] / sum);
+}
+
 static float softmax_prob_at(int idx, const float *v, int n) {
     float mx = v[0];
     for (int i = 1; i < n; i++) if (v[i] > mx) mx = v[i];
@@ -38,9 +53,19 @@ static float softmax_prob_at(int idx, const float *v, int n) {
 void stt_ctc_reset(stt_ctc_state_t *st) {
     memset(st, 0, sizeof(*st));
     st->prev_main = -1;
+    st->prev_tone = -1;
 }
 
 void stt_ctc_push_frame(stt_ctc_state_t *st, const stt_logits_t *lg) {
+    float tprobs[STT_TONE_CLASSES];
+    softmax_probs(lg->tone, STT_TONE_CLASSES, tprobs);
+    int tid_ctc = argmax(lg->tone, STT_TONE_CLASSES);
+    if (tid_ctc != 0 && tid_ctc != st->prev_tone && st->tone_n < STT_MAX_TOKENS) {
+        st->tone_ids[st->tone_n] = (uint8_t)tid_ctc;
+        for (int k = 0; k < (int)STT_TONE_CLASSES; k++) st->tone_probs[st->tone_n][k] = tprobs[k];
+        st->tone_n++;
+    }
+    st->prev_tone = tid_ctc;
     int idx = argmax(lg->main, STT_MAIN_CLASSES);
     if (idx == 0 || idx == st->prev_main) {
         st->prev_main = idx;
@@ -54,7 +79,7 @@ void stt_ctc_push_frame(stt_ctc_state_t *st, const stt_logits_t *lg) {
     stt_token_t *t = &st->toks[st->n];
     memset(t, 0, sizeof(*t));
     float pm = softmax_prob_at(idx, lg->main, STT_MAIN_CLASSES);
-    if (idx >= 1 && idx < STT_MAIN_ENGLISH_OFFSET) {
+    if (idx >= 1 && idx < (int)STT_MAIN_ENGLISH_OFFSET) {
         int base_i = idx - 1;
         if (base_i >= (int)STT_TONELESS_COUNT) return;
         const char *base = STT_TONELESS[base_i];
@@ -82,6 +107,7 @@ void stt_ctc_push_frame(stt_ctc_state_t *st, const stt_logits_t *lg) {
         t->type = STT_TOKEN_SYLLABLE;
         t->aux_agree = (uint8_t)agree;
         t->conf = pm;
+        for (int k = 0; k < (int)STT_TONE_CLASSES; k++) t->tone_probs[k] = tprobs[k];
         st->conf_sum += pm * (0.75f + 0.25f * pt);
         st->conf_n++;
     } else {
@@ -96,6 +122,29 @@ void stt_ctc_push_frame(stt_ctc_state_t *st, const stt_logits_t *lg) {
         st->conf_n++;
     }
     st->n++;
+}
+
+void stt_ctc_finalize(stt_ctc_state_t *st) {
+    int nsyl = 0;
+    for (int i = 0; i < st->n; i++) if (st->toks[i].type == STT_TOKEN_SYLLABLE) nsyl++;
+    if (nsyl <= 0 || st->tone_n != nsyl) return;
+    int k = 0;
+    for (int i = 0; i < st->n; i++) {
+        if (st->toks[i].type != STT_TOKEN_SYLLABLE) continue;
+        int tid = st->tone_ids[k];
+        if (tid >= 1 && tid < (int)STT_TONE_CLASSES) {
+            char base[8];
+            size_t vl = strlen(st->toks[i].value);
+            if (vl > 1) {
+                size_t bl = vl - 1;
+                if (bl >= sizeof(base)) bl = sizeof(base) - 1;
+                memcpy(base, st->toks[i].value, bl); base[bl] = 0;
+                snprintf(st->toks[i].value, sizeof(st->toks[i].value), "%s%s", base, STT_TONE[tid - 1]);
+            }
+            for (int c = 0; c < (int)STT_TONE_CLASSES; c++) st->toks[i].tone_probs[c] = st->tone_probs[k][c];
+        }
+        k++;
+    }
 }
 
 static int in_range(uint32_t off, uint32_t bytes, size_t len) {
@@ -209,6 +258,45 @@ static void beam_insert(beam_state_t *layer, const char *text, float score, uint
     layer[unused].used = 1;
 }
 
+static int token_soft(const stt_token_t *t) {
+    float sum = 0.0f;
+    for (int i = 1; i < (int)STT_TONE_CLASSES; i++) sum += t->tone_probs[i];
+    return sum > 1e-6f;
+}
+
+static void token_base(const stt_token_t *t, char *out, size_t cap) {
+    size_t n = strlen(t->value);
+    if (n > 1 && t->value[n - 1] >= '1' && t->value[n - 1] <= '6') n--;
+    if (n >= cap) n = cap - 1;
+    memcpy(out, t->value, n);
+    out[n] = 0;
+}
+
+static int token_candidates(const stt_token_t *t, const stt_lm_t *lm,
+                            int *sids, float *ws, int maxc) {
+    int n = 0;
+    if (maxc < 1) return 0;
+    if (!token_soft(t)) {
+        int sid = lm_find_syllable(lm, t->value);
+        if (sid >= 0) { sids[0] = sid; ws[0] = 0.0f; n = 1; }
+        return n;
+    }
+    char base[8];
+    token_base(t, base, sizeof(base));
+    for (int ti = 1; ti < (int)STT_TONE_CLASSES && n < maxc; ti++) {
+        if (t->tone_probs[ti] <= 1e-6f) continue;
+        char syl[12];
+        int w = snprintf(syl, sizeof(syl), "%s%s", base, STT_TONE[ti - 1]);
+        if (w <= 0 || w >= (int)sizeof(syl)) continue;
+        int sid = lm_find_syllable(lm, syl);
+        if (sid < 0) continue;
+        sids[n] = sid;
+        ws[n] = STT_TONE_WEIGHT * logf(t->tone_probs[ti]);
+        n++;
+    }
+    return n;
+}
+
 static int decode_syllable_run(const stt_lm_t *lm, const stt_token_t *toks, int n,
                                void *workspace, char *out_text, size_t out_cap,
                                char unknown[][8], int *unknown_count, float *coverage, float *score) {
@@ -216,17 +304,19 @@ static int decode_syllable_run(const stt_lm_t *lm, const stt_token_t *toks, int 
     int nsyl = n > STT_MAX_SYLLABLES ? STT_MAX_SYLLABLES : n;
     memset(layers, 0, stt_decode_workspace_bytes());
     layers[0].used = 1; /* layer 0, state 0: empty text, score 0 */
-    int ids[STT_MAX_SYLLABLES];
-    for (int i = 0; i < nsyl; i++) ids[i] = lm_find_syllable(lm, toks[i].value);
     int known = 0;
-    for (int i = 0; i < nsyl; i++) if (ids[i] >= 0) known++;
+    for (int i = 0; i < nsyl; i++) {
+        int s[6]; float w[6];
+        if (token_candidates(&toks[i], lm, s, w, 6) > 0) known++;
+    }
     *coverage = nsyl ? (float)known / (float)nsyl : 1.0f;
     for (int pos = 0; pos < nsyl; pos++) {
         beam_state_t *cur = &layers[(size_t)pos * STT_LM_BEAM];
-        int sid = ids[pos];
+        int cs[6]; float cw[6];
+        int nc = token_candidates(&toks[pos], lm, cs, cw, 6);
         for (int si = 0; si < STT_LM_BEAM; si++) {
             if (!cur[si].used) continue;
-            if (sid < 0) {
+            if (nc <= 0) {
                 char tmp[STT_TEXT_MAX];
                 strncpy(tmp, cur[si].text, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
                 if (text_append(tmp, sizeof(tmp), "<") == 0 && text_append(tmp, sizeof(tmp), toks[pos].value) == 0 &&
@@ -235,36 +325,49 @@ static int decode_syllable_run(const stt_lm_t *lm, const stt_token_t *toks, int 
                 }
                 continue;
             }
-            for (uint32_t c = lm->chars_offs[sid]; c < lm->chars_offs[sid + 1]; c++) {
-                const stt_lm_char_t *ch = &lm->chars[c];
-                char tmp[STT_TEXT_MAX];
-                strncpy(tmp, cur[si].text, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
-                if (utf8_append(tmp, sizeof(tmp), ch->cp) != 0) continue;
-                float add = ch->score + (cur[si].last_cp ? lm_bigram(lm, cur[si].last_cp, ch->cp) : 0.0f);
-                beam_insert(&layers[(size_t)(pos + 1) * STT_LM_BEAM], tmp, cur[si].score + add, ch->cp);
-            }
-            for (uint32_t k = lm->first_offs[sid]; k < lm->first_offs[sid + 1]; k++) {
-                const stt_lm_phrase_t *ph = &lm->phrases[lm->phrase_index[k]];
-                int ns = ph->n_syl;
-                if (ns < 2 || pos + ns > nsyl) continue;
-                int match = 1;
-                for (int z = 1; z < ns; z++) {
-                    if (lm->phrase_syls[ph->syl_off + z] != (uint16_t)ids[pos + z]) { match = 0; break; }
+            for (int ci = 0; ci < nc; ci++) {
+                int sid = cs[ci]; float lw = cw[ci];
+                for (uint32_t c = lm->chars_offs[sid]; c < lm->chars_offs[sid + 1]; c++) {
+                    const stt_lm_char_t *ch = &lm->chars[c];
+                    char tmp[STT_TEXT_MAX];
+                    strncpy(tmp, cur[si].text, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
+                    if (utf8_append(tmp, sizeof(tmp), ch->cp) != 0) continue;
+                    float add = ch->score + lw + (cur[si].last_cp ? lm_bigram(lm, cur[si].last_cp, ch->cp) : 0.0f);
+                    beam_insert(&layers[(size_t)(pos + 1) * STT_LM_BEAM], tmp, cur[si].score + add, ch->cp);
                 }
-                if (!match) continue;
-                char tmp[STT_TEXT_MAX];
-                strncpy(tmp, cur[si].text, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
-                float extra = cur[si].last_cp ? lm_bigram(lm, cur[si].last_cp, lm->phrase_cps[ph->cp_off]) : 0.0f;
-                uint32_t prev_cp = 0;
-                int ok = 1;
-                for (int z = 0; z < ph->n_chars; z++) {
-                    uint32_t cp = lm->phrase_cps[ph->cp_off + z];
-                    if (prev_cp) extra += lm_bigram(lm, prev_cp, cp) * 0.5f;
-                    prev_cp = cp;
-                    if (utf8_append(tmp, sizeof(tmp), cp) != 0) { ok = 0; break; }
+                for (uint32_t k = lm->first_offs[sid]; k < lm->first_offs[sid + 1]; k++) {
+                    const stt_lm_phrase_t *ph = &lm->phrases[lm->phrase_index[k]];
+                    int ns = ph->n_syl;
+                    if (ns < 2 || pos + ns > nsyl) continue;
+                    int match = 1;
+                    float wsum = lw;
+                    for (int z = 1; z < ns; z++) {
+                        int fs[6]; float fw[6];
+                        int fn = token_candidates(&toks[pos + z], lm, fs, fw, 6);
+                        int found = 0; float bestw = -1e30f;
+                        for (int fi = 0; fi < fn; fi++) {
+                            if (fs[fi] == (int)lm->phrase_syls[ph->syl_off + z] && fw[fi] > bestw) {
+                                bestw = fw[fi]; found = 1;
+                            }
+                        }
+                        if (!found) { match = 0; break; }
+                        wsum += bestw;
+                    }
+                    if (!match) continue;
+                    char tmp[STT_TEXT_MAX];
+                    strncpy(tmp, cur[si].text, sizeof(tmp) - 1); tmp[sizeof(tmp) - 1] = 0;
+                    float extra = wsum + (cur[si].last_cp ? lm_bigram(lm, cur[si].last_cp, lm->phrase_cps[ph->cp_off]) : 0.0f);
+                    uint32_t prev_cp = 0;
+                    int ok = 1;
+                    for (int z = 0; z < ph->n_chars; z++) {
+                        uint32_t cp = lm->phrase_cps[ph->cp_off + z];
+                        if (prev_cp) extra += lm_bigram(lm, prev_cp, cp) * 0.5f;
+                        prev_cp = cp;
+                        if (utf8_append(tmp, sizeof(tmp), cp) != 0) { ok = 0; break; }
+                    }
+                    if (!ok) continue;
+                    beam_insert(&layers[(size_t)(pos + ns) * STT_LM_BEAM], tmp, cur[si].score + ph->score + extra, prev_cp);
                 }
-                if (!ok) continue;
-                beam_insert(&layers[(size_t)(pos + ns) * STT_LM_BEAM], tmp, cur[si].score + ph->score + extra, prev_cp);
             }
         }
     }
@@ -282,7 +385,8 @@ static int decode_syllable_run(const stt_lm_t *lm, const stt_token_t *toks, int 
     *score = last[best].score;
     if (unknown_count) {
         for (int i = 0; i < nsyl; i++) {
-            if (ids[i] >= 0) continue;
+            int s[6]; float w[6];
+            if (token_candidates(&toks[i], lm, s, w, 6) > 0) continue;
             if (*unknown_count < 8) {
                 strncpy(unknown[*unknown_count], toks[i].value, 7);
                 unknown[*unknown_count][7] = 0;
