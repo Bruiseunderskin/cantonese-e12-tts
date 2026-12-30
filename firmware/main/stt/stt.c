@@ -30,6 +30,7 @@ static bool s_available;
 static stt_mapped_t s_model_map, s_lm_map;
 static stt_model_t *s_model;
 static void *s_model_blob;
+static size_t s_model_blob_cap;
 static stt_lm_t s_lm;
 static void *s_model_ws, *s_decode_ws;
 static stt_features_t *s_feat;
@@ -50,6 +51,9 @@ static int s_tokens, s_unknown;
 static bool s_overflow;
 static uint32_t s_compute_us, s_samples_fed, s_utterances, s_enc_frames;
 static int32_t s_first_partial_ms = -1, s_final_ms = -1, s_total_ms = -1;
+static int16_t *s_test_pcm;
+static size_t s_test_samples;
+static volatile bool s_test_pending;
 static int s_last_partial_tokens;
 static int s_preroll_len;
 static int64_t s_speech_start_us, s_speech_end_us, s_first_partial_us;
@@ -203,11 +207,85 @@ static void stt_task(void *arg) {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (!s_available) { __atomic_store_n(&s_state, STT_STATE_IDLE, __ATOMIC_RELEASE); continue; }
+        if (__atomic_exchange_n(&s_test_pending, false, __ATOMIC_ACQ_REL)) {
+            reset_engine();
+            vad_reset(&s_vad);
+            s_vad.noise_db = -45.0f;
+            s_preroll_len = 0;
+            s_speech_start_us = esp_timer_get_time();
+            size_t n = s_test_samples > STT_TEST_MAX_SAMPLES ? STT_TEST_MAX_SAMPLES : s_test_samples;
+            log_emit(TAG, LOG_INFO, "pcm test start samples=%u dur_ms=%.0f vad_path=1", (unsigned)n,
+                     (float)n * 1000.0f / (float)CFG_STT_SAMPLE_RATE);
+            bool had_speech = false, finished = false;
+            size_t pos = 0;
+            while (pos + VAD_FRAME_SAMPLES <= n && !finished) {
+                float db = 0.0f;
+                vad_event_t ev = vad_push(&s_vad, s_test_pcm + pos, VAD_FRAME_SAMPLES, &db);
+                if (ev == VAD_EV_SPEECH_START) {
+                    had_speech = true;
+                    s_speech_start_us = esp_timer_get_time();
+                    __atomic_store_n(&s_state, STT_STATE_STT, __ATOMIC_RELEASE);
+                    log_emit(TAG, LOG_INFO, "pcm test speech_start db=%.1f", db);
+                    feed_samples(s_test_pcm + pos, VAD_FRAME_SAMPLES);
+                } else if (ev == VAD_EV_SPEECH) {
+                    feed_samples(s_test_pcm + pos, VAD_FRAME_SAMPLES);
+                } else if (ev == VAD_EV_SPEECH_END) {
+                    feed_samples(s_test_pcm + pos, VAD_FRAME_SAMPLES);
+                    s_speech_end_us = esp_timer_get_time();
+                    finalize_result();
+                    finished = true;
+                }
+                pos += VAD_FRAME_SAMPLES;
+            }
+            if (had_speech && !finished) {
+                s_speech_end_us = esp_timer_get_time();
+                finalize_result();
+            }
+            __atomic_store_n(&s_state, STT_STATE_IDLE, __ATOMIC_RELEASE);
+            log_emit(TAG, LOG_INFO, "pcm test done had_speech=%d tokens=%d text=\"%s\"",
+                     had_speech ? 1 : 0, s_tokens, s_text);
+            continue;
+        }
         s_cancel = false;
         reset_engine();
         vad_reset(&s_vad);
         s_preroll_len = 0;
         s_speech_start_us = 0; s_speech_end_us = 0;
+        /* I2S enable produces a full-scale startup transient (observed db=-11.8
+         * on COM6). Discard warm-up frames and calibrate the VAD noise floor
+         * from the steady half so a click does not immediately end Listen. */
+        int16_t warm[VAD_FRAME_SAMPLES];
+        int frame_ms = VAD_FRAME_SAMPLES * 1000 / CFG_STT_SAMPLE_RATE;
+        int warm_frames = (CFG_STT_WARMUP_MS + frame_ms - 1) / frame_ms;
+        if (warm_frames < 1) warm_frames = 1;
+        float warm_db[32];
+        int warm_db_n = 0;
+        for (int wi = 0; wi < warm_frames && !s_cancel;) {
+            int wn = audio_in_read(warm, VAD_FRAME_SAMPLES, 50);
+            if (wn <= 0) continue;
+            wi++;
+            if (wi > warm_frames / 2 && warm_db_n < (int)(sizeof(warm_db) / sizeof(warm_db[0]))) {
+                double acc = 0.0;
+                for (int j = 0; j < wn; j++) {
+                    double x = (double)warm[j] / 32768.0;
+                    acc += x * x;
+                }
+                warm_db[warm_db_n++] = 20.0f * log10f((float)sqrt(acc / (double)wn) + 1e-6f);
+            }
+        }
+        if (warm_db_n > 0) {
+            for (int i = 1; i < warm_db_n; i++) {
+                float key = warm_db[i];
+                int j = i - 1;
+                while (j >= 0 && warm_db[j] > key) { warm_db[j + 1] = warm_db[j]; j--; }
+                warm_db[j + 1] = key;
+            }
+            float ndb = warm_db[warm_db_n / 2];
+            if (ndb < -70.0f) ndb = -70.0f;
+            if (ndb > -30.0f) ndb = -30.0f;
+            s_vad.noise_db = ndb;
+            log_emit(TAG, LOG_INFO, "mic warmup_ms=%d noise_db=%.1f frames=%d min=%.1f max=%.1f", CFG_STT_WARMUP_MS, ndb, warm_db_n, warm_db[0], warm_db[warm_db_n - 1]);
+        }
         int64_t listen_t0 = esp_timer_get_time();
         bool had_speech = false, finished = false, timed_out = false;
         while (!s_cancel && !finished) {
@@ -282,6 +360,7 @@ bool stt_init(void) {
     /* Flash-mapped mmap weights are cache-cold: each 25fps frame streams the
      * full 1.77MB weight blob, dominating encode time. Copy once to PSRAM. */
     s_model_blob = heap_caps_aligned_alloc(16, s_model_map.size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    s_model_blob_cap = s_model_blob ? s_model_map.size : 0;
     if (!s_model_blob) {
         log_emit(TAG_ERR, LOG_ERROR, "stt model psram copy alloc failed bytes=%u", (unsigned)s_model_map.size);
         stt_partition_unmap(&s_model_map); stt_partition_unmap(&s_lm_map);
@@ -312,6 +391,74 @@ bool stt_init(void) {
              (unsigned)mh->total_size, (unsigned long)mh->total_params,
              (unsigned)STT_VOCAB_VERSION, mean, std, (unsigned)stt_model_workspace_bytes(),
              (unsigned)stt_decode_workspace_bytes(), CFG_STT_CORE, CFG_STT_STACK, CFG_STT_SILENCE_MS, CFG_STT_MAX_MS);
+    return true;
+}
+
+int16_t *stt_test_begin(size_t n_samples) {
+    if (!s_inited || !s_available || stt_is_active() || s_test_pending) return NULL;
+    if (n_samples == 0 || n_samples > STT_TEST_MAX_SAMPLES) return NULL;
+    if (!s_test_pcm) {
+        s_test_pcm = heap_caps_aligned_alloc(16, STT_TEST_MAX_SAMPLES * sizeof(int16_t),
+                                             MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        if (!s_test_pcm) return NULL;
+    }
+    s_test_samples = n_samples;
+    return s_test_pcm;
+}
+
+bool stt_test_start(size_t n_samples) {
+    if (!s_inited || !s_available || stt_is_active() || !s_test_pcm) return false;
+    if (n_samples == 0 || n_samples > STT_TEST_MAX_SAMPLES || n_samples != s_test_samples) return false;
+    __atomic_store_n(&s_test_pending, true, __ATOMIC_RELEASE);
+    if (s_task) xTaskNotifyGive(s_task);
+    return true;
+}
+
+bool stt_reload_model(void) {
+    if (!s_inited || !s_available || !s_model || !s_model_blob) return false;
+    if (stt_is_active()) { log_emit(TAG, LOG_WARN, "model reload rejected: active state=%s", stt_state_name()); return false; }
+    stt_mapped_t nm, nl;
+    /* Unmap old mappings before remapping the same partitions; keeping both
+     * mappings alive can alias the flash-mmap region. If the new blob is
+     * invalid the service is marked unavailable until reboot. */
+    stt_partition_unmap(&s_model_map);
+    stt_partition_unmap(&s_lm_map);
+    if (stt_partition_load_model(&nm) != ESP_OK) {
+        s_available = false;
+        snprintf(s_error, sizeof(s_error), "reload: model partition invalid");
+        log_emit(TAG_ERR, LOG_WARN, "model reload: model partition invalid");
+        return false;
+    }
+    if (stt_partition_load_lm(&nl) != ESP_OK) {
+        stt_partition_unmap(&nm);
+        s_available = false;
+        snprintf(s_error, sizeof(s_error), "reload: lm partition invalid");
+        log_emit(TAG_ERR, LOG_WARN, "model reload: lm partition invalid");
+        return false;
+    }
+    if (nm.size > s_model_blob_cap) {
+        log_emit(TAG_ERR, LOG_ERROR, "model reload too large bytes=%u cap=%u", (unsigned)nm.size, (unsigned)s_model_blob_cap);
+        stt_partition_unmap(&nm); stt_partition_unmap(&nl);
+        s_available = false;
+        return false;
+    }
+    memcpy(s_model_blob, nm.base, nm.size);
+    int mrc = stt_model_bind(s_model, s_model_blob, nm.size);
+    int lrc = mrc == 0 ? stt_lm_bind(&s_lm, nl.base, nl.size) : -98;
+    if (mrc != 0 || lrc != 0) {
+        log_emit(TAG_ERR, LOG_ERROR, "model reload bind failed model=%d lm=%d", mrc, lrc);
+        stt_partition_unmap(&nm); stt_partition_unmap(&nl);
+        s_available = false;
+        snprintf(s_error, sizeof(s_error), "reload bind failed model=%d lm=%d", mrc, lrc);
+        return false;
+    }
+    s_model_map = nm;
+    s_lm_map = nl;
+    stt_features_init(s_feat, stt_model_input_mean(s_model), stt_model_input_std(s_model));
+    reset_engine();
+    const stt_model_header_t *mh = (const stt_model_header_t *)s_model_blob;
+    log_emit(TAG, LOG_INFO, "model reload ok bytes=%u params=%lu model_version=%lu",
+             (unsigned)mh->total_size, (unsigned long)mh->total_params, (unsigned long)mh->model_version);
     return true;
 }
 

@@ -103,6 +103,7 @@ bool audio_in_start(void) {
 
 void audio_in_stop(void) {
     if (!s_inited) return;
+    if (!__atomic_load_n(&s_running, __ATOMIC_ACQUIRE)) return;
     __atomic_store_n(&s_running, false, __ATOMIC_RELEASE);
     vTaskDelay(pdMS_TO_TICKS(15));
     if (s_rx) i2s_channel_disable(s_rx);

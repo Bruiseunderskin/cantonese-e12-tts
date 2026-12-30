@@ -2,14 +2,18 @@
 
 ## Workspace
 
-- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` (latest local speed/AP/English-limit commit; COM6 AP 192.168.4.1 page live)
-  (local commits `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin, `0933651ae5` session notes, `5e36db3b3c` hardware fixes; not pushed; R3 model/docs pending commit).
+- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` (COM6 AP 192.168.4.1 page live; latest debug commit adds warmup/VAD fix, `/api/stt/reload`, `/api/stt/pcm`).
+- Recent local commits (not pushed): `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin,
+  `0933651ae5` session notes, `5e36db3b3c` hardware fixes, `19815ba107` speed/AP, plus this
+  debug commit (warmup, reload, PCM test).
 - Initialized project `RULES.md` and `memory-bank/SESSION-INDEX.md` on 2026-12-30
   (previously absent).
 - Stage 2 TTS remains historical PASS on Mac/ESP32-S3 (not re-verified here).
 - Stage 3 STT: **self-use scope approved 2026-12-31**; COM6 hardware smoke done
   (STT init/mic/listen, no TTS sound; TTS vendor stub), R1/R2/R3 refinements done,
-  R3 selected. Production M0 gold set/kernel/live cloud still deferred; RTF 3.53.
+  R3 selected. Hardware RTF ~0.80; Listen warmup/VAD fixed; dynamic reload and PCM/VAD
+  test endpoint verified. Production M0 gold set/live cloud still deferred; English CS
+  still fails.
   Current model: `release/stt-v0/model_stt.bin` R3 1,813,496 B; FLEURS test Han CER
   0.7162, CV300 0.5792; English CS still 0 recall.
 

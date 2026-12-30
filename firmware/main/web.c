@@ -127,6 +127,37 @@ static esp_err_t listen_post(httpd_req_t *r) {
     if (!stt_start_listen()) return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"busy\"}");
     return send_json(r, "200 OK", "{\"ok\":true,\"state\":\"listening\"}");
 }
+static esp_err_t stt_pcm_post(httpd_req_t *r) {
+    if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
+    if (!stt_available()) return send_json(r, "503 Service Unavailable", "{\"ok\":false,\"error\":\"stt_unavailable\"}");
+    size_t len = r->content_len;
+    if (len == 0 || (len & 1) || len / 2 > STT_TEST_MAX_SAMPLES)
+        return send_json(r, "400 Bad Request", "{\"ok\":false,\"error\":\"pcm_size_or_align\"}");
+    size_t n_samples = len / 2;
+    int16_t *dst = stt_test_begin(n_samples);
+    if (!dst) return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"busy_or_oom\"}");
+    uint8_t tmp[512];
+    size_t off = 0;
+    while (off < len) {
+        size_t want = len - off; if (want > sizeof(tmp)) want = sizeof(tmp);
+        int n = httpd_req_recv(r, (char *)tmp, want);
+        if (n <= 0) return send_json(r, "400 Bad Request", "{\"ok\":false,\"error\":\"recv_short\"}");
+        memcpy((uint8_t *)dst + off, tmp, (size_t)n);
+        off += (size_t)n;
+    }
+    if (!stt_test_start(n_samples))
+        return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"test_start\"}");
+    char out[96];
+    snprintf(out, sizeof(out), "{\"ok\":true,\"samples\":%u,\"dur_ms\":%.0f}",
+             (unsigned)n_samples, (float)n_samples * 1000.0f / 16000.0f);
+    return send_json(r, "200 OK", out);
+}
+static esp_err_t stt_reload_post(httpd_req_t *r) {
+    if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
+    if (!stt_available()) return send_json(r, "503 Service Unavailable", "{\"ok\":false,\"error\":\"stt_unavailable\"}");
+    if (!stt_reload_model()) return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"busy_or_invalid_model\"}");
+    return send_json(r, "200 OK", "{\"ok\":true,\"reloaded\":true}");
+}
 static esp_err_t dialogue_post(httpd_req_t *r) {
     if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
     if (!dialogue_llm_configured())
@@ -168,9 +199,11 @@ bool web_start(void) {
         {.uri = "/api/volume", .method = HTTP_POST, .handler = volume_post},
         {.uri = "/api/stt", .method = HTTP_GET, .handler = stt_get},
         {.uri = "/api/listen", .method = HTTP_POST, .handler = listen_post},
+        {.uri = "/api/stt/reload", .method = HTTP_POST, .handler = stt_reload_post},
+        {.uri = "/api/stt/pcm", .method = HTTP_POST, .handler = stt_pcm_post},
         {.uri = "/api/dialogue", .method = HTTP_POST, .handler = dialogue_post},
     };
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) httpd_register_uri_handler(s_srv, &uris[i]);
-    log_emit(TAG, LOG_INFO, "http server started port=%d routes=10", CFG_WEB_PORT);
+    log_emit(TAG, LOG_INFO, "http server started port=%d routes=12", CFG_WEB_PORT);
     return true;
 }

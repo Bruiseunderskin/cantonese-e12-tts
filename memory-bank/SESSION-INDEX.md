@@ -16,3 +16,4 @@ latest entry on open; use this index to find earlier context.
 
 Note: this file was absent before 2026-12-30; earlier sessions live only in `SESSION.md`.
 | 2026-12-31 | Stage 3 COM6 hardware + R1/R2/R3 refinements | self-use gate approval, COM6 STT smoke, refinements | R3 selected (val308 Han 0.7220, CV300 0.5792); hardware STT init/listen pass, RTF 3.53; English CS fails | `SESSION.md` latest |
+| 2026-12-31 | Listen early-idle debug + dynamic reload + PCM/VAD proof | warmup/VAD fix, `/api/stt/reload`, `/api/stt/pcm` | Hardware Listen stays active, reload ok, real clip decoded 8/27 tokens; RTF 0.81; English quality still low | `SESSION.md` latest |

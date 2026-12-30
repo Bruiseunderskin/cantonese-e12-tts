@@ -15,6 +15,10 @@ typedef enum {
 
 bool stt_init(void);
 bool stt_available(void);
+#define STT_TEST_MAX_SAMPLES 160000
+int16_t *stt_test_begin(size_t n_samples);
+bool stt_test_start(size_t n_samples);
+bool stt_reload_model(void);
 bool stt_start_listen(void);
 void stt_stop_listen(void);
 bool stt_is_listening(void);

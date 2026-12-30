@@ -629,3 +629,22 @@ Verified:
 Decision / Rejected / Why:
 - English-only R5 fine-tune (val char CER ~0.55) rejected: destroys Cantonese (Han CER 1.00 / toneless SER 0.999). Checkpoint merge failed to preserve both. 25fps char CTC + 2MiB partition is the limiting constraint; TinyASR 30-38MiB INT4 does not fit device partition. Manual: user needs to speak into INMP441 on the live page; ambient hardware run cannot verify recognition text.
 - AP fallback originally lacked WIFI_AP_DEF netif/DHCP server (clients got 169.254.x, page unreachable); fixed.
+
+## 2026-12-31 — Listen early-idle debug, dynamic reload, PCM/VAD hardware proof
+- Reproduced: click Listen -> `speech_start db=-11.8 preroll=480` at +26ms -> result
+  `dur_ms=965 rtf=0.802 tokens=0 conf=0.000 final_ms=0`; I2S startup transient triggered
+  energy VAD and 600ms silence ended before user spoke.
+- Fixed: `CFG_STT_WARMUP_MS 600` discards startup frames and calibrates VAD noise floor from
+  median (`noise_db=-32.0 min=-42.9 max=-25.7`); listen timeout 6000->12000ms after warmup;
+  `audio_in_stop` guard. Hardware POST /api/listen stays `listening` at 4.5s.
+- Dynamic model: already loaded from `stt` flash partition -> PSRAM at boot (not compiled in;
+  `model_blob=1813496 model_src=psram sha256_ok=1`). Added `stt_reload_model` + POST
+  `/api/stt/reload` + page button「重新載入模型」; hardware reload returns `{"ok":true,"reloaded":true}`
+  and logs `model reload ok bytes=1813496`.
+- Hardware decode without sound: added POST `/api/stt/pcm` (raw s16le 16k mono) feeding the
+  VAD path; real FLEURS clip 3s -> `dur_ms=2680 tokens=8 rtf=0.811 text="詞布個開頭線青球"`;
+  full 8s direct path `tokens=27 conf=0.7304 rtf=0.8108`. Proves pipeline works; accuracy
+  remains experimental R3 (Han CER ~0.72 FLEURS / 0.58 CV300; English CS fails).
+- Build IDF v5.5.3 + temporary vendor stub: exit 0, app `0xe4200`, routes=12; flashed app
+  only at 0x20000; evidence `docs/evidence/stage3-debug-listen-vad-pcm-reload-2026-12-31.md`.
+- Todo debug plan: 5/5; working tree clean after commit.
