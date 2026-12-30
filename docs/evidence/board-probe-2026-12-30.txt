@@ -1,0 +1,11 @@
+# Captured 2026-12-30 with esptool v4.14.0 on /dev/cu.usbmodem1101
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: 10:20:ba:6f:12:80
+Manufacturer: 1c
+Device: 7118
+Detected flash size: 16MB
+Flash type set in eFuse: quad (4 data lines)
+Flash voltage set by eFuse to 3.3V

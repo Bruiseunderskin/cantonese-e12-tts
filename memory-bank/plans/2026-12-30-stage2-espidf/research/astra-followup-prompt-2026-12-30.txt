@@ -1,0 +1,14 @@
+Follow-up review requested by Wed (2026-12-30).
+
+We accepted your earlier audit fixes and revised STAGE2-ESPIDF-PLAN.md accordingly. One change before we start M0:
+
+- Original D10 pinned official ESP-IDF v5.5.4 (the ESPHome Stage 1 toolchain).
+- Wed now requests: use the official ESP-IDF framework (not Arduino/ESPHome) and match the XiaoZhi firmware IDF version, which is IDF 6.x. XiaoZhi firmware v2.5.2 is built with ESP-IDF 6.1.0 and upstream recommends release/v6.1 (requires >= 6.0.1, 5.x unsupported).
+- We have official ESP-IDF v6.1.0 at ~/.espressif/v6.1/esp-idf (Python 3.14 env; idf.py --version prints ESP-IDF v6.1). It builds for target esp32s3 on this Mac.
+
+Proposed plan delta:
+- D10: Stage 2 pins official ESP-IDF v6.1.0. Stage 1 report's v5.5.4 is recorded as historical baseline only and not mixed with Stage 2 numbers.
+- D4/M0: non-PROF absolute RTF + separate PROF=1 build; compile flags fixed at CONFIG_COMPILER_OPTIMIZATION_PERF (-O2) + SNT_NANO_FAST_MATH; record Stage 1 was -Os -freorder-blocks. Golden row 0 fixture, corr>0.98 & 0.80<rms_ratio<1.25, N>=5, WiFi on/off, arena rule unchanged.
+- No ADR changes; no scope change; M0-M5 gates still stop for explicit Wed approval. Vendor runtime still pinned upstream commit fda16d2e... with snt_kernels_esp32s3.c treated GPL-3.0 (D2).
+
+Question: Is this IDF 6.1.0 change OK to proceed with M0, or are there IDF 6.1-specific risks/fixes we must apply to the plan first? Please give a clear verdict: APPROVE, APPROVE WITH FIXES, or REJECT, plus any concrete IDF 6.1 risks to check (e.g. API/driver changes for I2S std, esp_wifi, partition table, compiler flags, Python/toolchain, snt_port). Keep under 400 words.

@@ -1,0 +1,29 @@
+[   2.82] === ACTION: press Run correctness gate ===
+[   3.22] [I][sanotts:535]: ---- correctness gate: golden row cv22-0393421b43, 280 frames ----
+[   3.22] [I][sanotts:537]: HOST-REF: gates are corr > 0.98 and 0.80 < rms_ratio < 1.25 (BOARDS.md)
+[   3.22] [I][sanotts:538]: HOST-REF: the same fixture on the host, same fast-math build: corr 0.987887, rms_ratio 0.995239, arena_peak 84208
+[   6.48] [I][sanotts:322]: DEVICE: gate rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 us=3370969 rtf=1.1327 arena_bytes=94608 arena_peak=84208 arena_internal=1
+[   6.53] [I][sanotts:327]: DEVICE: gate heap_before_free=165748 heap_before_largest=110592 heap_at_peak_free=71136 heap_at_peak_largest=31744 heap_after_free=166108 heap_after_largest=110592
+[   6.54] [I][sanotts:333]: DEVICE: gate macs_simd=71135936 macs_scalar=0 rms=0.035653 psram_free=8371116
+[   6.54] [I][sanotts:641]: DEVICE: gate samples_compared=71424 corr=0.985955 rms_ratio=1.013893 ==> PASS
+[   6.54] [W][component:447]: api took a long time for an operation (3433 ms), max is 50 ms
+[  11.82] === ACTION: press Play Cantonese test ===
+[  11.86] [I][sanotts:515]: DEVICE: say "ids:1,19,65,85,4,19,32,84,4,28,60,85,4,28,74,85,4,22,66,89,4,29,43,87,4,15,49,89,4,18,77,87,4,19,32,84,4,28,60,85,4,2" -> 42 phoneme ids
+[  15.07] [I][sanotts:322]: DEVICE: say rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 us=3176739 rtf=1.1281 arena_bytes=94608 arena_peak=84208 arena_internal=1
+[  15.07] [I][sanotts:327]: DEVICE: say heap_before_free=165948 heap_before_largest=110592 heap_at_peak_free=71336 heap_at_peak_largest=31744 heap_after_free=165948 heap_after_largest=110592
+[  15.07] [I][sanotts:333]: DEVICE: say macs_simd=67117536 macs_scalar=0 rms=0.035302 psram_free=8374252
+[  15.08] [W][sanotts:530]: DEVICE: say us/rtf above INCLUDE I2S back-pressure -- not a compute figure
+[  15.08] [W][component:447]: api took a long time for an operation (3237 ms), max is 2550 ms
+[  20.82] === ACTION: press Play short Cantonese test ===
+[  20.98] [I][sanotts:515]: DEVICE: say "ids:1,15,60,84,4,26,48,89,4,19,42,86,4,15,60,84,4,25,40,89,4,2" -> 22 phoneme ids
+[  22.60] [I][sanotts:322]: DEVICE: say rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 us=1688390 rtf=1.1226 arena_bytes=94608 arena_peak=76528 arena_internal=1
+[  22.60] [I][sanotts:327]: DEVICE: say heap_before_free=165648 heap_before_largest=110592 heap_at_peak_free=71036 heap_at_peak_largest=31744 heap_after_free=166040 heap_after_largest=110592
+[  22.60] [I][sanotts:333]: DEVICE: say macs_simd=35310528 macs_scalar=0 rms=0.038528 psram_free=8372680
+[  22.60] [W][sanotts:530]: DEVICE: say us/rtf above INCLUDE I2S back-pressure -- not a compute figure
+[  28.82] === ACTION: call service say(message=ids:1,15,60,84,4,26,48,89,4,19,42,86,4,15,60,84,4,25,40,89,4,2) ===
+[  28.91] [I][sanotts:515]: DEVICE: say "ids:1,15,60,84,4,26,48,89,4,19,42,86,4,15,60,84,4,25,40,89,4,2" -> 22 phoneme ids
+[  30.60] [I][sanotts:322]: DEVICE: say rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 us=1686059 rtf=1.1210 arena_bytes=94608 arena_peak=76528 arena_internal=1
+[  30.60] [I][sanotts:327]: DEVICE: say heap_before_free=165572 heap_before_largest=110592 heap_at_peak_free=70960 heap_at_peak_largest=31744 heap_after_free=165964 heap_after_largest=110592
+[  30.60] [I][sanotts:333]: DEVICE: say macs_simd=35310528 macs_scalar=0 rms=0.038528 psram_free=8372616
+[  30.60] [W][sanotts:530]: DEVICE: say us/rtf above INCLUDE I2S back-pressure -- not a compute figure
+[  37.06] === DONE ===

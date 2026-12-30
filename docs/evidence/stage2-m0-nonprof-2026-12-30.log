@@ -1,0 +1,178 @@
+--- esp-idf-monitor 1.11.0 on /dev/cu.usbmodem1101 115200
+--- Standard input is not a TTY, running in Command-Stream Mode. Reading commands from stdin: reset, flash, flash-all, app-flash, output, log, timestamps, bootloader, send <text>, sleep <seconds>, expect [--timeout <seconds>] <regex>, exit | Quit: 'exit' command, EOF or Ctrl+C
+Executing action: monitor
+Running idf_monitor in directory /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware
+Executing "/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python /Users/wed/.espressif/v6.1/esp-idf/tools/idf_monitor.py -p /dev/cu.usbmodem1101 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_m0/cantonese-e12-s3.elf /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_m0/bootloader/bootloader.elf --timestamps --timestamp-format %H:%M:%S --disable-auto-color -m '/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python' '/Users/wed/.espressif/v6.1/esp-idf/tools/idf.py' '-B' 'build_m0' '-p' '/dev/cu.usbmodem1101'"...
+15:05:57 ESP-ROM:esp32s3-20210327
+15:05:57 Build:Mar 27 2021
+15:05:57 rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+15:05:57 Saved PC:0x4037b95a
+15:05:57 --- 0x4037b95a: esp_cpu_wait_for_intr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_hw_support/cpu.c:64
+15:05:57 SPIWP:0xee
+15:05:57 mode:DIO, clock div:1
+15:05:57 load:0x3fce2820,len:0x1548
+15:05:57 load:0x403c8700,len:0xdac
+15:05:57 --- 0x403c8700: _stext at ??:?
+15:05:57 load:0x403cb700,len:0x2fa8
+15:05:57 entry 0x403c8900
+15:05:57 --- 0x403c8900: call_start_cpu0 at /Users/wed/.espressif/v6.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+15:05:57 I (24) boot: ESP-IDF v6.1 2nd stage bootloader
+15:05:57 I (24) boot: compile time Dec 30 2026 14:56:56
+15:05:57 I (25) boot: Multicore bootloader
+15:05:57 I (25) boot: chip revision: v0.2
+15:05:57 I (25) boot: efuse block revision: v1.3
+15:05:57 I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+15:05:57 I (26) boot.esp32s3: SPI Mode       : DIO
+15:05:57 I (26) boot.esp32s3: SPI Flash Size : 16MB
+15:05:57 I (26) boot: Enabling RNG early entropy source...
+15:05:57 I (26) boot: Partition Table:
+15:05:57 I (26) boot: ## Label            Usage          Type ST Offset   Length
+15:05:57 I (27) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+15:05:57 I (27) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+15:05:57 I (27) boot:  2 app0             OTA app          00 10 00020000 00500000
+15:05:57 I (28) boot:  3 app1             OTA app          00 11 00520000 00500000
+15:05:57 I (28) boot:  4 model            Unknown data     01 40 00a20000 00200000
+15:05:57 I (29) boot:  5 dict             Unknown data     01 40 00c20000 00040000
+15:05:57 I (29) boot:  6 meta             Unknown data     01 40 00c60000 00010000
+15:05:57 I (29) boot:  7 spare            Unknown data     01 40 00c70000 00390000
+15:05:57 I (30) boot: End of partition table
+15:05:57 I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0a0020 size=67f4ch (425804) map
+15:05:57 I (108) esp_image: segment 1: paddr=00087f74 vaddr=3fc98f00 size=05608h ( 22024) load
+15:05:57 I (113) esp_image: segment 2: paddr=0008d584 vaddr=40374000 size=02a94h ( 10900) load
+15:05:57 I (116) esp_image: segment 3: paddr=00090020 vaddr=42000020 size=94250h (606800) map
+15:05:57 I (227) esp_image: segment 4: paddr=00124278 vaddr=40376a94 size=12398h ( 74648) load
+15:05:57 I (245) esp_image: segment 5: paddr=00136618 vaddr=50000000 size=00024h (    36) load
+15:05:57 I (254) boot: Loaded app from partition at offset 0x20000
+15:05:57 I (254) boot: Disabling RNG early entropy source...
+15:05:57 I (256) octal_psram: vendor id    : 0x0d (AP)
+15:05:57 I (256) octal_psram: dev id       : 0x02 (generation 3)
+15:05:57 I (256) octal_psram: density      : 0x03 (64 Mbit)
+15:05:57 I (256) octal_psram: good-die     : 0x01 (Pass)
+15:05:57 I (256) octal_psram: Latency      : 0x01 (Fixed)
+15:05:57 I (257) octal_psram: VCC          : 0x01 (3V)
+15:05:57 I (257) octal_psram: SRF          : 0x01 (Fast Refresh)
+15:05:57 I (257) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+15:05:57 I (257) octal_psram: BurstLen     : 0x01 (32 Byte)
+15:05:57 I (258) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+15:05:57 I (258) octal_psram: DriveStrength: 0x00 (1/1)
+15:05:57 I (258) MSPI Timing: Enter psram timing tuning
+15:05:57 I (259) esp_psram: Found 8MB PSRAM device
+15:05:57 I (259) esp_psram: Speed: 80MHz
+15:05:57 I (259) cpu_start: Multicore app
+15:05:58 I (672) esp_psram: SPI SRAM memory test OK
+15:05:58 I (681) cpu_start: Pro cpu start user code
+15:05:58 I (681) cpu_start: cpu freq: 240000000 Hz
+15:05:58 I (681) app_init: Application information:
+15:05:58 I (682) app_init: Project name:     cantonese-e12-s3
+15:05:58 I (682) app_init: App version:      v0.1.0-friend-test-dirty
+15:05:58 I (682) app_init: Compile time:     Dec 30 2026 14:56:40
+15:05:58 I (682) app_init: ELF file SHA256:  6bf2ebb80...
+15:05:58 I (682) app_init: ESP-IDF:          v6.1
+15:05:58 I (682) efuse_init: Min chip rev:     v0.0
+15:05:58 I (682) efuse_init: Max chip rev:     v0.99 
+15:05:58 I (683) efuse_init: Chip rev:         v0.2
+15:05:58 I (683) heap_init: Initializing. RAM available for dynamic allocation:
+15:05:58 I (683) heap_init: At 3FCB7650 len 000320C0 (200 KiB): RAM
+15:05:58 I (683) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+15:05:58 I (683) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+15:05:58 I (683) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+15:05:58 I (684) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+15:05:58 I (685) spi_flash: detected chip: generic
+15:05:58 I (685) spi_flash: flash io: dio
+15:05:58 I (686) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+15:05:58 I (686) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+15:05:58 I (687) main_task: Started on CPU0
+15:05:58 I (688) main_task: Calling app_main()
+15:05:58 
+15:05:58 [BOOT] cantonese-e12-s3-m0 boot
+15:05:58 I (688) [BOOT]: idf=v6.1 project=cantonese-e12-s3-m0 target=esp32s3 prof_build=0 gcc=15.2.0 reset_reason=11
+15:05:58 I (688) [BOOT]: chip=ESP32-S3 cores=2 revision=0.2 features=0x12 cpu_mhz=240 xtal_mhz=40
+15:05:58 I (689) [BOOT]: flash_bytes=16777216 (16MB) flash_get_rc=ESP_OK psram_init=1 psram_bytes=8388608 (8MB) psram_mode_oct_config=1 psram_speed_80m_config=1
+15:05:58 I (689) [MEM]: boot internal_free=234540 internal_largest=172032 internal_min_free=234468 psram_free=8386192 psram_largest=8257536
+15:05:58 I (715) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25393
+15:05:58 I (715) [MEM]: model_ready front=194784 dec=164224 hash_ok=1 load_us=25393
+15:05:58 W (733) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+15:05:58 I (733) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+15:06:00 I (2501) [BOOT]: wifi state=on sta_associated=1 ip=192.168.128.120 ps_mode=0 ps_get_rc=ESP_OK
+15:06:00 I (2502) [BOOT]: wifi_valid=1 ip=192.168.128.120
+15:06:00 I (2502) [BOOT]: creating m0 task core=1 stack=12288 priority=5
+15:06:00 I (2502) main_task: Returned from app_main()
+15:06:00 I (2502) [BENCH]: m0 config fixture=cv22-0393421b43 tokens=42 frames=280 samples=71424 seed=13151026165292221292 arena_reserve=16000 volume=750 core=1 prof_build=0
+15:06:00 I (2503) [MEM]: arena_pool alloc_bytes=86416 internal=1 largest_before=102400 free_before=161236 free_after=74816 largest_after=31744
+15:06:01 I (3521) [BENCH]: m0 kind=gate mode=null wifi=on phase=gate run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=1017831 internal_us=1013063 compute_rtf=0.3420 first_pcm_us=205191 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:01 I (3523) [MEM]: m0 heap mode=null wifi=on phase=gate run=0 before_free=74816 before_largest=31744 before_min_free=74696 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74696 psram_before_free=8319488 psram_after_free=8319484
+15:06:01 I (3524) [TTS]: gate fixture=cv22-0393421b43 samples_compared=71424 corr=0.985955 rms_ratio=1.013893 ==> PASS
+15:06:02 I (4520) [BENCH]: m0 kind=bench mode=null wifi=on phase=warmup run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=995526 internal_us=995467 compute_rtf=0.3345 first_pcm_us=179576 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:02 I (4521) [MEM]: m0 heap mode=null wifi=on phase=warmup run=0 before_free=74816 before_largest=31744 before_min_free=74696 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74416 psram_before_free=8319484 psram_after_free=8319488
+15:06:03 I (5516) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=993801 internal_us=993743 compute_rtf=0.3339 first_pcm_us=179550 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:03 I (5518) [MEM]: m0 heap mode=null wifi=on phase=measure run=0 before_free=74816 before_largest=31744 before_min_free=74416 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74416 psram_before_free=8319488 psram_after_free=8319488
+15:06:04 I (6512) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=1 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=993830 internal_us=993773 compute_rtf=0.3339 first_pcm_us=179776 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:04 I (6514) [MEM]: m0 heap mode=null wifi=on phase=measure run=1 before_free=74816 before_largest=31744 before_min_free=74416 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74416 psram_before_free=8319488 psram_after_free=8319484
+15:06:05 E (7502) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+15:06:05 E (7502) task_wdt:  - IDLE1 (CPU 1)
+15:06:05 E (7502) task_wdt: Tasks currently running:
+15:06:05 E (7502) task_wdt: CPU 0: IDLE0
+15:06:05 E (7502) task_wdt: CPU 1: m0_bench
+15:06:05 E (7502) task_wdt: Print CPU 1 backtrace
+15:06:05 
+15:06:05 
+15:06:05 Backtrace: 0x40377DB2:0x3FC9BC20 0x40377741:0x3FC9BC40 0x42011C53:0x3FCCE600 0x4208A2AD:0x3FCCE650 0x420146A9:0x3FCCE670 0x4200FD43:0x3FCCF410 0x4201013D:0x3FCCF540 0x420103D2:0x3FCCF640 0x4200E84E:0x3FCD0050
+15:06:05 --- 0x40377db2: esp_crosscore_isr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_system/crosscore_int.c:74
+15:06:05 --- 0x40377741: _xt_lowint1 at /Users/wed/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+15:06:05 --- 0x42011c53: head_spec_range at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/vendor/sanotts/snt_nano.c:1210
+15:06:05 --- 0x4208a2ad: snt_par_run at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/snt_port_idf.c:12
+15:06:05 --- 0x420146a9: snt_nano_synthesize at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/vendor/sanotts/snt_nano.c:2058
+15:06:05 --- 0x4200fd43: synth_once at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:360
+15:06:05 --- 0x4201013d: run_warmup_and_measured at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:471
+15:06:05 --- 0x420103d2: m0_run_sequence at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:529
+15:06:05 --- 0x4200e84e: m0_task at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/app_main.c:66
+15:06:05 
+15:06:05 I (7509) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=2 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=994359 internal_us=994300 compute_rtf=0.3341 first_pcm_us=179565 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:05 I (7511) [MEM]: m0 heap mode=null wifi=on phase=measure run=2 before_free=74816 before_largest=31744 before_min_free=74416 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74416 psram_before_free=8319484 psram_after_free=8319488
+15:06:06 I (8505) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=3 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=992788 internal_us=992732 compute_rtf=0.3336 first_pcm_us=179528 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:06 I (8506) [MEM]: m0 heap mode=null wifi=on phase=measure run=3 before_free=74816 before_largest=31744 before_min_free=74416 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74416 psram_before_free=8319488 psram_after_free=8319488
+15:06:07 I (9502) [BENCH]: m0 kind=bench mode=null wifi=on phase=measure run=4 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=994573 internal_us=994513 compute_rtf=0.3342 first_pcm_us=180154 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:07 I (9503) [MEM]: m0 heap mode=null wifi=on phase=measure run=4 before_free=74816 before_largest=31744 before_min_free=74416 peak_free=74816 peak_largest=31744 after_free=74816 after_largest=31744 after_min_free=74276 psram_before_free=8319488 psram_after_free=8319488
+15:06:07 I (9505) [I2S]: init bclk=15 ws=16 dout=7 rate=24000 bits=16 mono=1 dma_desc=6 dma_frames=240
+15:06:10 I (12755) [BENCH]: m0 kind=audio mode=i2s wifi=on phase=audio run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=3249336 internal_us=3249270 compute_rtf=1.0918 first_pcm_us=181489 first_i2s_start_us=182261 first_i2s_end_us=182354 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:10 I (12757) [MEM]: m0 heap mode=i2s wifi=on phase=audio run=0 before_free=74816 before_largest=31744 before_min_free=74276 peak_free=74816 peak_largest=31744 after_free=71436 after_largest=31744 after_min_free=71436 psram_before_free=8319488 psram_after_free=8318952
+15:06:10 I (12757) [I2S]: audio run=0 first_pcm_us=181489 first_write_start_us=182261 first_write_end_us=182354 write_rc=0
+15:06:13 I (16015) [BENCH]: m0 kind=audio mode=i2s wifi=on phase=audio run=1 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=3257295 internal_us=3257233 compute_rtf=1.0945 first_pcm_us=179797 first_i2s_start_us=180573 first_i2s_end_us=180672 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:13 I (16017) [MEM]: m0 heap mode=i2s wifi=on phase=audio run=1 before_free=71436 before_largest=31744 before_min_free=71436 peak_free=71436 peak_largest=31744 after_free=71436 after_largest=31744 after_min_free=71308 psram_before_free=8318952 psram_after_free=8318952
+15:06:13 I (16017) [I2S]: audio run=1 first_pcm_us=179797 first_write_start_us=180573 first_write_end_us=180672 write_rc=0
+15:06:13 W (16022) [BOOT]: wifi disconnected reason=8 retry=1
+15:06:13 I (16065) [BOOT]: wifi state=off radio_stopped=1 ps_before=0 stop_rc=ESP_OK deinit_rc=ESP_OK
+15:06:15 I (17557) [BENCH]: m0 kind=bench mode=null wifi=off phase=warmup run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=990850 internal_us=990782 compute_rtf=0.3329 first_pcm_us=179593 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:15 I (17559) [MEM]: m0 heap mode=null wifi=off phase=warmup run=0 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:16 I (18550) [BENCH]: m0 kind=bench mode=null wifi=off phase=measure run=0 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=990729 internal_us=990672 compute_rtf=0.3329 first_pcm_us=179441 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:16 I (18552) [MEM]: m0 heap mode=null wifi=off phase=measure run=0 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:17 I (19544) [BENCH]: m0 kind=bench mode=null wifi=off phase=measure run=1 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=990968 internal_us=990905 compute_rtf=0.3330 first_pcm_us=179668 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:17 I (19545) [MEM]: m0 heap mode=null wifi=off phase=measure run=1 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:18 I (20537) [BENCH]: m0 kind=bench mode=null wifi=off phase=measure run=2 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=990803 internal_us=990746 compute_rtf=0.3329 first_pcm_us=179470 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:18 I (20538) [MEM]: m0 heap mode=null wifi=off phase=measure run=2 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:19 I (21530) [BENCH]: m0 kind=bench mode=null wifi=off phase=measure run=3 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=990857 internal_us=990800 compute_rtf=0.3329 first_pcm_us=179404 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:19 I (21532) [MEM]: m0 heap mode=null wifi=off phase=measure run=3 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:19 E (21565) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+15:06:19 E (21565) task_wdt:  - IDLE1 (CPU 1)
+15:06:19 E (21565) task_wdt: Tasks currently running:
+15:06:19 E (21565) task_wdt: CPU 0: IDLE0
+15:06:19 E (21565) task_wdt: CPU 1: m0_bench
+15:06:19 E (21565) task_wdt: Print CPU 1 backtrace
+15:06:19 
+15:06:19 
+15:06:19 Backtrace: 0x40377DB2:0x3FC9BC20 0x40377741:0x3FC9BC40 0x42010B0F:0x3FCCE590 0x4208A2AD:0x3FCCE5D0 0x42010FF6:0x3FCCE5F0 0x420139F1:0x3FCCE670 0x4200FD43:0x3FCCF410 0x4201013D:0x3FCCF540 0x4201049A:0x3FCCF640 0x4200E84E:0x3FCD0050
+15:06:19 --- 0x40377db2: esp_crosscore_isr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_system/crosscore_int.c:74
+15:06:19 --- 0x40377741: _xt_lowint1 at /Users/wed/.espressif/v6.1/esp-idf/components/xtensa/xtensa_vectors.S:1264
+15:06:19 --- 0x42010b0f: rb_conv1_range at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/vendor/sanotts/snt_nano.c:867
+15:06:19 --- 0x4208a2ad: snt_par_run at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/snt_port_idf.c:12
+15:06:19 --- 0x42010ff6: resblock at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/vendor/sanotts/snt_nano.c:913
+15:06:19 --- 0x420139f1: snt_nano_synthesize at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/vendor/sanotts/snt_nano.c:1865
+15:06:19 --- 0x4200fd43: synth_once at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:360
+15:06:19 --- 0x4201013d: run_warmup_and_measured at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:471
+15:06:19 --- 0x4201049a: m0_run_sequence at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/m0_bench.c:559
+15:06:19 --- 0x4200e84e: m0_task at /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/main/app_main.c:66
+15:06:19 
+15:06:20 I (22525) [BENCH]: m0 kind=bench mode=null wifi=off phase=measure run=4 prof=0 rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 wall_us=991849 internal_us=991791 compute_rtf=0.3333 first_pcm_us=180396 first_i2s_start_us=-1 first_i2s_end_us=-1 corr=0.985955 rms_ratio=1.013893 arena_bytes=86416 arena_peak=84208 arena_internal=1 macs_simd=71135936 macs_scalar=0
+15:06:20 I (22526) [MEM]: m0 heap mode=null wifi=off phase=measure run=4 before_free=141532 before_largest=55296 before_min_free=71308 peak_free=141532 peak_largest=55296 after_free=141532 after_largest=55296 after_min_free=71308 psram_before_free=8385572 psram_after_free=8385572
+15:06:20 I (22527) [BENCH]: m0 summary wifi_on_median_rtf=0.3339 min=0.3336 max=0.3342 wifi_off_median_rtf=0.3329 min=0.3329 max=0.3333 on_wall_us_median=993830 on_first_pcm_us_median=179565 gate_corr=0.985955 gate_rms_ratio=1.013893 verdict=PASS stack_high_water=4324
+15:06:20 I (22528) [BOOT]: m0_sequence_done rc=

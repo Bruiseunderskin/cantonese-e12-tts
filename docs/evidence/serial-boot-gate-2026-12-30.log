@@ -1,0 +1,59 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40379122
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1510
+load:0x403c8700,len:0xccc
+load:0x403cb700,len:0x2f48
+entry 0x403c891c
+I (24) boot: ESP-IDF v5.5.4-dirty 2nd stage bootloader
+I (24) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (25) boot: efuse block revision: v1.3
+I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+I (25) boot.esp32s3: SPI Mode       : DIO
+I (25) boot.esp32s3: SPI Flash Size : 16MB
+I (26) boot: Enabling RNG early entropy source...
+I (26) boot: Partition Table:
+I (26) boot: ## Label            Usage          Type ST Offset   Length
+I (26) boot:  0 otadata          OTA data         01 00 00009000 00002000
+I (27) boot:  1 phy_init         RF data          01 01 0000b000 00001000
+I (27) boot:  2 app0             OTA app          00 10 00010000 007c0000
+I (28) boot:  3 app1             OTA app          00 11 007d0000 007c0000
+I (28) boot:  4 nvs              WiFi data        01 02 00f90000 00070000
+I (28) boot: End of partition table
+I (29) esp_image: segment 0: paddr=00010020 vaddr=3c0a0020 size=228464h (2262116) map
+I (428) esp_image: segment 1: paddr=0023848c vaddr=3fc96600 size=04974h ( 18804) load
+I (432) esp_image: segment 2: paddr=0023ce08 vaddr=40374000 size=03210h ( 12816) load
+I (435) esp_image: segment 3: paddr=00240020 vaddr=42000020 size=98ba0h (625568) map
+I (546) esp_image: segment 4: paddr=002d8bc8 vaddr=40377210 size=0f300h ( 62208) load
+I (559) esp_image: segment 5: paddr=002e7ed0 vaddr=50000000 size=00020h (    32) load
+I (567) boot: Loaded app from partition at offset 0x10000
+I (567) boot: Disabling RNG early entropy source...
+[0;32m[I][logger:159]: Log initialized[0m
+[0;32m[I][app:077]: Running through setup()[0m
+[0;33m[W][component:290]: api set Warning flag: waiting for client connection[0m
+[0;32m[I][sanotts:187]: sanoTTS on-device TTS -- voice en_us_e12nano (294,642 params, 24 kHz)[0m
+[0;32m[I][sanotts:188]:   (a SIBLING of the heart-nano voice, NOT the same weights)[0m
+[0;32m[I][sanotts:180]: DEVICE: heap[setup] internal_free=170412 internal_largest=126976 psram_free=8376336 psram_largest=8257536[0m
+[0;32m[I][sanotts:202]: DEVICE: g2p workspace=18648 B, self-check produced 7 ids[0m
+[0;32m[I][app:134]: setup() finished successfully![0m
+[0;33m[W][component:290]: wifi set Warning flag: scanning for networks[0m
+[0;32m[I][app:167]: ESPHome version 2026.12.3 compiled on 2026-12-30 13:52:03 +0800[0m
+[0;32m[I][app:174]: ESP32 Chip: ESP32-S3 rev0.2, 2 core(s)[0m
+[0;33m[W][app:192]: Set flash_chip: generic under esp32 > framework > advanced to save IRAM[0m
+[0;32m[I][wifi:1717]: - '<redacted-ssid>' [8m(<redacted-bssid>) [28m[0;32m▂▄▆█[0m[0m
+[0;32m[I][wifi:1347]: Connecting to [8m'<redacted-ssid>'[28m [8m(<redacted-bssid>)[28m (priority 0, attempt 1/2 in phase SCAN_CONNECTING)...[0m
+[0;32m[I][wifi:1867]: Connected[0m
+[0;33m[W][component:326]: wifi cleared Warning flag[0m
+[0;32m[I][sanotts:180]: DEVICE: heap[esphome-up] internal_free=170064 internal_largest=126976 psram_free=8375432 psram_largest=8257536[0m
+[0;32m[I][sanotts:535]: ---- correctness gate: golden row cv22-0393421b43, 280 frames ----[0m
+[0;32m[I][sanotts:537]: HOST-REF: gates are corr > 0.98 and 0.80 < rms_ratio < 1.25 (BOARDS.md)[0m
+[0;32m[I][sanotts:538]: HOST-REF: the same fixture on the host, same fast-math build: corr 0.987887, rms_ratio 0.995239, arena_peak 84208[0m
+[0;32m[I][sanotts:322]: DEVICE: gate rc=0 tokens=42 frames=280 samples=71424 audio_s=2.9760 us=3395136 rtf=1.1408 arena_bytes=110992 arena_peak=84208 arena_internal=1[0m
+[0;32m[I][sanotts:327]: DEVICE: gate heap_before_free=170064 heap_before_largest=126976 heap_at_peak_free=59068 heap_at_peak_largest=31744 heap_after_free=166840 heap_after_largest=110592[0m
+[0;32m[I][sanotts:333]: DEVICE: gate macs_simd=71135936 macs_scalar=0 rms=0.035653 psram_free=8375432[0m
+[0;32m[I][sanotts:641]: DEVICE: gate samples_compared=71424 corr=0.985955 rms_ratio=1.013893 ==> PASS[0m
+[0;33m[W][component:447]: sanotts took a long time for an operation (3404 ms), max is 50 ms[0m

@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
+import json
 import shutil
 import tarfile
 import tempfile
@@ -17,6 +19,22 @@ UPSTREAM_COMMIT = "fda16d2e12deff2bafa9214db26bcff4329b3d5a"
 UPSTREAM_TARBALL = (
     f"https://codeload.github.com/Ampixa/sanoTTS/tar.gz/{UPSTREAM_COMMIT}"
 )
+VENDOR_RUNTIME_FILES = [
+    "snt_nano.c",
+    "snt_nano.h",
+    "snt_port.h",
+    "snt_arch.h",
+    "snt_kernels_esp32s3.c",
+    "snt_kernels_ref.c",
+    "snt_matvec_esp32s3_asm.c",
+]
+VENDOR_STAGE_FILES = [
+    "nano_q8_meta.h",
+    "sanotts_model_data.c",
+    "sanotts_model_data.h",
+    "sanotts_golden.c",
+    "sanotts_golden.h",
+]
 VOCOS_FILES = {
     "config.yaml": (
         "https://huggingface.co/charactr/vocos-mel-24khz/"
@@ -52,6 +70,91 @@ def fetch_vocos() -> None:
     target = ROOT / "distillation" / "vocos-mel-24khz"
     for name, url in VOCOS_FILES.items():
         download(url, target / name)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def stage_vendor() -> None:
+    """Stage the pinned upstream runtime subset for the Stage 2 IDF project.
+
+    The upstream repository is treated as GPL-3.0 (see THIRD_PARTY_NOTICES.md);
+    the runtime subset is fetched only by this script and is gitignored.
+    """
+    stage = ROOT / "esp32-s3" / "stage"
+    for name in VENDOR_STAGE_FILES:
+        if not (stage / name).is_file():
+            raise SystemExit(f"missing staged ESP32 file: {stage / name}")
+    vendor = ROOT / "firmware" / "vendor" / "sanotts"
+    if vendor.exists():
+        shutil.rmtree(vendor)
+    vendor.mkdir(parents=True)
+    extracted: dict[str, str] = {}
+    with tempfile.TemporaryDirectory() as temp_dir:
+        archive_path = Path(temp_dir) / "upstream.tar.gz"
+        download(UPSTREAM_TARBALL, archive_path)
+        with tarfile.open(archive_path, "r:gz") as archive:
+            marker = "/esphome/components/sanotts/"
+            for member in archive.getmembers():
+                if not member.isfile() or marker not in member.name:
+                    continue
+                relative = member.name.split(marker, 1)[1]
+                if relative not in VENDOR_RUNTIME_FILES:
+                    continue
+                source = archive.extractfile(member)
+                if source is None:
+                    raise RuntimeError(f"cannot extract {member.name}")
+                (vendor / relative).write_bytes(source.read())
+                extracted[relative] = member.name
+    missing = [name for name in VENDOR_RUNTIME_FILES if name not in extracted]
+    if missing:
+        raise SystemExit(f"upstream tarball missing runtime files: {missing}")
+    for name in VENDOR_STAGE_FILES:
+        shutil.copy2(stage / name, vendor / name)
+    stage_manifest = json.loads((stage / "stage-manifest.json").read_text())
+    files = []
+    for name in VENDOR_RUNTIME_FILES + VENDOR_STAGE_FILES:
+        path = vendor / name
+        if name in extracted:
+            source_desc = f"upstream:{extracted[name]}"
+        else:
+            source_desc = f"repo:esp32-s3/stage/{name}"
+        files.append(
+            {
+                "name": name,
+                "source": source_desc,
+                "bytes": path.stat().st_size,
+                "sha256": sha256_file(path),
+            }
+        )
+    manifest = {
+        "schema": "cantonese-e12-stage2-vendor/1",
+        "upstream": {
+            "repo": "https://github.com/Ampixa/sanoTTS",
+            "commit": UPSTREAM_COMMIT,
+            "tarball": UPSTREAM_TARBALL,
+            "licence": "GPL-3.0 (upstream repository default; see THIRD_PARTY_NOTICES.md)",
+        },
+        "model": {
+            "front_q8_bytes": stage_manifest["front_q8_bytes"],
+            "front_q8_sha256": stage_manifest["front_q8_sha256"],
+            "model_q8_bytes": stage_manifest["model_q8_bytes"],
+            "model_q8_sha256": stage_manifest["model_q8_sha256"],
+            "sample_rate": stage_manifest["sample_rate"],
+            "hop": stage_manifest["hop"],
+            "vocab": stage_manifest["vocab"],
+        },
+        "files": files,
+    }
+    (vendor / "MANIFEST.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"staged Stage 2 runtime at {vendor} ({len(files)} files)")
 
 
 def stage_esp32() -> None:
@@ -186,11 +289,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-vocos", action="store_true")
     parser.add_argument("--esp32", action="store_true")
+    parser.add_argument(
+        "--vendor", action="store_true", help="stage Stage 2 firmware runtime"
+    )
     args = parser.parse_args()
     if not args.no_vocos:
         fetch_vocos()
     if args.esp32:
         stage_esp32()
+    if args.vendor:
+        stage_vendor()
     return 0
 
 

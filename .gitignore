@@ -28,3 +28,10 @@ workbench/jobs*.json
 Thumbs.db
 .idea/
 .vscode/
+# Stage 2 IDF local files
+firmware/vendor/
+firmware/build*/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/main/secrets_wifi.h
+firmware/.cache/

@@ -9,6 +9,7 @@
 
 #ifdef __cplusplus
 extern "C" {
+#endif
 #define SANOTTS_ARENA_FIXED 84208
 #define SANOTTS_ARENA_PER_FRAME 0
 #define SANOTTS_SAMPLE_RATE 24000

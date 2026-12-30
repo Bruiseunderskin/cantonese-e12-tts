@@ -1,0 +1,313 @@
+You are an independent senior ESP-IDF / embedded-ML architect. Audit the STAGE 2 plan below for a Cantonese local TTS project on ESP32-S3 (16MB flash, 8MB octal PSRAM, MAX98357A I2S).
+
+Context:
+- Stage 1 ESPHome friend test PASS: gate corr 0.985955, rms_ratio 1.013893, arena_peak 84208 B, playback-inclusive RTF 1.12-1.14 (not pure compute), synthesis blocks main loop ~3.2-3.4s. Pure compute RTF and first-audio latency unmeasured.
+- Existing repo cantonese-e12-tts: int8 model ~359KB (front 194,784B + decoder 164,224B), 131-token inventory, host tokenizer uses ToJyutping 3.3.0 (BSD-2-Clause) + cmudict; current host frontend also converts numbers and reads English/Simplified.
+- Upstream runtime snt_nano.c is SPDX MIT, but ESP32-S3 SIMD kernel snt_kernels_esp32s3.c has no SPDX header and is not in the upstream LICENSE.MIT exhaustive list; THIRD_PARTY_NOTICES treats upstream component as GPL-3.0 fetched separately. The SIMD kernel is the 8.5x speed source (header claims portable C 1.58 xRT vs SIMD 0.185 xRT).
+- snt_nano.c has SNT_NANO_PROF with 9 stage timers; PROF build adds a few percent overhead, absolute RTF must come from non-PROF build.
+- ESPHome port snt_port_esphome.c uses serial snt_par_run (upstream measured second core marginally slower).
+- Official ESP-IDF v5.5.4 available; Stage 1 board still attached.
+
+Audit requirements:
+- Compare the plan against accepted ADRs 0001-0005 and GLOSSARY below.
+- Check against Wed's Stage 2 brief: M0..M5 milestones with stop at each gate; M0 kill gate if pure compute RTF >1.0; budgets (model target ~2MB current ~359KB; dictionary <256KB; median RTF <0.8 pass, 0.8-1.0 borderline, >1.0 fail; benchmark with WiFi/website running); rules (ADRs accepted no silent change; no browser tokenisation; no QEMU timing as performance evidence; no real-time claim without hardware; no invented dictionary readings/model data; no secrets in logs/API/git; keep ids debug path; stop and ask if dictionary source/model/hardware detail missing); reserved interfaces audio_in/vad/stt/dialogue; Core 0 control/WiFi/website/serial/G2P, Core 1 TTS+I2S; serial commands help/status/mem/say/g2p/ids/stop/bench/volume/wifi status/log level/reset stats; log tags [BOOT][MEM][G2P][TTS][I2S][WEB][BENCH][ERROR]; website API routes GET /, GET /api/status, POST /api/say,/api/g2p,/api/bench,/api/stop,/api/volume; clause streaming + hardening; 5 benchmark sentences (#5 is a long paragraph of at least 80 Chinese characters).
+- Identify blockers, contradictions, missing acceptance criteria or measurement definitions, licensing/security/performance risks, and any ADR conflicts needing explicit re-decision.
+- Do NOT rewrite the whole plan. Output sections: 1) Verdict: approve / approve with fixes / reject; 2) Blocking findings with concrete fixes; 3) Major findings; 4) Minor findings; 5) ADR conflicts. Keep under 1200 words. Be specific.
+
+=== STAGE2-ESPIDF-PLAN.md ===
+# Stage 2 ESP-IDF Plan — Cantonese Local TTS
+
+日期：2026-12-30
+狀態：Plan，待 Wed 批准先開工
+前置：Stage 1 friend-test PASS
+
+## Stage 1 baseline
+
+- Board：ESP32-S3-N16R8，16MB flash，8MB octal PSRAM，rev v0.2
+- Wiring：MAX98357A BCLK GPIO15、LRC GPIO16、DIN GPIO7
+- Gate PASS：corr 0.985955，rms_ratio 1.013893
+- Arena peak：84,208 B
+- Playback-inclusive RTF：1.12–1.14，唔係純 compute RTF
+- Audio：聽得清楚，有電音，冇 gap／clipping／reboot
+- Blocking：合成／播放 block 主 loop 約 3.2–3.4 秒
+- 未量：純 compute RTF、首字延遲、錄音、board 型號
+
+## 目標
+
+Chinese text -> on-device G2P -> token IDs -> on-device TTS -> speaker
+
+第一階段只做架構＋local TTS。STT／mic／VAD／cloud LLM 只預留介面。
+
+## 架構
+
+- Core 0：Wi-Fi、網站、Serial、G2P、控制
+- Core 1：TTS 合成、I2S 播放
+- Layers：control、normalize、g2p、tts、audio_out、bench
+- Reserved：audio_in、vad、stt、dialogue
+- Queue／ring buffer＋backpressure
+- Non-blocking log ring buffer，Core 0 drain
+- Model／dictionary independent data partition，version contract
+
+## Milestones
+
+### M0 — Compute RTF 真數
+
+- 將現有 int8 model runtime 搬入 ESP-IDF 最小工程
+- 只跑 ids debug path，唔做 G2P／網站
+- 分開量 duration、acoustic、decoder、total compute time
+- 量 audio duration、compute RTF、first-audio latency
+- 量 heap／PSRAM before／peak／after、arena peak
+- Wi-Fi 開／關各量一次
+- 驗收：同 Stage 1 gate corr／RMS 對照，純 compute RTF 有 median／min／max
+
+Kill gate：compute RTF 高過 1.0 就停，先優化 runtime／decoder，唔好繼續加網站同 G2P 掩蓋速度問題。
+
+### M1 — 架構骨架
+
+- ESP-IDF project、partition table、config header
+- Core 0／Core 1 task 分工
+- Queue、ring buffer、backpressure、busy error
+- Structured serial log＋command parser
+- ids／say／g2p／status／mem／bench／stop／volume 指令介面
+- 驗收：Serial ids 播到聲，播放期間 Serial／Wi-Fi 唔 block
+
+### M2 — On-device G2P
+
+- 確認字典授權來源，唔准 AI 作讀音表
+- Host Python 工具生成 compact dictionary
+- 8,000 字＋5,000 詞組，目標低過 256KB
+- Phrase longest-match、多音字最常見讀音、unknown log＋skip
+- Serial g2p 顯示 Jyutping／token IDs／unknown
+- 驗收：固定測試句 G2P 結果同 host tokenize 對照
+
+### M3 — 網站控制面
+
+- ESP32-hosted website，mobile-first，唔用 CDN
+- 文字輸入、Speak、Stop、G2P preview、Benchmark、Volume
+- API：status／say／g2p／bench／stop／volume
+- Browser 只送 raw text，tokenise 喺 S3
+- AP 密碼、local network only、唔露 secrets
+- 驗收：手機開網站播到，busy 回 409
+
+### M4 — Clause streaming＋hardening
+
+- 長句按標點分 clause，第一段即播
+- Ring buffer 水位、I2S underrun log
+- Fade in／out 減 speaker pop
+- Watchdog、stop 清 queue、網絡斷開乾淨停止
+- OTA rollback、model／dictionary 分開更新
+- 驗收：長句首字延遲、stop 反應、連續播放穩定性
+
+### M5 — Benchmark＋報告
+
+- 五句固定 benchmark，每句至少 5 次
+- Median／min／max RTF、首字延遲、heap／PSRAM
+- 同 Stage 1 ESPHome baseline 對照
+- 錄音、serial log、board 型號補齊
+- 已知限制：電音、英文／數字／簡體未支援、STT 未實作
+
+## 風險
+
+- 純 compute RTF 可能高過 1，2MB model 放大會更慢
+- Decoder 電音要放大先改善，但放大撞 RTF
+- 字典授權來源未定，G2P 唔可以亂作
+- PSRAM contention：Wi-Fi＋網站＋TTS 同時跑要實測
+- GPL upstream component 分發要處理授權邊界
+
+## 唔做
+
+- 唔做 mic／STT／VAD／cloud LLM 實作，只預留介面
+- 唔做瀏覽器 tokenise
+- 唔用 QEMU timing 代替真機 RTF
+- 唔未量 compute RTF 就放大 model
+
+## 批准閘
+
+Wed 批准呢份 plan 先開 M0。M0 結果出咗再決定繼續 M1 定先優化速度。
+
+=== GLOSSARY.md ===
+# Glossary — Cantonese TTS on ESP32-S3
+
+- **G2P**：將漢字轉成粵語讀音（Jyutping）嘅過程。第一版喺 ESP32-S3 上面做，唔喺瀏覽器做。
+- **Tokenise**：將 Jyutping 讀音轉成 TTS model 接受嘅 token IDs。
+- **控制面**：Serial 同網站。只負責輸入、控制、顯示狀態，唔負責 G2P。
+- **RTF**：Real-Time Factor，合成時間除以音頻長度。低過 1 先有機會即時播放；接近 1 係邊界。
+- **Unknown character**：字典未收錄、或者第一版唔支援嘅字元，包括英文、數字、簡體字。處理方式係記錄並跳過，唔估讀音。
+- **成功定義（第一版）**：S3 自己 G2P、播到廣東話、量到真機 RTF。唔要求音質好、英文支援或任意長文。
+- **Clause**：按標點切出嘅短段。長句逐 clause 合成同播放，減低首字延遲。
+- **Data partition**：獨立存放 TTS model 同 G2P 字典嘅 flash 分區，同 app 分開更新。
+- **Core 0 / Core 1**：Core 0 做控制面同 G2P；Core 1 做 TTS 合成同 I2S 播放。
+- **STT**：Speech-to-Text，將語音轉文字。之後可能加，架構先預留。
+- **VAD**：Voice Activity Detection，偵測幾時有人講嘢、幾時停。
+- **Half-duplex**：同一時間只播或者只收，唔同時。TTS 播緊嗰陣唔收音，避免自己聽返自己。
+- **Backpressure（背壓）**：Queue 滿咗就拒絕新請求，唔無限排隊拖死系統。
+
+=== docs/adr/0001-on-device-g2p.md ===
+# ADR 0001 — G2P 喺 ESP32-S3 上面做
+
+日期：2026-12-30
+狀態：Accepted（Wed 跟建議確認）
+
+## 決定
+
+- G2P 同 tokenise 一定喺 ESP32-S3 上面做。
+- 網站同 Serial 只係控制面，送原始文字，唔做 tokenise。
+- 第一版只支援繁體中文、廣東話口語字同標點；英文、數字、簡體字當 unknown，記錄並跳過，唔估讀音。
+- 字典第一版 8,000 字加 5,000 詞組例外，上限 256KB。
+- TTS model 目標約 2MB；RTF 接近 1 就停放大。
+- 未知字、TTS busy、I2S underrun 全部要 log，唔准 crash 或靜默失敗。
+
+## 理由
+
+- 真離線、真獨立，唔依賴手機瀏覽器做語言處理。
+- 字典估算約 71KB，空間唔係瓶頸；RTF 先係閘。
+- 估錯讀音比唔讀更差，所以 unknown 唔估。
+
+## 後果
+
+- 要自己維護字典格式同 host 轉換工具。
+- 多音字第一版只用最常見讀音加詞組例外。
+- 英文、數字、簡體字支援押後。
+
+=== docs/adr/0002-architecture-and-core-split.md ===
+# ADR 0002 — 可擴展架構同雙核分工
+
+日期：2026-12-30
+狀態：Accepted（Wed 跟建議確認，想整好架構方便之後加嘢）
+
+## 決定
+
+- Core 0：Wi-Fi、網站、Serial、G2P、控制邏輯。
+- Core 1：TTS model 合成同 I2S 播放。
+- 兩核用 queue／ring buffer 交接，控制面唔直接 block TTS。
+- TTS task 優先級高過網站，但唔餓死 Wi-Fi；I2S 用 DMA。
+- Benchmark 要開住 Wi-Fi／網站量，計埋 PSRAM contention。
+- 字典來源要有清楚授權，唔准 AI 作讀音表；搵唔到授權來源就停低報告。
+- 長句按標點分 clause，合成好第一段即播。
+- 真機 median RTF 低過 0.8 先叫即時合格；0.8–1.0 邊界；高過 1 唔合格。
+- Model 同字典放獨立 data partition，OTA 唔複製 model，app 同 model 分開更新。
+- AP 模式要有密碼；網站唔顯示 Wi-Fi 密碼；API 只限本地網絡。
+- 順序：先量現有 model 真機 RTF，再做 G2P 字典工具，最後放大 model 同改音質。
+
+## 可擴展邊界
+
+- `control`：Serial、網站 API，只收原始文字同指令。
+- `g2p`：文字轉 Jyutping／token IDs；之後加英文、數字、簡體字只改呢層。
+- `tts`：token IDs 轉音頻；之後換 model、放大 decoder、換 teacher 只改呢層。
+- `audio`：I2S、ring buffer、音量、停止播放。
+- `bench`：RTF、延遲、heap、PSRAM 量測，唔污染正常播放路徑。
+- 每層用明確介面溝通，唔准網站直接掂 model 內部狀態。
+
+## 理由
+
+- ESP-IDF Wi-Fi 偏向 Core 0，TTS 放 Core 1 最自然，減少搶 CPU。
+- 分層之後加英文、數字、新 model、新控制面都唔使推倒重來。
+- RTF 合格線留 buffer 俾 Wi-Fi、I2S 同 PSRAM contention。
+
+## 後果
+
+- 要設計 queue 背壓同 busy 處理。
+- 雙核同時讀 PSRAM 會互相影響，benchmark 必須貼近真實使用。
+- Partition 要一開始設計好，之後改成本高。
+
+=== docs/adr/0003-pipeline-hardening-and-stt.md ===
+# ADR 0003 — Pipeline 補強同未來 STT
+
+日期：2026-12-30
+狀態：Accepted（Wed 要求補埋，並提出之後可能加 STT）
+
+## Pipeline 補強
+
+- 音頻 pipeline 用雙 buffer／ring buffer 連接 TTS 合成同 I2S 播放；buffer 水位要 log，underrun 要明確記錄。
+- Queue 有上限同背壓；滿咗拒絕新請求並回 busy，唔無限排隊。
+- Log 用 ring buffer 非阻塞輸出，由 Core 0 慢慢印，唔拖慢 Core 1 音頻路徑。
+- 熱路徑 buffer 放 internal SRAM；model／字典放 flash 或 PSRAM；benchmark 計埋 cache／PSRAM contention。
+- G2P token 格式、字典格式、model 格式全部有 version number；唔夾要即刻報錯。
+- 加 text normalization 層，之後數字、英文、簡體、日期、金額入呢層，唔塞入 G2P 本體。
+- 多音字詞組用 phrase longest-match。
+- Clause scheduler 用狀態機管理合成、播放、預取；stop 即刻清 queue。
+- Config 集中一處：I2S pins、音量、AP、model／字典路徑。
+- OTA 要 rollback；新 app／model 起唔到退回舊版。
+- MAX98357A 播放開始／結束淡入淡出，減少 speaker pop。
+- Sample rate 合約定死：model 輸出、I2S、buffer 大小一致，唔亂 resample。
+- Benchmark 記錄供電條件；留意 Wi-Fi 發射加喇叭大聲嘅 brownout 風險。
+- TTS 卡死要有 watchdog／task 監控救回，唔成部機 hang 住。
+
+## 未來 STT 預留
+
+- 之後可能喺同一部 ESP32-S3 加 STT，架構而家預留，唔即刻實作。
+- 音頻輸入同輸出共用 `audio` 層，但分開 input pipeline 同 output pipeline。
+- 預留模組：
+  - `audio_in`：I2S mic、ring buffer、sample rate 合約
+  - `vad`：語音活動偵測、起止點、靜音切段
+  - `wake`：可選 wake word，之後先決定
+  - `stt`：Mic 音頻先喺 S3 本地做 STT 轉文字，唔直接串流原始音頻上雲
+  - `dialogue`：本地 STT 文字送雲端 LLM，雲端回傳回覆文字，S3 用現有 `g2p -> tts -> audio` 路徑喺本地播返出嚟
+- 目標流程（Wed 2026-12-30 更正）：`mic -> local STT -> text -> cloud LLM -> reply text -> on-device G2P -> on-device TTS -> speaker`
+- 定位：好似小智咁樣嘅語音助手，但 STT、G2P 同 TTS 播放喺本地 S3 做，雲端只做 LLM 理解同回覆文字。
+- S3 負責收音、VAD 切段、本地 STT、送文字上雲、收回覆文字、本地合成播放；雲端負責理解同生成回覆文字。
+- TTS 播放同 STT 收音預設 half-duplex：播緊嗰陣唔收音，或者收音要做 echo cancellation 先開 full-duplex；第一版唔做 AEC。
+- Core 分工預留：
+  - Core 0：Wi-Fi、網站、Serial、G2P、控制、VAD、送文字上雲
+  - Core 1：TTS 合成、I2S 播放；本地 STT model 要同 TTS 錯開時間，唔同時搶 Core 1
+- STT 要有私隱邊界：幾時開 mic、錄音去邊、留唔留底，網站同 Serial 要睇得見狀態；未經明確啟用唔好常開 mic。
+- STT benchmark 分開量：首字延遲、最終文字延遲、CER、heap、PSRAM、Wi-Fi 開住時嘅 RTF 影響。
+
+## 後果
+
+- 而家多做少少介面設計，之後加 STT 唔使推倒 TTS pipeline。
+- 本地 STT 同 2MB TTS model 同時放 flash／PSRAM 要重新計預算。
+- Full-duplex 對話係另一級難度，唔好喺第一版偷偷承諾。
+
+=== docs/adr/0004-local-stt-improvements.md ===
+# ADR 0004 — 本地 STT 補強
+
+日期：2026-12-30
+狀態：Accepted（Wed 要求補埋）
+
+## 流程
+
+`mic -> local STT -> text -> cloud LLM -> reply text -> on-device G2P -> on-device TTS -> speaker`
+
+## 決定
+
+- STT 用 streaming 方式邊講邊轉，chunk 大小要實測後定，平衡 overhead 同延遲。
+- Feature extraction（Log-Mel／MFCC）同 STT model 一齊計 CPU、SRAM、PSRAM，唔只計 model 大小。
+- Endpointing 用 VAD、靜音時間、最長錄音三樣一齊定，避免截斷尾音。
+- STT 輸出要有 confidence；低信心要 log／顯示，俾用戶重講，唔扮聽得清。
+- STT 詞表同 TTS G2P 一齊考慮中英混讀。
+- STT 同 TTS 唔同時跑，運算 arena 可以共用同一塊 PSRAM。
+- 量 STT／TTS model 載入時間；由 flash 換入 PSRAM 嘅延遲要計入 latency budget。
+- 定 latency budget：VAD、STT、雲端 LLM、G2P、TTS 首段各佔幾多，講完到出聲總目標幾多。
+- Benchmark 量溫度、供電跌幅、Wi-Fi 開住時嘅影響。
+- Barge-in 第一版唔支援要寫明；half-duplex 播緊唔收音。
+- 收音觸發方式之後定：wake word、按鈕、網站／Serial 指令；常開 mic 要考慮私隱同功耗。
+- 冇網時本地 STT 至少認基本離線指令：停、音量、重播。
+- 雲端 LLM 逐句串流回覆，S3 逐句合成播放；網絡斷開要乾淨停止。
+- 對話狀態機要分清：收音中、STT 中、等雲端、播緊、錯誤；狀態要喺網站／Serial／燈睇得見。
+
+## 優先級
+
+1. Streaming STT、endpointing、latency budget
+2. Arena 重用、model 載入時間
+3. Confidence、中英混讀
+4. Wake word、barge-in、離線指令
+
+=== docs/adr/0005-phase-scope.md ===
+# ADR 0005 — 階段範圍
+
+日期：2026-12-30
+狀態：Accepted（Wed 確認）
+
+## 決定
+
+- 而家先做架構同 local TTS part。
+- Local TTS part 包括：on-device G2P、tokenise、TTS 合成、I2S 播放、Serial log/control、網站文字輸入、benchmark。
+- Local STT、mic、VAD、cloud LLM dialogue 只預留介面，唔喺第一階段實作。
+- 架構要預留之後加 STT：`audio_in`、`vad`、`stt`、`dialogue` 邊界先定，唔好寫死 TTS pipeline 令之後加唔到。
+- 第一階段成功定義：S3 自己 G2P、播到廣東話、量到真機 RTF；網站同 Serial 都控制到。
+
+## 理由
+
+- 先證明本地 TTS 真機跑得通同 RTF 合格，再加 STT 先唔會兩個瓶頸撈埋。
+- 架構先行，之後加 mic／STT／LLM 係加模組，唔推倒重來。

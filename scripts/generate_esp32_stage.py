@@ -161,7 +161,7 @@ def main() -> int:
         "#endif",
         "",
     ]
-    golden_header.insert(5, '#ifdef __cplusplus\nextern "C" {')
+    golden_header.insert(5, '#ifdef __cplusplus\nextern "C" {\n#endif')
     (STAGE / "sanotts_golden.h").write_text(
         "\n".join(golden_header), encoding="utf-8"
     )

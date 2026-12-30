@@ -11,6 +11,7 @@ esp32:
   variant: esp32s3
   framework:
     type: esp-idf
+    version: 5.5.4
     sdkconfig_options:
       CONFIG_SPIRAM: y
       CONFIG_SPIRAM_MODE_OCT: y
@@ -23,8 +24,9 @@ psram:
   speed: 80MHz
 
 logger:
-  hardware_uart: UART0
-  baud_rate: 921600
+  # Board is connected via its native USB-Serial/JTAG port; log there so
+  # `esphome logs --device /dev/cu.usbmodem*` captures app logs on this bench.
+  hardware_uart: USB_SERIAL_JTAG
   level: INFO
 
 wifi:
@@ -50,9 +52,11 @@ sanotts:
   arena_reserve: 16kB
   lexicon: gold
   volume: 75%
+  # Stage 1 board uses XiaoZhi wiring (Wed confirmed 2026-12-30):
+  # MAX98357A DIN=GPIO7, BCLK=GPIO15, LRC=GPIO16.
   i2s:
-    bclk_pin: GPIO5
-    lrclk_pin: GPIO6
+    bclk_pin: GPIO15
+    lrclk_pin: GPIO16
     dout_pin: GPIO7
 
 api:
