@@ -408,3 +408,14 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
 - Evidence: `docs/evidence/stage3-m1-kaggle-preflight-2026-12-30.json`.
   Status: **preflight only; M0 still FAIL; not M1 PASS; CV pending.**
 - No CV data uploaded to Kaggle; GPU probe still queued.
+
+### Stage 3 local Mac M1 preflight prep
+
+- `scripts/stt_local_cv_preflight.py --check-only` passed on local CV manifest:
+  9,566 rows, 10.0004 h, 1,307 syllables, 0 missing clips; 5-clip ffmpeg decode
+  sample 1.093 s. No CV transcripts/paths in repo evidence.
+- Empty Python 3.14.4 venv created at `~/.venvs/stt`; `uv pip install --dry-run
+  torch numpy` resolved 11 packages / 7 downloads (torch 2.16.0, numpy 2.6.0).
+  No package installed and no training run; install approval still required.
+- Estimated local preflight: install ~1-3 min; default 600 s training loop +
+  validation ~10-12 min; not measured. M0 gate still FAIL; M1 not PASS.
