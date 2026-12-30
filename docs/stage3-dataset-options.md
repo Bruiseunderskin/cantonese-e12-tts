@@ -23,11 +23,28 @@
 | 14 | ELRA / DataoceanAI | ELRA-S0228 24.18 h desktop（51 speakers, €5,400 non-commercial）；DataoceanAI 156.9 h telephone | Paid licence | 需要報價/採購 | 唔係免費；有預算才考慮 |
 | — | Common Voice `zh-HK` (older CV locale, ~108 h) | Read speech | 同 Common Voice CC0/terms | 可能只係舊版本/MDC；要查 locale 是否仍提供 | 若可用，同 CV `yue` 一樣受 no-rehost/帳號限制；written-style，權重低 |
 
+## 類似 MCE 的 Cantonese-English / HK conversational 候選（Keenable + Parallel, 2026-12-30）
+
+| Dataset | 類型 / 規模 | Licence / 取得 | 注意 |
+| --- | --- | --- | --- |
+| [SpiCE](https://borealisdata.ca/dataset.xhtml?persistentId=doi%3A10.5683%2FSP2%2FMJOXP3) / [docs](https://spice-corpus.readthedocs.io/) | 34 early bilinguals；每位做 30-min interview in each language；conversational Cantonese + English；audio + Praat TextGrids（orthographic + phoneme alignment） | **CC-BY 4.0**；open access | Vancouver 2018–2020；bilingual/separable language sessions，未必係句內 code-switch；**最值得優先拿**（license 較清楚） |
+| [CUMIX](http://dsp.ee.cuhk.edu.hk/license_otherdatabases.php) | 16 h；74 speakers；HK Cantonese-English code-mixing + monolingual Cantonese/English utterances | CUHK DSP Lab licence/申請 | 最貼近 HK daily code-mixing；要 contact CUHK DSP Lab；唔係一鍵下載 |
+| [ShefCE](https://mini.dcs.shef.ac.uk/resources/shefce) | 25 h（12 h Cantonese + 13 h English）；31 HK L2 English learners；TED read/bilingual parallel | **CC-BY-NC-ND-4.0**；Data Request Form + password | 非 code-mixed utterance；research/non-commercial；no redistribution；ND 對 model derivative 的影響要確認 |
+| [EM²LDL](https://github.com/xingfengli/EM2LDL) | 4.04 h total / 3,998 utterances；2,520 Cantonese-English utterances（9,006.6 s ≈ 2.50 h）；其餘 Mandarin-English / Mandarin-Cantonese；emotion labels | annotations **CC-BY-NC-4.0**；raw audio 要簽 **Non-Commercial Academic DUA**（學生要 faculty signature） | 規模小；spontaneous online media；適合 code-switch/emotion eval，唔係主 train |
+| [CantoMap](https://github.com/gwinterstein/CantoMap) | 12.8 h（768 min）；40 speakers；HK Cantonese MapTask + reading；audio + ELAN transcriptions（Chinese chars + Jyutping） | repo **GPL-3.0**；recordings 需 academic request | 單語 Cantonese，唔係 code-switch；適合 conversational eval / fine-tune；GPL 要留意 |
+| HKCAC | 8.1 h；radio phone-in programmes；transcripts ~170k chars | 非 public / inaccessible per MDCC survey | 唔可靠；唔好當現成 dataset |
+| [ASCEND](https://huggingface.co/datasets/CAiRE/ASCEND) | 10.62 h；12.3K utterances；23 bilingual speakers（HK collected） | **CC-BY-SA-4.0**；public HF | **Mandarin-English**，唔係 Cantonese；只可做 code-switch architecture/eval 參考，唔應混入 Cantonese train |
+| Kaggle MCE mirror（[johnsonhk88/hong-kong-cleaned-mixed-cantonese-english-speech](https://www.kaggle.com/datasets/johnsonhk88/hong-kong-cleaned-mixed-cantonese-english-speech)） | 14,017 rows；~34.8 h；MCE mirror | Kaggle page **licence missing**；original Whisper_MCE research-only/commercial 要許可 | 只用作 M1 preflight；正式使用要向原作者確認；Kaggle mirror 唔係正式授權來源 |
+| Kaggle `huhaichuan/cantonese-dialect` | Common Voice 15 zh-HK rehost（3.58 GB） | licence missing；CV no-rehost | **避免**：係 CV mirror；`huhaichuan` 不是官方來源 |
+| Kaggle `nguyenthanhlim/cantonese-audio-visual-emotional-speech-caves` | CAVES（243 MB） | licence unknown | 需要查原始 CAVES license；暫不建議 |
+
+**搵唔到**：第二個像 MCE 咁「公開 + 34h + code-switch + 明確 license」嘅 Kaggle dataset。Kaggle 上目前只見 MCE mirror、CV zh-HK mirror、CAVES/unclear；SpiCE 係公開 CC-BY 4.0，但要由 Borealis/官方 download（未必經 Kaggle）。如要 Kaggle 內用 SpiCE，需確認可下載 URL 或在 Kaggle 以外處理。
+
 ## 建議（以本專案 M1–M3 為準；self-use）
 
 1. **主 train**：Common Voice `yue`（203.39 h validated，CC0）— 但先批准合法下載；若唔批，只能用 public permissive sets。Self-use 仍然唔可以經 mirror 取得或 rehost。
 2. **唔需要申請/相對寬鬆嘅補充**：`wordshk_cantonese_speech`（CC-BY-4.0）＋ `zoengjyutgaai`（CC0，但單一講古 voice/domain mismatch）；`FLEURS yue_hant_hk` 留作 **eval**。
-3. **Code-switch 專項**：`MCE`（34.8 h）最 fit；self-use research 可能落在其 research-only 範圍，但 HF 未列 licence，先 contact 作者確認；`CUMIX`（16 h）要 CUHK licence；`ShefCE` 受 NC-ND 限制，只作有限 eval（ND 對模型衍生嘅影響要確認）。
+3. **Code-switch / 雙語專項**：`SpiCE`（CC-BY-4.0，34 bilinguals）優先；`MCE`（34.8 h）code-switch 最 fit，但 licence 未清要問作者；`CUMIX`（16 h）要 CUHK licence；`CantoMap`（12.8 h HK conversational）要 academic request 且 GPL-3.0；`EM²LDL`（CE ~2.5 h）要 DUA；`ShefCE` 受 NC-ND 限制，只作有限 eval（ND 對模型衍生嘅影響要確認）。
 4. **Read speech 擴充**：WenetSpeech-Yue（HF CC-BY-NC-4.0；self-use/non-commercial 研究候選，但要先解 repo Apache vs dataset CC-BY-NC 差異及確認下載）；MDCC（要簽 research licence，self-use 仍須簽署）。
 5. **避免**：任何 Common Voice derivative/mirror（ModelScope/Kaggle 等）— CV 明文禁止 re-host；unlicensed radio；把 TTS/API synthetic 當自然 speech（`NCEPU-CHEN/cantone` 等只可作 phoneme 輔助，唔可作 main train）。Paid ELRA/DataoceanAI 即使 self-use 仍要付費/licence，唔優先。
 
