@@ -316,3 +316,26 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
   Evidence: `docs/evidence/stage3-m0-mic-probe-2026-12-30.log`.
 - Production `audio_in` still reserve-only; M0 gate remains FAIL/BLOCKED; no
   downloads/accounts/installs/purchases/publishing.
+
+### Stage 3 dataset research: self-use posture + shortlist
+
+- Wed clarified the effort is **personal self-use only** (non-commercial, no
+  product, no rehost/publishing); recorded in `docs/stage3-licence-ledger.md`
+  and `docs/stage3-dataset-options.md`.
+- Top dataset shortlist:
+  1. **Common Voice `yue`** — 203.39 h validated, CC0; only via Mozilla Data
+     Collective, no-rehost/email terms still apply.
+  2. **AlienKevin/wordshk_cantonese_speech** — 114,988 rows, CC-BY-4.0; public,
+     provenance still needs checking.
+  3. **CanCLID/zoengjyutgaai** — 188.25 h, CC0; single storyteller / domain mismatch.
+  4. **MCE / Whisper_MCE** — 34.8 h Cantonese-English code-switch; research-only
+     terms, HF licence unspecified; confirm with author.
+  5. **WenetSpeech-Yue** — 21,800 h; HF CC-BY-NC-4.0 vs repo Apache-2.0 conflict;
+     non-commercial self-use research candidate only until resolved.
+  6. **MDCC** — 73.6 h read speech; signed research licence required, no redistribution.
+  7. **FLEURS `yue_hant_hk`** — 3,120 rows, CC-BY-4.0; evaluation only (~10 h train).
+- Other: FLEURS eval; CUMIX 16 h code-switch request; ShefCE/MagicData/longmaodata
+  are NC-ND and deferred; ASCEND is Mandarin-English; avoid CV mirrors/derivatives.
+- Sources: Keenable + Parallel searches 2026-12-30; detailed table in
+  `docs/stage3-dataset-options.md`; provenance/licence rows in
+  `docs/stage3-licence-ledger.md`.
