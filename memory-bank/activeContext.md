@@ -158,6 +158,7 @@
 - Artifacts: `docs/stage3-m0-report.md`, `docs/stage3-m0-m6-status.md`,
   `release/stt-labels-v0/inventory.json`, `docs/evidence/stage3-m0-*`;
   `AGENTS.md` + `PIPELINE.md` initialized.
+
 - CV `yue` 28.0 downloaded via Wed's MDC API key (6,440,284,705 B tarball in
   `~/Downloads`; SHA-256 `7afbdbb4…` matches API checksum; extracted to
   `~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue`, outside repo). Audit:
@@ -179,5 +180,14 @@
   10.0005 h / 3,983 clips; 1,976,658 params; 400 steps; 523.34 s; loss 11.0094 →
   5.0648; val loss 4.9265; val CER 1.0. Preflight only; M0 still FAIL; CV pending;
   checkpoint local `~/data/cantonese-stt/preflight/m1_preflight.pt`.
+- Factorization label audit: 94,072 tokens / 1,307 syllables, 0 bad tokens; 20/20
+  onsets, 53/54 finals (`eu` absent), 6/6 tones (`stage3-m0-cv-factorization-2026-12-30.json`).
+- Local Mac preflight prep: `scripts/stt_local_cv_preflight.py --check-only` passed
+  (9,566 rows / 10.0004 h / 1,307 syllables / 0 missing); `~/.venvs/stt` is empty,
+  dry-run `torch numpy` resolved 11 packages / 7 downloads; no torch install.
+  Desktop RTX 4060 runbook: `docs/stage3-stt-desktop-4060-handoff.md`.
+- Branch `stage3-stt-handoff` (based on local main `2f28d27`) pushed to
+  `origin/stage3-stt-handoff`; includes handoff corrections; `main` not pushed.
+  M0 gate still FAIL; M1-M6 not complete.
 
 *Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*
