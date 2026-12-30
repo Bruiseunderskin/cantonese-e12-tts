@@ -12,7 +12,7 @@
 - User approved moving the local preflight to their desktop RTX 4060. No install
   or download is implied beyond that scope; confirm before any purchase/publication.
 
-## Current state (as of local commit `cadcbc8`)
+## Current state (as of handoff base commit `2f28d27`)
 
 - **M0 gate: FAIL / BLOCKED. M1–M6: not complete.**
 - M0 kill tests:
@@ -47,14 +47,17 @@
 | MCE preflight ckpt | `~/data/cantonese-stt/preflight/m1_preflight.pt` | Kaggle MCE char-CTC preflight only |
 
 CV official split measured: train 8.266 h, dev 6.177 h, test 6.625 h; zero
-speaker/sentence/path overlap. CV only has 5 Latin rows (0.05%), so it cannot
-teach English code-switch alone. No CV audio/transcripts were put in git or
-uploaded to Kaggle.
+speaker/sentence/path overlap. The selected 10 h manifest has 5 Latin rows
+(0.05%); full CV `validated` has 211 Latin rows (0.11%) per
+`stage3-m0-cv-labels-2026-12-30.json`. Neither can teach English code-switch
+alone. No CV audio/transcripts were put in git or uploaded to Kaggle.
 
 ## Repo artifacts to bring to the desktop
 
-- Local git `main` HEAD `cadcbc8` (not pushed; user previously asked for pushes
-  individually; confirm before publishing).
+- Local branch `stage3-stt-handoff`, based on commit `2f28d27` (the commit that
+  contains this handoff correction is the branch head; inspect with
+  `git log -1 -- docs/stage3-stt-desktop-4060-handoff.md`). Do not assume `main`
+  has the handoff; remote push/publication requires the user's approval.
 - `scripts/stt_local_cv_preflight.py` — local checker/trainer; `--check-only`
   passed on CV manifest (9,566 rows, 10.0004 h, 1,307 syllables, 0 missing).
   It uses `ffmpeg` for MP3 decode (does **not** import `soundfile`) and needs
