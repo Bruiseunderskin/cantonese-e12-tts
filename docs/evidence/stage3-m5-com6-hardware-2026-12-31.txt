@@ -1,0 +1,76 @@
+Hardware COM6 run (Wed/Cantonese E12 board, 2026-12-31 ~03:00-04:00)
+============================================================
+Board: ESP32-S3 (QFN56 rev v0.2), 8MB octal PSRAM, 16MB flash, MAC 10:20:ba:6f:12:80
+Before flashing: board ran Stage 2 IDF v6.1 firmware v0.1.0-friend-test-6-g2df1b43-d
+  (Stage 2 log: model 2.0MiB @0xa20000, dict 256KiB @0xc20000, meta @0xc60000,
+  spare @0xc70000 0x390000; TTS/arena/I2S/web/serial all up).
+Full 16MiB flash backup before test: D:/stt-data/board/board-com6-backup-2026-12-31.bin
+  sha256 60b1a13f582f6cd7a0d2d335d75ee1aaa8921d6399c264e246dff9315d29433d (16,777,216 B).
+
+Test firmware:
+- App built with ESP-IDF v5.5.3 (desktop) + temporary gitignored TTS vendor stubs
+  (snt_nano_synthesize returns -1) + placeholder WiFi secrets -> **no sound produced**;
+  STT/dialogue/web/serial compiled and linked. Bootloader stayed board IDF v6.1.
+- Flashed: partition-table 0x8000 (Stage 3 layout adding stt @0xc70000 2MiB,
+  stt_lm @0xe70000 1MiB, spare @0xf70000 0x90000), ota_data_initial 0xf000,
+  app 0x20000 (0xe11b0 bytes), stt_partition 0xc70000 (1,814,528 B padded,
+  contains release/stt-v0/model_stt.bin 1,813,496 B), stt_lm 0xe70000 (495,616 B
+  padded, release/stt-lm-v0/stt_lm.bin 492,036 B). Existing model/dict/meta
+  partitions untouched and hash-valid.
+
+Bugs found & fixed on real hardware (this session):
+1. log_drain task stack overflow on IDF5.5.3 -> CFG_LOG_STACK 2048 -> 6144.
+2. dict/stt partition SHA verification failed with PSA one-shot on large mapped
+   ranges (dict 245KB; STT model 1.81MB) -> switched dict.c & stt_partition.c to
+   streaming mbedtls_sha256. (Model SHA 194KB/164KB via PSA still passed.)
+3. stt_partition mapped size passed partition size (2MiB/1MiB) to bind, while
+   stt_model_bind/stt_lm_bind expect header total_size -> model_bind=-8, lm_bind=-98.
+   Fixed out->size=hdr->total_size.
+4. stt task stack overflow immediately at speech_start -> CFG_STT_STACK 6144 -> 24576.
+
+Verified boot (COM6, after fixes):
+  [MEM] model ... bytes=1813496 ... sha256_ok=1
+  [MEM] dict addr=0xc20000 ... bytes=245180 ... sha256_ok=1
+  [MEM] meta match=1 model_v=1 dict_fmt=1
+  [BOOT] tts task core=1 prio=6 stack=8192 queue=24
+  [STT] model partition=stt addr=0xc70000 part=2097152 bytes=1813496 params=1775360 format=1 sha256_ok=1 load_us=122164
+  [STT] lm partition=stt_lm bytes=492036 syllables=1891 chars=7919 phrases=7000 bigrams=8329 sha256_ok=1 load_us=33057
+  [STT] stt init ok model_blob=1813496 params=1775360 vocab_v=1 input_mean=-8.872 std=3.938 psram_ws=30880+207968 task_core=1 stack=24576 vad=energy silence_ms=600 max_ms=12000
+  [DLG] dialogue init llm_configured=0 half_duplex=1 local_commands=stop|volume|replay|status
+  [WEB] http server started port=80 routes=10
+  [BOOT] boot complete wifi_mode=ap ip=192.168.4.1 heap_free=73884 heap_min=73884 psram_free=8003620 (boot after stack fix)
+  serial `stt` status available=1 state=idle model_version=1 token_version=1 vocab_v=1
+
+Hardware probes:
+- micprobe (COM6): ws=4 sck=5 sd=6 rate=16000 bits=32 samples=20480 mean=99 rms=257
+  peak=3590 read_fail=0 (quiet room; INMP441 responds).
+- sttprobe (COM6, with stub TTS kernels):
+  psram_weights_2M alloc=ok (psram_free 8022052 -> 6022048)
+  psram_scratch_512K alloc=ok (-> 5497756)
+  sram_arena_64K alloc=fail; sram_arena_16K alloc=ok (heap_free 54888)
+  after_free heap_free=71276 psram_free=8022052
+  NOTE: kernel path lines are NOT meaningful because temporary snt_matvec_s8 stub
+  is no-op (simd_delta=0 scalar_delta=0); real vendor kernel benchmark still required.
+- listen (COM6, no sound produced, quiet room ambient):
+  mic init ws=4 sck=5 sd=6 rate=16000 ring=16384 bytes=32768
+  mic on; listen start; speech_start db=-16.8 preroll=480
+  result dur_ms=785 encode_ms=2825.5 rtf=3.599 decode_us=28 tokens=0 conf=0.0000
+  cov=1.0000 unknown=0 overflow=0 final_ms=0 text="" (ambient/quiet)
+  mic off (ring cleared)
+  STT JSON: state=idle, utterances=1, duration_ms=785.0, compute_us=2825470,
+  rtf=3.5993, enc_frames=20, mic_overruns=274, tokens=0, text=""
+  => STT runtime path works on hardware, but RTF 3.6x realtime is too slow for
+  daily streaming (scalar C model; no vendor SIMD kernels); mic_overruns 274 on
+  ambient capture needs review; no recognized speech because no audio was played.
+
+Limitations recorded:
+- TTS vendor is a stub; no TTS/TTS-regression run in this firmware (per Wed: no
+  sound produce). Board's original Stage 2 firmware is in the 16MiB backup.
+- IDF app is v5.5.3 (not v6.1); bootloader is v6.1.
+- WiFi placeholder -> fallback AP; web server started on AP 192.168.4.1 (not
+  tested from browser).
+- Gold set 300 utterances not collected; M0 kernel benchmark not valid with stub;
+  live cloud LLM M6 not configured/tested.
+- Board currently holds the test firmware (TTS stub); restore backup via
+  esptool write_flash 0x0 D:/stt-data/board/board-com6-backup-2026-12-31.bin
+  if Stage 2 TTS firmware is needed.

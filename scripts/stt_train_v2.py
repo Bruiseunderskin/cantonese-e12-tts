@@ -296,7 +296,9 @@ def main() -> int:
         sid = e.get("sentence_id", "")
         if sid.startswith("fleurs_yue_train"):
             rep = args.repeat_fleurs_english if e.get("has_english") else args.repeat_fleurs
-        elif sid.startswith("cv_yue_train"):
+        elif sid.startswith("fleurs_en_train"):
+            rep = args.repeat_fleurs_english
+        elif sid.startswith("cv_yue_"):
             rep = args.repeat_cv
         else:
             rep = 1

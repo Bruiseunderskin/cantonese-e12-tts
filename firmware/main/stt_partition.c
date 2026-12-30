@@ -3,19 +3,20 @@
 #include <string.h>
 #include "esp_timer.h"
 #include "log_ring.h"
-#include "psa/crypto.h"
+#include "mbedtls/sha256.h"
 #include "stt_format.h"
 
 static const char *TAG = "[STT]";
 static const char *TAG_ERR = "[ERROR]";
 
 static esp_err_t sha256(const uint8_t *data, size_t len, uint8_t out[32]) {
-    size_t dlen = 0;
-    if (psa_crypto_init() != PSA_SUCCESS ||
-        psa_hash_compute(PSA_ALG_SHA_256, data, len, out, 32, &dlen) != PSA_SUCCESS || dlen != 32) {
-        return ESP_FAIL;
-    }
-    return ESP_OK;
+    mbedtls_sha256_context sha;
+    mbedtls_sha256_init(&sha);
+    int rc = mbedtls_sha256_starts(&sha, 0);
+    if (rc == 0) rc = mbedtls_sha256_update(&sha, data, len);
+    if (rc == 0) rc = mbedtls_sha256_finish(&sha, out);
+    mbedtls_sha256_free(&sha);
+    return rc == 0 ? ESP_OK : ESP_FAIL;
 }
 
 esp_err_t stt_partition_load_model(stt_mapped_t *out) {
@@ -47,7 +48,7 @@ esp_err_t stt_partition_load_model(stt_mapped_t *out) {
         esp_partition_munmap(h);
         return ESP_ERR_INVALID_CRC;
     }
-    out->base = base; out->size = p->size; out->handle = h; out->hash_ok = 1;
+    out->base = base; out->size = hdr->total_size; out->handle = h; out->hash_ok = 1;
     out->load_us = esp_timer_get_time() - t0;
     log_emit(TAG, LOG_INFO, "model partition=%s addr=0x%06lx part=%u bytes=%lu params=%lu format=%lu model=%lu tokens=%lu sha256_ok=1 load_us=%lld",
              p->label, (unsigned long)p->address, (unsigned)p->size, (unsigned long)hdr->total_size,
@@ -81,7 +82,7 @@ esp_err_t stt_partition_load_lm(stt_mapped_t *out) {
         esp_partition_munmap(h);
         return ESP_ERR_INVALID_CRC;
     }
-    out->base = base; out->size = p->size; out->handle = h; out->hash_ok = 1;
+    out->base = base; out->size = hdr->total_size; out->handle = h; out->hash_ok = 1;
     out->load_us = esp_timer_get_time() - t0;
     log_emit(TAG, LOG_INFO, "lm partition=%s bytes=%lu syllables=%lu chars=%lu phrases=%lu bigrams=%lu sha256_ok=1 load_us=%lld",
              p->label, (unsigned long)hdr->total_size, (unsigned long)hdr->n_syllables,

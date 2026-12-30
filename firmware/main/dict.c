@@ -5,7 +5,7 @@
 #include "esp_partition.h"
 #include "esp_timer.h"
 #include "log_ring.h"
-#include "psa/crypto.h"
+#include "mbedtls/sha256.h"
 
 static dict_t s_dict;
 static const char *TAG = "[MEM]";
@@ -38,11 +38,15 @@ esp_err_t dict_load(dict_t *d) {
         esp_partition_munmap(h);
         return ESP_ERR_INVALID_VERSION;
     }
-    uint8_t digest[32]; size_t dlen = 0;
-    if (psa_crypto_init() != PSA_SUCCESS ||
-        psa_hash_compute(PSA_ALG_SHA_256, base + G2P_DICT_HEADER_BYTES,
-                         hdr->total_size - G2P_DICT_HEADER_BYTES, digest, 32, &dlen) != PSA_SUCCESS ||
-        dlen != 32 || memcmp(digest, hdr->payload_sha256, 32) != 0) {
+    uint8_t digest[32];
+    mbedtls_sha256_context sha;
+    mbedtls_sha256_init(&sha);
+    int sha_rc = mbedtls_sha256_starts(&sha, 0);
+    if (sha_rc == 0) sha_rc = mbedtls_sha256_update(&sha, base + G2P_DICT_HEADER_BYTES,
+                                                   hdr->total_size - G2P_DICT_HEADER_BYTES);
+    if (sha_rc == 0) sha_rc = mbedtls_sha256_finish(&sha, digest);
+    mbedtls_sha256_free(&sha);
+    if (sha_rc != 0 || memcmp(digest, hdr->payload_sha256, 32) != 0) {
         log_emit(TAG_ERR, LOG_ERROR, "dict sha256 check failed");
         esp_partition_munmap(h);
         return ESP_ERR_INVALID_CRC;
