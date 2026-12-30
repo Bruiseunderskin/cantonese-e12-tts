@@ -1,0 +1,21 @@
+{
+  "schema": "cantonese-stt-model-export/1",
+  "checkpoint": "C:\\Users\\samue\\AppData\\Local\\Temp/stt-smoke2/checkpoint.pt",
+  "checkpoint_step": 160,
+  "checkpoint_epoch": 20,
+  "checkpoint_dataset": "synthetic prototype fixture (NOT speech; smoke only)",
+  "out": "C:\\Users\\samue\\AppData\\Local\\Temp\\stt-smoke2\\model_stt.bin",
+  "bytes": 1813496,
+  "partition_bytes": 2097152,
+  "fits_partition": true,
+  "partition_margin": 283656,
+  "sha256": "199a2852e4e5b5d58114f40ed11b42efaceb25fbd364416bdfe1bfd32373ccf8",
+  "weights_sha256": "9f245918a01cd814c0498b194b6a76ccaf41e0bb02f6c4bcae23c1f20727c47a",
+  "vocab_sha256": "9e8d143f3ce6ae7b4cd53175ffe646120edee90250f657d224e5bdff420db26a",
+  "params": 1775360,
+  "weights_bytes": 1771264,
+  "scales_bytes": 25592,
+  "ln_bytes": 16384,
+  "input_mean": 0.0,
+  "input_std": 1.0
+}

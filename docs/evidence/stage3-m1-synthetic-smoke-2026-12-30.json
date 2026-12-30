@@ -1,0 +1,187 @@
+{
+  "script": "stt_train.py",
+  "date": "2026-12-30T20:40:38",
+  "dataset": "synthetic prototype fixture (NOT speech; smoke only)",
+  "fixture": true,
+  "device": "cuda",
+  "torch": "2.7.1+cu118",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "params": 1775360,
+  "epochs_requested": 20,
+  "steps_executed": 160,
+  "train_seconds": 5.82,
+  "input_mean": 0.0,
+  "input_std": 1.0,
+  "train_items": 64,
+  "val_items": 16,
+  "loss_first": 10.990756034851074,
+  "loss_last": 0.00923830084502697,
+  "loss_mean_last_20": 0.010055349767208099,
+  "stop_reason": "steps",
+  "history": [
+    {
+      "epoch": 1,
+      "step": 8,
+      "train_loss_mean": 7.701108276844025,
+      "val_loss": 5.044461727142334,
+      "val_unit_cer": 0.9375,
+      "val_units": 48
+    },
+    {
+      "epoch": 2,
+      "step": 16,
+      "train_loss_mean": 3.4530027508735657,
+      "val_loss": 3.5753833055496216,
+      "val_unit_cer": 0.6041666666666666,
+      "val_units": 48
+    },
+    {
+      "epoch": 3,
+      "step": 24,
+      "train_loss_mean": 1.3830440789461136,
+      "val_loss": 2.9686213731765747,
+      "val_unit_cer": 0.5625,
+      "val_units": 48
+    },
+    {
+      "epoch": 4,
+      "step": 32,
+      "train_loss_mean": 0.5224813669919968,
+      "val_loss": 2.78743314743042,
+      "val_unit_cer": 0.4791666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 5,
+      "step": 40,
+      "train_loss_mean": 0.21387305669486523,
+      "val_loss": 2.680094838142395,
+      "val_unit_cer": 0.3958333333333333,
+      "val_units": 48
+    },
+    {
+      "epoch": 6,
+      "step": 48,
+      "train_loss_mean": 0.10053464397788048,
+      "val_loss": 2.8196868896484375,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 7,
+      "step": 56,
+      "train_loss_mean": 0.060298127587884665,
+      "val_loss": 2.9688522815704346,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 8,
+      "step": 64,
+      "train_loss_mean": 0.040888389106839895,
+      "val_loss": 2.989749550819397,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 9,
+      "step": 72,
+      "train_loss_mean": 0.03137728292495012,
+      "val_loss": 2.9826501607894897,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 10,
+      "step": 80,
+      "train_loss_mean": 0.025451063411310315,
+      "val_loss": 2.9895036220550537,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 11,
+      "step": 88,
+      "train_loss_mean": 0.021694994065910578,
+      "val_loss": 3.003549814224243,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 12,
+      "step": 96,
+      "train_loss_mean": 0.018916673958301544,
+      "val_loss": 3.0291595458984375,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 13,
+      "step": 104,
+      "train_loss_mean": 0.01684448798187077,
+      "val_loss": 3.0541552305221558,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 14,
+      "step": 112,
+      "train_loss_mean": 0.015253874124027789,
+      "val_loss": 3.0749491453170776,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 15,
+      "step": 120,
+      "train_loss_mean": 0.013918500975705683,
+      "val_loss": 3.096490502357483,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 16,
+      "step": 128,
+      "train_loss_mean": 0.012757276883348823,
+      "val_loss": 3.120760917663574,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 17,
+      "step": 136,
+      "train_loss_mean": 0.011774021433666348,
+      "val_loss": 3.1395496129989624,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 18,
+      "step": 144,
+      "train_loss_mean": 0.010921175824478269,
+      "val_loss": 3.1610755920410156,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 19,
+      "step": 152,
+      "train_loss_mean": 0.01017957169096917,
+      "val_loss": 3.177417039871216,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    },
+    {
+      "epoch": 20,
+      "step": 160,
+      "train_loss_mean": 0.009512501885183156,
+      "val_loss": 3.196950912475586,
+      "val_unit_cer": 0.4166666666666667,
+      "val_units": 48
+    }
+  ],
+  "checkpoint": "C:\\Users\\samue\\AppData\\Local\\Temp\\stt-smoke2\\checkpoint.pt",
+  "is_gate_pass": false,
+  "status": "synthetic smoke only; NOT speech/M1 gate"
+}

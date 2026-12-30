@@ -42,9 +42,13 @@ def main() -> int:
         raise SystemExit(f"partitions exceed flash: {cur} > {FLASH_BYTES}")
     by_name = {r["name"]: r for r in rows}
     spare = by_name["spare"]
+    stt_part = by_name["stt"]
+    stt_lm_part = by_name["stt_lm"]
     app = ROOT / "firmware/build_full/cantonese-e12-s3.bin"
     app_size = app.stat().st_size if app.exists() else None
     dict_size = (ROOT / "release/g2p-dict-v1/dict_v1.bin").stat().st_size
+    lm_path = ROOT / "release/stt-lm-v0/stt_lm.bin"
+    lm_size = lm_path.stat().st_size if lm_path.exists() else None
     stt_2m = 2_000_000
     stt_2mib = 2 * 1024 * 1024
     payload = {
@@ -61,18 +65,25 @@ def main() -> int:
             "app0_used_pct": round(100 * app_size / by_name["app0"]["size"], 2) if app_size else None,
             "tts_model_blob_bytes": 359008,
             "dict_bytes": dict_size,
+            "stt_lm_blob_bytes": lm_size,
         },
-        "stt_options_estimated": {
-            "2M_decimal_bytes": stt_2m,
-            "2MiB_partition_bytes": stt_2mib,
-            "put_2MiB_in_spare_remaining": spare["size"] - stt_2mib,
-            "put_2M_decimal_in_spare_remaining": spare["size"] - stt_2m,
-            "sacrifice_app1_adds": by_name["app1"]["size"],
-            "spare_plus_app1": spare["size"] + by_name["app1"]["size"],
+        "stt_layout": {
+            "stt_partition_offset": stt_part["offset"],
+            "stt_partition_bytes": stt_part["size"],
+            "stt_lm_partition_offset": stt_lm_part["offset"],
+            "stt_lm_partition_bytes": stt_lm_part["size"],
+            "spare_bytes": spare["size"],
+            "dual_ota_preserved": True,
+            "lm_fits_partition": lm_size is not None and lm_size <= stt_lm_part["size"],
+            "lm_margin": (stt_lm_part["size"] - lm_size) if lm_size is not None else None,
+            "stt_partition_plus_lm_plus_spare": stt_part["size"] + stt_lm_part["size"] + spare["size"],
+            "old_spare_bytes": 0x390000,
         },
+        "stt_model_budget_note": "synthetic-smoke int8 export measured 1,813,496 B (fits 2,097,152 B with 283,656 B margin); no trained STT model is committed yet",
         "verdict": {
-            "2MiB_stt_fits_spare_without_ota_sacrifice": spare["size"] >= stt_2mib,
-            "caveat": "actual STT blob includes header/scales/embeddings/aux heads; measure before freezing",
+            "2MiB_stt_partition_allocated": stt_part["size"] == stt_2mib,
+            "2MiB_stt_fits_without_ota_sacrifice": stt_part["size"] >= stt_2mib and stt_part["size"] + stt_lm_part["size"] + spare["size"] == 0x390000,
+            "caveat": "actual trained STT blob still TBD; partition arithmetic is exact but model size is measured only for the synthetic-smoke export",
         },
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -81,10 +92,13 @@ def main() -> int:
         "end_used": cur,
         "flash": FLASH_BYTES,
         "spare": spare["size"],
+        "stt_partition": stt_part["size"],
+        "stt_lm_partition": stt_lm_part["size"],
+        "stt_lm_bytes": lm_size,
         "app_bin": app_size,
         "app_pct": payload["measured_artifacts"]["app0_used_pct"],
-        "fits_2mib_in_spare": payload["verdict"]["2MiB_stt_fits_spare_without_ota_sacrifice"],
-        "remaining": spare["size"] - stt_2mib,
+        "fits_2mib_without_ota_sacrifice": payload["verdict"]["2MiB_stt_fits_without_ota_sacrifice"],
+        "lm_fits": payload["stt_layout"]["lm_fits_partition"],
     }, indent=2))
     return 0
 

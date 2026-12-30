@@ -6,6 +6,7 @@
 #include "bench.h"
 #include "config.h"
 #include "control.h"
+#include "dialogue.h"
 #include "dict.h"
 #include "driver/usb_serial_jtag.h"
 #include "esp_chip_info.h"
@@ -26,6 +27,8 @@
 #include "model_format.h"
 #include "model_partition.h"
 #include "secrets_wifi.h"
+#include "stt.h"
+#include "stt_vocab_v1.h"
 #include "tts.h"
 #include "wifi_ctrl.h"
 #include "web.h"
@@ -111,7 +114,7 @@ static void serial_handle(char *line) {
     char *arg = strchr(line, ' ');
     if (arg) { *arg++ = 0; while (*arg == ' ') arg++; }
     if (!strcmp(line, "help")) {
-        printf("commands: help status mem sttprobe micprobe say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
+        printf("commands: help status mem sttprobe micprobe listen [stop] stt [status] chat <text> say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
     } else if (!strcmp(line, "status")) {
         control_log_status(); control_tick();
         printf("[BOOT] status_check wifi=%s ip=%s heap=%u psram=%u queue=%lu\n", wifi_ctrl_mode(), wifi_ctrl_ip(),
@@ -123,6 +126,18 @@ static void serial_handle(char *line) {
     } else if (!strcmp(line, "micprobe")) {
         if (control_is_busy()) printf("[MICPROBE] busy: stop playback/bench first\n");
         else m0_mic_probe_run();
+    } else if (!strcmp(line, "listen") || !strncmp(line, "listen ", 7)) {
+        if (arg && !strcmp(arg, "stop")) { stt_stop_listen(); printf("[STT] stop requested\n"); }
+        else if (stt_start_listen()) printf("[STT] listening (say something; VAD ends on silence; privacy: audio stays on device)\n");
+        else printf("[STT] cannot listen: unavailable or busy (stop playback first)\n");
+    } else if (!strcmp(line, "stt") || !strncmp(line, "stt ", 4)) {
+        stt_log_status();
+        char sbuf[1536]; stt_status_json(sbuf, sizeof(sbuf));
+        printf("[STT] %s\n", sbuf);
+    } else if ((!strcmp(line, "chat") || !strcmp(line, "dialogue")) && arg && *arg) {
+        bool ok = dialogue_submit_text(arg);
+        printf("[DLG] %s (configured=%d state=%s)\n", ok ? "submitted (text only)" : "rejected: busy/unconfigured",
+               dialogue_llm_configured() ? 1 : 0, dialogue_state_name());
     } else if (!strcmp(line, "mem")) {
         control_log_mem();
         size_t ab = 0, ap = 0; tts_get_arena(&ab, &ap);
@@ -167,9 +182,10 @@ static void serial_handle(char *line) {
     } else if (!strcmp(line, "reset")) {
         control_reset_stats(); printf("[BOOT] stats reset\n");
     } else if (!strcmp(line, "version")) {
-        printf("[BOOT] fw=stage2-m1-m5 idf=%s model_v=%lu token_v=%lu dict_fmt=%u dict_bytes=%u\n",
+        printf("[BOOT] fw=stage3-stt idf=%s model_v=%lu token_v=%lu dict_fmt=%u dict_bytes=%u stt_available=%d stt_vocab_v=%u llm_configured=%d\n",
                esp_get_idf_version(), (unsigned long)s_model.model_version, (unsigned long)s_model.token_version,
-               G2P_DICT_FORMAT_VERSION, (unsigned)dict_bytes());
+               G2P_DICT_FORMAT_VERSION, (unsigned)dict_bytes(), stt_available() ? 1 : 0,
+               (unsigned)STT_VOCAB_VERSION, dialogue_llm_configured() ? 1 : 0);
     } else if (!strcmp(line, "model")) {
         printf("[MEM] model front=%u dec=%u hash_ok=%d format=%lu model=%lu tokens=%lu load_us=%lld\n",
                (unsigned)s_model.front_size, (unsigned)s_model.dec_size, s_model.hash_ok,
@@ -202,6 +218,7 @@ static void serial_loop(void) {
     uint8_t ch;
     for (;;) {
         control_tick();
+        dialogue_tick();
         if (!s_serial_driver) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
         int n = usb_serial_jtag_read_bytes(&ch, 1, pdMS_TO_TICKS(20));
         if (n <= 0) continue;
@@ -236,6 +253,8 @@ void app_main(void) {
     if (!tts_arena_alloc()) { log_emit(TAG_ERR, LOG_ERROR, "arena pool failed; halted"); return; }
     if (!audio_out_init()) { log_emit(TAG_ERR, LOG_ERROR, "audio init failed; halted"); return; }
     if (!tts_init()) { log_emit(TAG_ERR, LOG_ERROR, "tts init failed; halted"); return; }
+    if (!stt_init()) log_emit(TAG_ERR, LOG_WARN, "stt unavailable (TTS unaffected; flash stt/stt_lm partitions to enable)");
+    dialogue_init();
     web_start();
     log_emit(TAG, LOG_INFO, "boot complete wifi_mode=%s ip=%s heap_free=%u heap_min=%u psram_free=%u",
              wifi_ctrl_mode(), wifi_ctrl_ip(),

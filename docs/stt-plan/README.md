@@ -17,6 +17,9 @@ First version scope: clear near-microphone daily short sentences and commands. N
 - ADR 0005 Runtime, partition, arena
 - ADR 0006 Evaluation and kill gates
 - ADR 0007 Privacy and dialogue boundary
+- ADR 0008 English code-switch output units (implementation decision, 2026-12-30)
+- ADR 0009 Reverse lexicon + bigram LM (implementation decision, 2026-12-30)
+- ADR 0010 Runtime, partition, arena accepted/updated (implementation decision, 2026-12-30)
 - Prior art: docs/plan/prior-art.md
 - Things needed: docs/plan/things-needed.md
 - Pre-mortem: docs/plan/pre-mortem.md

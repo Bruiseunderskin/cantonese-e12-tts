@@ -1,0 +1,16 @@
+{
+  "schema": "stage3-m1-stt-vocab/1",
+  "date": "2026-12-30",
+  "vocab_sha256": "9e8d143f3ce6ae7b4cd53175ffe646120edee90250f657d224e5bdff420db26a",
+  "token_version": 1,
+  "main_classes": 683,
+  "toneless": 644,
+  "english": 38,
+  "onset_classes": 21,
+  "final_classes": 55,
+  "tone_classes": 7,
+  "full_syllables": 1891,
+  "vocab_json": "D:\\Github\\cantonese-e12-tts\\release\\stt-labels-v1\\vocab.json",
+  "header": "D:\\Github\\cantonese-e12-tts\\firmware\\main\\stt\\stt_vocab_v1.h",
+  "dict_sha256": "9e54371d9a4d17e0ad6951a1ea4aeec5bbf51d71857de5dc3402a837a0ec10d1"
+}

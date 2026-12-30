@@ -109,3 +109,19 @@
 3. 錄 gold set 300 句（同意書）並確認 INMP441 接線。
 4. 提供 ESP-DL/ESP-NN 或等效 PIE kernel 並做 operator audit；重新設計及量 STT arena。
 5. 上述完成後由 M0 五 kill tests 重跑，全部 PASS 才入 M1。
+
+---
+
+## 2026-12-30 implementation session update (Windows desktop)
+
+- Merged `origin/stage3-stt-handoff` into `main` (`fc87fb6`); Stage 3 implementation
+  added: frozen vocab, reverse lexicon/LM (492,036 B), 1,775,360-param int8 model format
+  + export (synthetic export 1,813,496 B), factorized CTC trainer, host eval/decoder,
+  firmware `audio_in`/`vad`/`stt`/`dialogue` + serial/API/web surfaces, partition split
+  (`stt` 2 MiB + `stt_lm` 1 MiB + `spare` 0x90000; dual OTA preserved).
+- Host checks pass (`scripts/stt_selftest.py`, C host parity, synthetic CUDA smoke
+  160 steps loss 10.99→0.0092, export parity cos 0.999998); firmware compile/link
+  check passes under ESP-IDF **v5.5.3 + temporary vendor stubs** (compile-only, not v6.1,
+  not hardware). See `docs/stage3-implementation-report.md`.
+- **M0 gate still FAIL/BLOCKED** (gold set 0/300, licence ledger, real-device heap/kernel
+  benchmark); M1–M6 not PASS; no trained STT weights committed; no hardware/cloud run.

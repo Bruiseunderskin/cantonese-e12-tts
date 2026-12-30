@@ -6,6 +6,7 @@
 #include "audio_out.h"
 #include "bench.h"
 #include "config.h"
+#include "dialogue.h"
 #include "dict.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
@@ -16,6 +17,7 @@
 #include "model_partition.h"
 #include "normalize.h"
 #include "pcm_ring.h"
+#include "stt.h"
 #include "tts.h"
 #include "wifi_ctrl.h"
 
@@ -27,7 +29,7 @@ static uint32_t s_last_tokens, s_last_clauses, s_last_first_audio_ms, s_last_pla
 static double s_last_audio_s, s_last_rtf;
 static uint32_t s_ticks;
 
-bool control_is_busy(void) { return s_active_id != 0 || tts_is_processing() || !audio_out_is_idle() || bench_is_running(); }
+bool control_is_busy(void) { return s_active_id != 0 || tts_is_processing() || !audio_out_is_idle() || bench_is_running() || stt_is_active(); }
 uint32_t control_queue_len(void) { return (uint32_t)tts_queue_len(); }
 
 static ctrl_err_t enqueue_jobs(tts_job_t *jobs, int clauses, uint32_t req_id, int tokens, int unknown, int64_t g2p_us) {
@@ -119,6 +121,8 @@ void control_stop(void) {
     tts_stop_current();
     bench_cancel();
     audio_out_stop();
+    stt_stop_listen();
+    dialogue_request_cancel();
     s_active_id = 0;
     if (was) s_canceled++;
     log_emit(TAG, LOG_INFO, "stop active=%d", was ? 1 : 0);
@@ -165,7 +169,8 @@ void control_status_json(char *buf, size_t n) {
         "\"requests\":%lu,\"completed\":%lu,\"canceled\":%lu,\"errors\":%lu,\"unknown_total\":%lu,"
         "\"last_tokens\":%lu,\"last_clauses\":%lu,\"last_audio_s\":%.4f,\"last_rtf\":%.4f,"
         "\"last_first_audio_ms\":%lu,\"last_playback_ms\":%lu,\"last_g2p_us\":%lu,\"underruns\":%lu,"
-        "\"bench_running\":%s,\"bench_done\":%s}",
+        "\"bench_running\":%s,\"bench_done\":%s,"
+        "\"stt_state\":\"%s\",\"stt_available\":%s,\"dialogue_state\":\"%s\",\"llm_configured\":%s}",
         bench_is_running() ? "bench" : (!audio_out_is_idle() ? "play" : (s_active_id ? "synth" : "idle")),
         control_is_busy() ? "true" : "false", (unsigned long)s_active_id, tts_queue_len(),
         (unsigned long)pcm_ring_level(), audio_out_get_volume(), CFG_MODEL_VERSION, CFG_TOKEN_VERSION,
@@ -178,7 +183,9 @@ void control_status_json(char *buf, size_t n) {
         (unsigned long)s_unknown_total, (unsigned long)s_last_tokens, (unsigned long)s_last_clauses,
         s_last_audio_s, s_last_rtf, (unsigned long)s_last_first_audio_ms, (unsigned long)s_last_playback_ms,
         (unsigned long)s_last_g2p_us, (unsigned long)under, bench_is_running() ? "true" : "false",
-        bench_has_result() ? "true" : "false");
+        bench_has_result() ? "true" : "false",
+        stt_state_name(), stt_available() ? "true" : "false",
+        dialogue_state_name(), dialogue_llm_configured() ? "true" : "false");
 }
 
 void control_log_status(void) {

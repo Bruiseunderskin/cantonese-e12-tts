@@ -1,0 +1,119 @@
+{
+  "schema": "stage3-m3-host-selftest/1",
+  "date": "2026-12-30",
+  "python": "3.13.3",
+  "torch": "2.7.1+cu118",
+  "cuda_available": true,
+  "status": "pass",
+  "bool_checks": {
+    "vocab_hash_stable": true,
+    "vocab_encode_ok": true,
+    "lm_rebuild_matches_checked_in": true,
+    "features_parity_ok": true,
+    "model_export_ok": true,
+    "decode_fixed_ok": true,
+    "decode_english_ok": true,
+    "local_commands_ok": true,
+    "metrics_ok": true,
+    "partition_ok": true
+  },
+  "checks": {
+    "vocab_hash_stable": true,
+    "vocab_classes": {
+      "main": 683,
+      "toneless": 644,
+      "english": 38,
+      "onset": 21,
+      "final": 55,
+      "tone": 7
+    },
+    "vocab_encode_ok": true,
+    "lm_rebuild_matches_checked_in": true,
+    "lm_bytes": 492036,
+    "lm_counts": {
+      "n_syllables": 1891,
+      "n_chars": 7919,
+      "n_phrases": 7000,
+      "n_bigrams": 8329
+    },
+    "features_parity": {
+      "frames": [
+        128,
+        128
+      ],
+      "max_abs_err": 4.76837158203125e-07,
+      "ok": true
+    },
+    "model": {
+      "params": 1775360,
+      "export_bytes": 1813496,
+      "fits_2mib": true,
+      "partition_margin": 283656,
+      "weights_bytes": 1771264,
+      "scales_bytes": 25592,
+      "ln_bytes": 16384,
+      "quant_parity": {
+        "main": {
+          "cosine": 0.99997,
+          "max_abs": 0.01823890209197998
+        },
+        "onset": {
+          "cosine": 0.999963,
+          "max_abs": 0.01715463399887085
+        },
+        "final": {
+          "cosine": 0.999968,
+          "max_abs": 0.014020740985870361
+        },
+        "tone": {
+          "cosine": 0.999969,
+          "max_abs": 0.01040506362915039
+        }
+      },
+      "quant_parity_ok": true
+    },
+    "decode_fixed": {
+      "text": "你好",
+      "ok": true,
+      "confidence": 1.0
+    },
+    "decode_english": {
+      "text": "ok",
+      "ok": true
+    },
+    "local_commands": {
+      "stop_zh": true,
+      "stop_en": true,
+      "vol_up": true,
+      "vol_down": true,
+      "replay": true,
+      "none": true
+    },
+    "metrics": {
+      "cer": 0.1667,
+      "ser": 0.1667,
+      "ter": 0.1667,
+      "english_recall": 0.5,
+      "ok": true
+    },
+    "partition": {
+      "total_end": 16777216,
+      "exact_16mib": true,
+      "stt": [
+        13041664,
+        2097152
+      ],
+      "stt_lm": [
+        15138816,
+        1048576
+      ],
+      "spare": [
+        16187392,
+        589824
+      ],
+      "stt_2mib": true,
+      "lm_fits": true
+    }
+  },
+  "note": "Host checks only. M0 gate (gold set/heap/kernel/licence) remains FAIL/BLOCKED; not an M3/M5 gate pass."
+}

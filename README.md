@@ -9,6 +9,15 @@ host listening tests and ESP32-S3 bring-up.
 > (M0–M5: on-device G2P, serial/API/mobile website, clause streaming, benchmark).
 > See `docs/stage2-m1-m5-report.md` and `docs/stage2-m0-report.md`.
 
+> **Stage 3 STT status:** implementation landed on the `stage3-stt-handoff` line
+> (merged to `main` @ `fc87fb6`): frozen factorized vocab, deterministic reverse
+> lexicon/LM (492,036 B), 1,775,360-param int8 model format + export, factorized
+> CTC trainer, host eval/decoder, firmware `audio_in`/`vad`/`stt`/`dialogue` +
+> serial/API/web surfaces. Host checks and an IDF v5.5.3 compile-only check pass;
+> **M0 gate is still FAIL/BLOCKED** (gold set 0/300, licence ledger, real-device
+> heap/kernel tests) and no trained STT weights are committed. See
+> `docs/stage3-implementation-report.md` and `docs/stage3-m0-m6-status.md`.
+
 ## Results
 
 | Metric | Result |

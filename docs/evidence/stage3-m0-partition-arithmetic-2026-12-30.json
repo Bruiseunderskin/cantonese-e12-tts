@@ -3,7 +3,7 @@
   "date": "2026-12-30",
   "flash_bytes": 16777216,
   "flash_mib": 16,
-  "partition_csv": "firmware/partitions.csv",
+  "partition_csv": "firmware\\partitions.csv",
   "partitions": [
     {
       "name": "nvs",
@@ -62,11 +62,27 @@
       "end": 13041664
     },
     {
-      "name": "spare",
+      "name": "stt",
       "type": "data",
       "subtype": "0x40",
       "offset": 13041664,
-      "size": 3735552,
+      "size": 2097152,
+      "end": 15138816
+    },
+    {
+      "name": "stt_lm",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 15138816,
+      "size": 1048576,
+      "end": 16187392
+    },
+    {
+      "name": "spare",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 16187392,
+      "size": 589824,
       "end": 16777216
     }
   ],
@@ -83,22 +99,29 @@
     }
   ],
   "measured_artifacts": {
-    "app_bin_bytes": 942768,
+    "app_bin_bytes": null,
     "app0_slot_bytes": 5242880,
-    "app0_used_pct": 17.98,
+    "app0_used_pct": null,
     "tts_model_blob_bytes": 359008,
-    "dict_bytes": 245180
+    "dict_bytes": 245180,
+    "stt_lm_blob_bytes": 492036
   },
-  "stt_options_estimated": {
-    "2M_decimal_bytes": 2000000,
-    "2MiB_partition_bytes": 2097152,
-    "put_2MiB_in_spare_remaining": 1638400,
-    "put_2M_decimal_in_spare_remaining": 1735552,
-    "sacrifice_app1_adds": 5242880,
-    "spare_plus_app1": 8978432
+  "stt_layout": {
+    "stt_partition_offset": 13041664,
+    "stt_partition_bytes": 2097152,
+    "stt_lm_partition_offset": 15138816,
+    "stt_lm_partition_bytes": 1048576,
+    "spare_bytes": 589824,
+    "dual_ota_preserved": true,
+    "lm_fits_partition": true,
+    "lm_margin": 556540,
+    "stt_partition_plus_lm_plus_spare": 3735552,
+    "old_spare_bytes": 3735552
   },
+  "stt_model_budget_note": "synthetic-smoke int8 export measured 1,813,496 B (fits 2,097,152 B with 283,656 B margin); no trained STT model is committed yet",
   "verdict": {
-    "2MiB_stt_fits_spare_without_ota_sacrifice": true,
-    "caveat": "actual STT blob includes header/scales/embeddings/aux heads; measure before freezing"
+    "2MiB_stt_partition_allocated": true,
+    "2MiB_stt_fits_without_ota_sacrifice": true,
+    "caveat": "actual trained STT blob still TBD; partition arithmetic is exact but model size is measured only for the synthetic-smoke export"
   }
 }

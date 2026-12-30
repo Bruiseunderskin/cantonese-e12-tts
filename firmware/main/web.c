@@ -5,10 +5,12 @@
 #include <string.h>
 #include <strings.h>
 #include "control.h"
+#include "dialogue.h"
 #include "esp_heap_caps.h"
 #include "esp_http_server.h"
 #include "log_ring.h"
 #include "normalize.h"
+#include "stt.h"
 #include "web_assets.h"
 #include "config.h"
 
@@ -102,6 +104,41 @@ static esp_err_t stop_post(httpd_req_t *r) {
     control_stop();
     return send_json(r, "200 OK", "{\"ok\":true,\"stopped\":true}");
 }
+static esp_err_t stt_get(httpd_req_t *r) {
+    char *st = heap_caps_malloc(1280, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    char *dl = heap_caps_malloc(512, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    char *out = heap_caps_malloc(2048, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!st || !dl || !out) {
+        if (st) heap_caps_free(st);
+        if (dl) heap_caps_free(dl);
+        if (out) heap_caps_free(out);
+        return send_json(r, "500 Internal Server Error", "{\"ok\":false,\"error\":\"oom\"}");
+    }
+    stt_status_json(st, 1280);
+    dialogue_status_json(dl, 512);
+    snprintf(out, 2048, "{\"ok\":true,\"stt\":%s,\"dialogue\":%s}", st, dl);
+    esp_err_t e = send_json(r, "200 OK", out);
+    heap_caps_free(st); heap_caps_free(dl); heap_caps_free(out);
+    return e;
+}
+static esp_err_t listen_post(httpd_req_t *r) {
+    if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
+    if (!stt_available()) return send_json(r, "503 Service Unavailable", "{\"ok\":false,\"error\":\"stt_unavailable\"}");
+    if (!stt_start_listen()) return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"busy\"}");
+    return send_json(r, "200 OK", "{\"ok\":true,\"state\":\"listening\"}");
+}
+static esp_err_t dialogue_post(httpd_req_t *r) {
+    if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
+    if (!dialogue_llm_configured())
+        return send_json(r, "503 Service Unavailable", "{\"ok\":false,\"error\":\"llm_not_configured\"}");
+    char body[CFG_HTTP_BODY_MAX + 1];
+    int n = read_body(r, body, CFG_HTTP_BODY_MAX);
+    if (n <= 0 || norm_validate_utf8((const uint8_t *)body, (size_t)n) != 0)
+        return send_json(r, "400 Bad Request", "{\"ok\":false,\"error\":\"invalid_or_oversized_utf8\"}");
+    if (!dialogue_submit_text(body))
+        return send_json(r, "409 Conflict", "{\"ok\":false,\"error\":\"busy\"}");
+    return send_json(r, "200 OK", "{\"ok\":true,\"state\":\"waiting_llm\",\"note\":\"text only; audio stays on device\"}");
+}
 static esp_err_t volume_post(httpd_req_t *r) {
     if (!origin_ok(r)) return send_json(r, "403 Forbidden", "{\"ok\":false,\"error\":\"origin\"}");
     char body[65]; int n = read_body(r, body, 64);
@@ -119,7 +156,7 @@ static esp_err_t volume_post(httpd_req_t *r) {
 bool web_start(void) {
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.server_port = CFG_WEB_PORT; cfg.stack_size = CFG_HTTP_STACK; cfg.task_priority = CFG_HTTP_PRIO;
-    cfg.core_id = CFG_CONTROL_CORE; cfg.max_uri_handlers = 12; cfg.lru_purge_enable = true;
+    cfg.core_id = CFG_CONTROL_CORE; cfg.max_uri_handlers = 16; cfg.lru_purge_enable = true;
     if (httpd_start(&s_srv, &cfg) != ESP_OK) { log_emit(TAG_ERR, LOG_ERROR, "httpd_start failed"); return false; }
     httpd_uri_t uris[] = {
         {.uri = "/", .method = HTTP_GET, .handler = root_get},
@@ -129,8 +166,11 @@ bool web_start(void) {
         {.uri = "/api/bench", .method = HTTP_POST, .handler = bench_post},
         {.uri = "/api/stop", .method = HTTP_POST, .handler = stop_post},
         {.uri = "/api/volume", .method = HTTP_POST, .handler = volume_post},
+        {.uri = "/api/stt", .method = HTTP_GET, .handler = stt_get},
+        {.uri = "/api/listen", .method = HTTP_POST, .handler = listen_post},
+        {.uri = "/api/dialogue", .method = HTTP_POST, .handler = dialogue_post},
     };
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) httpd_register_uri_handler(s_srv, &uris[i]);
-    log_emit(TAG, LOG_INFO, "http server started port=%d routes=7", CFG_WEB_PORT);
+    log_emit(TAG, LOG_INFO, "http server started port=%d routes=10", CFG_WEB_PORT);
     return true;
 }

@@ -7,6 +7,7 @@
 typedef enum { CTRL_OK = 0, CTRL_BUSY, CTRL_INVALID, CTRL_TOO_LONG, CTRL_NO_G2P, CTRL_IO } ctrl_err_t;
 #define CTRL_SRC_SERIAL 0
 #define CTRL_SRC_WEB 1
+#define CTRL_SRC_DIALOGUE 2
 
 ctrl_err_t control_say_text(const char *text, int source, uint32_t *req_id, int *clauses, int *tokens, int *unknown);
 ctrl_err_t control_say_ids(const char *ids_str, uint32_t *req_id, int *tokens);

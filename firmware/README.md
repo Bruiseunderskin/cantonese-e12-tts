@@ -2,9 +2,13 @@
 
 Official **ESP-IDF v6.1** (`~/.espressif/v6.1/esp-idf`, tag v6.1, commit
 `fff9895c82d744c7237be8847347bdd1b07c6643`) project for ESP32-S3-N16R8.
-This tree now contains the **M1–M5** application (on-device G2P, Core0/Core1
+This tree now contains the **M1–M5** TTS application (on-device G2P, Core0/Core1
 TTS/audio, serial console, HTTP API, mobile website, clause streaming, hardening,
-benchmark). Stage 1 ESPHome v5.5.4 is the historical baseline only.
+benchmark) plus the **Stage 3 STT source implementation** (mic I2S RX, energy VAD,
+factorized int8 STT runtime, reverse-lexicon decoder, text-only streaming dialogue,
+serial/API/web surfaces). Stage 3 is host-tested/compile-checked only; see
+`docs/stage3-implementation-report.md` for its blocked M0/hardware gates. Stage 1
+ESPHome v5.5.4 is the historical baseline only.
 
 See **`docs/stage2-m1-m5-report.md`** for gates, evidence, benchmark tables and
 known limitations.
@@ -28,10 +32,15 @@ known limitations.
 | `main/wifi_ctrl.{c,h}` | STA connect with 15 s fallback to WPA2 AP (`cantonese-e12-s3`, 192.168.4.1); never logs credentials |
 | `main/model_partition.{c,h}`, `model_format.h` | `model` data-partition loader + version/SHA-256 validation |
 | `main/g2p_format.h`, `g2p_inventory_v1.h` | generated dictionary format + token inventory (from `scripts/build_g2p_dict.py`) |
-| `main/audio_in/`, `vad/`, `stt/`, `dialogue/` | reserved Stage 3 interface placeholders only (not implemented) |
+| `main/audio_in/audio_in.{c,h}` | Stage 3 INMP441 I2S RX (16 kHz, 32-bit → int16 PSRAM ring, off unless `listen`) |
+| `main/vad/vad.{c,h}` | Stage 3 energy VAD + endpointing (silence 600 ms, max 12 s; pure C, host-testable) |
+| `main/stt/` | Stage 3 STT: `stt_features` (80-mel streaming), `stt_model` (int8 causal conv 1.775M params), `stt_decode` (CTC + aux + lexicon beam), `stt.c` service, generated `stt_vocab_v1.h` |
+| `main/dialogue/dialogue.{c,h}` | Stage 3 dialogue state machine: local commands + text-only streaming cloud LLM SSE → sentence-by-sentence TTS |
+| `main/stt_partition.{c,h}`, `stt_format.h` | `stt`/`stt_lm` partition mmap + SHA-256/version validation; model/LM binary formats |
+| `main/secrets_stt.example.h` | template for gitignored `secrets_stt.h` (LLM URL/key/model/system prompt); leave URL empty to disable cloud |
 | `main/m0_bench.c`, `speed_bench.c`, `bench_fixtures.c`, `api_status.c`, `wifi_m0.c` | historical M0/speed harness sources (not linked in final app) |
 | `main/third_party/ToJyutping-3.3.0-LICENSE.txt` | BSD-2-Clause licence for dictionary source data |
-| `partitions.csv` | app0 0x20000 5 MB, app1 0x520000 5 MB, model 0xA20000 2 MB, dict 0xC20000 256 KB, meta 0xC60000 64 KB, spare 0xC70000 |
+| `partitions.csv` | app0 0x20000 5 MB, app1 0x520000 5 MB, model 0xA20000 2 MB, dict 0xC20000 256 KB, meta 0xC60000 64 KB, stt 0xC70000 2 MiB, stt_lm 0xE70000 1 MiB, spare 0xF70000 0x90000 (dual OTA preserved) |
 | `vendor/sanotts/` | gitignored, staged by `bootstrap.py --vendor`; GPL-3.0 runtime |
 
 ## Prerequisites
@@ -41,6 +50,11 @@ known limitations.
 SSL_CERT_FILE=/etc/ssl/cert.pem python3 scripts/bootstrap.py --no-vocos --vendor
 python3 scripts/build_model_partition.py          # model partition image
 python3 scripts/sync_wifi_secrets.py              # gitignored secrets_wifi.h (SSID/pass/AP password; values never printed)
+python3 scripts/stt_vocab.py                      # Stage 3 vocab JSON + firmware/main/stt/stt_vocab_v1.h
+python3 scripts/build_stt_reverse_lexicon.py      # release/stt-lm-v0/stt_lm.bin (492,036 B)
+# After M1/M2 training + scripts/stt_export.py:
+python3 scripts/stt_export.py --checkpoint runs/stt/checkpoint.pt --out release/stt-v0/model_stt.bin
+python3 scripts/build_stt_partition.py            # padded stt/stt_lm images + flash_commands.txt
 python3 -m venv /tmp/g2p-venv && /tmp/g2p-venv/bin/pip install -r requirements-g2p.txt
 /tmp/g2p-venv/bin/python scripts/build_g2p_dict.py  # dict_v1.bin (245,180 B) + manifest + generated headers
 ```
@@ -64,6 +78,11 @@ idf.py -B build_full -p /dev/cu.usbmodem1101 flash          # bootloader + parti
 python3 -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \
   write-flash --flash-mode dio --flash-size 16MB --flash-freq 80m \
   0xC20000 ../release/g2p-dict-v1/dict_v1.bin               # dict (separate partition)
+# Stage 3 (optional; TTS works if these partitions are blank): flash partition images
+# built by scripts/build_stt_partition.py at 0xC70000 (stt) and 0xE70000 (stt_lm).
+python3 -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \
+  write-flash 0xC70000 ../release/stt-v0/partitions/stt_partition.bin \
+              0xE70000 ../release/stt-v0/partitions/stt_lm_partition.bin
 ```
 
 Model at `0xA20000` is unchanged from M0 (`firmware/build/partition_bin/model_partition.bin` or
@@ -95,6 +114,9 @@ After reset, serial prompt `>` on `/dev/cu.usbmodem1101` (115200):
 | `reset` | reset stats counters |
 | `log level <error\|warn\|info\|debug\|none>` | structured log verbosity |
 | `wifi status` / `wifi off` | IP/mode; stop radio (serial control remains; reset recovers) |
+| `listen` / `listen stop` | explicit mic listen (half-duplex; refused if TTS busy/unavailable); `stop` also cancels |
+| `stt` / `stt status` | print STT status JSON (state, mic, partial/text, confidence, RTF, latencies, dialogue state) |
+| `chat <text>` / `dialogue <text>` | M6 text-only LLM test path (bypasses STT; requires `secrets_stt.h`; offline commands still work) |
 
 Default volume **0.30** (Wed: 0.75 too loud).
 
@@ -107,6 +129,10 @@ Default volume **0.30** (Wed: 0.75 too loud).
 - `POST /api/bench` — start 5×5 benchmark; `409` busy/already running.
 - `POST /api/stop` — stop active speech/bench.
 - `POST /api/volume` — body `30` or `{"volume":30}`; 0–100.
+- `GET /api/stt` — `{"ok":true,"stt":{...},"dialogue":{...}}` (state, mic flag, partial/text, confidence, latency, RTF, errors).
+- `POST /api/listen` — explicit listen trigger; `409` busy/half-duplex, `503` STT unavailable.
+- `POST /api/dialogue` — raw UTF-8 text-only cloud LLM test path (sentences stream to TTS); `503` if `STT_LLM_URL` is empty.
+- `POST /api/stop` also cancels STT listening and in-flight dialogue. Mic is off unless `POST /api/listen` or serial `listen`.
 
 POST requires exact same-host `Origin` if an Origin header is present; cross-site
 Origins get `403`. No authentication and plain HTTP: LAN/phone use only, do not
@@ -135,5 +161,17 @@ expose to untrusted networks. Logs/API/site never contain WiFi/AP/API secrets.
   is exhausted `/api/bench` returns 409 and logs `task create failed`.
 - AP fallback, OTA rollback, data A/B update and fade acoustics have specific test
   limits listed in `docs/stage2-m1-m5-report.md` §7.
-- Reserved `audio_in/vad/stt/dialogue` interfaces are headers only; no microphone,
-  VAD, STT or cloud LLM in Stage 2.
+- Stage 3 STT/dialogue are implemented in source + host checks only. No trained STT
+  weights are committed (`release/stt-v0` appears only after real training); M0 gate
+  remains FAIL/BLOCKED (gold set 0/300, licence ledger, heap/kernel real-device tests).
+  Hardware RTF/heap/half-duplex and live cloud LLM remain unverified; see
+  `docs/stage3-implementation-report.md` for exact unblock steps.
+- STT runtime uses int8 weights × float32 activations (scalar C loops), not yet the
+  vendor PIE SIMD path; projected RTF is NOT claimed <0.8 until measured on device.
+- VAD is energy-based (20 ms frames, adaptive noise floor, 600 ms endpoint, 12 s max);
+  ESP-SR VADNet/AFE can replace it behind the same interface after licence/runtime audit.
+- Reverse lexicon + bigram LM is built from `dict_v1.bin` + a small built-in command
+  list, not a trained corpus LM; homophone quality is limited accordingly.
+- Cloud LLM sends recognised UTF-8 text only over HTTPS (cert bundle), never audio.
+  `secrets_stt.h` is gitignored; empty URL disables cloud (offline local commands still
+  work: 停/停止/大聲/細聲/再講/重播/狀態).

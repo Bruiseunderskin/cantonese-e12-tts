@@ -1,0 +1,100 @@
+{
+  "mode": "synthetic_fixture",
+  "note": "synthetic prototype data; not speech; not an M3 gate pass",
+  "rows": 16,
+  "checkpoint": "C:\\Users\\samue\\AppData\\Local\\Temp/stt-smoke2/checkpoint.pt",
+  "checkpoint_step": 160,
+  "checkpoint_eval": {
+    "items": 16,
+    "unit_edit_distance": 0,
+    "unit_ref": 46,
+    "unit_cer": 0.0,
+    "decoded_nonempty": 15,
+    "wall_seconds": 0.048
+  },
+  "model_bin": {
+    "path": "C:\\Users\\samue\\AppData\\Local\\Temp/stt-smoke2/model_stt.bin",
+    "bytes": 1813496,
+    "params": 1775360
+  },
+  "model_bin_eval": {
+    "items": 16,
+    "unit_edit_distance": 0,
+    "unit_ref": 46,
+    "unit_cer": 0.0,
+    "decoded_nonempty": 15
+  },
+  "quant_parity": {
+    "items": [
+      {
+        "main": {
+          "cosine": 0.999999,
+          "max_abs": 0.020155906677246094,
+          "mean_abs": 0.0035688004438733986
+        },
+        "onset": {
+          "cosine": 0.999999,
+          "max_abs": 0.014923095703125,
+          "mean_abs": 0.004056985037667411
+        },
+        "final": {
+          "cosine": 0.999999,
+          "max_abs": 0.019629478454589844,
+          "mean_abs": 0.0040255825079723515
+        },
+        "tone": {
+          "cosine": 0.999998,
+          "max_abs": 0.011100292205810547,
+          "mean_abs": 0.0049066571252686635
+        }
+      },
+      {
+        "main": {
+          "cosine": 0.999999,
+          "max_abs": 0.022587895393371582,
+          "mean_abs": 0.0038316989952962882
+        },
+        "onset": {
+          "cosine": 0.999999,
+          "max_abs": 0.01516866683959961,
+          "mean_abs": 0.00396722952524821
+        },
+        "final": {
+          "cosine": 0.999999,
+          "max_abs": 0.02603703737258911,
+          "mean_abs": 0.003975907428698106
+        },
+        "tone": {
+          "cosine": 0.999998,
+          "max_abs": 0.018787860870361328,
+          "mean_abs": 0.005538548742021833
+        }
+      },
+      {
+        "main": {
+          "cosine": 0.999998,
+          "max_abs": 0.021670103073120117,
+          "mean_abs": 0.004682679949241943
+        },
+        "onset": {
+          "cosine": 0.999999,
+          "max_abs": 0.014383792877197266,
+          "mean_abs": 0.004562894503275554
+        },
+        "final": {
+          "cosine": 0.999998,
+          "max_abs": 0.015595436096191406,
+          "mean_abs": 0.0050299677546277195
+        },
+        "tone": {
+          "cosine": 0.999998,
+          "max_abs": 0.01562190055847168,
+          "mean_abs": 0.004671498423530942
+        }
+      }
+    ],
+    "main_cosine_min": 0.999998,
+    "note": "int8 per-channel weights + fp32 activations vs fp32 training weights"
+  },
+  "date": "2026-12-30T20:40:44"
+}

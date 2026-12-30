@@ -1,0 +1,24 @@
+Stage 3 firmware compile/link check — 2026-12-30 (Windows desktop)
+================================================================
+NOT an ESP-IDF v6.1 build and NOT hardware verification.
+- Host: Windows, MSYS2 shell; ESP-IDF installed: v5.5.3 at C:\Espressif\frameworks\esp-idf-v5.5.3
+  (project targets IDF v6.1 on Wed's Mac; v6.1 is not installed on this desktop).
+- Toolchain: xtensa-esp-elf esp-14.2.0_20251107 (GCC 14.2.0)
+- Build dir: firmware/build_check (gitignored); command: idf.py -B build_check build
+- Vendor runtime: NOT present on this desktop. A gitignored temporary stub
+  firmware/vendor/sanotts/ (SANOTTS_S3_SIMD=1) was used ONLY so the app, new STT/dialogue
+  modules, partition table and link step could be compile-checked; stub snt_nano_synthesize
+  returns -1 and is NOT a TTS runtime. Do not flash this build_check binary for TTS.
+- Secrets: temporary gitignored firmware/main/secrets_wifi.h copied from the example
+  (placeholder values); no real credentials used.
+- Result: exit 0, "Project build complete."
+  app binary: cantonese-e12-s3.bin = 0xe0c80 bytes (920,704 B); app0 0x500000; 82% free.
+- New modules compiled and linked: stt_partition.c, stt/stt_features.c, stt/stt_model.c,
+  stt/stt_decode.c, stt/stt.c, audio_in/audio_in.c, vad/vad.c, dialogue/dialogue.c;
+  modified: app_main.c, control.c, web.c, CMakeLists.txt, partitions.csv, config.h.
+- Compile fixes found and fixed at this step: stdio removal from C decoder; LN size check
+  formula; misleading-indentation warnings (web.c/dialogue.c); PSRAM task stack API
+  (xTaskCreatePinnedToCoreWithCaps) available in IDF 5.5.3 and used.
+- Still required before any M5 claim: IDF v6.1 build on the Mac hardware environment,
+  flash app + `stt`/`stt_lm` partition images, real INMP441 capture, real-time factor,
+  latency, heap/PSRAM, half-duplex regression with TTS/G2P (see docs/stage3-implementation-report.md).

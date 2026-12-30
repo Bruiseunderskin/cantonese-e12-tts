@@ -21,10 +21,18 @@ set(APP_SRCS
     "bench.c"
     "m0_stt_probe.c"
     "web.c"
+    "stt_partition.c"
+    "stt/stt_features.c"
+    "stt/stt_model.c"
+    "stt/stt_decode.c"
+    "stt/stt.c"
+    "audio_in/audio_in.c"
+    "vad/vad.c"
+    "dialogue/dialogue.c"
 )
 idf_component_register(
     SRCS ${APP_SRCS} ${VENDOR_SRCS}
-    INCLUDE_DIRS "." "${VENDOR_DIR}"
+    INCLUDE_DIRS "." "stt" "audio_in" "vad" "dialogue" "${VENDOR_DIR}"
     REQUIRES
         esp_driver_i2s
         esp_driver_usb_serial_jtag
@@ -43,5 +51,7 @@ idf_component_register(
         lwip
         bootloader_support
         app_update
+        esp_http_client
+        esp-tls
 )
 target_compile_definitions(${COMPONENT_LIB} PRIVATE SNT_NANO_FAST_MATH=1)

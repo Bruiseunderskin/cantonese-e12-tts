@@ -34,4 +34,5 @@ firmware/build*/
 firmware/sdkconfig
 firmware/sdkconfig.old
 firmware/main/secrets_wifi.h
+firmware/main/secrets_stt.h
 firmware/.cache/

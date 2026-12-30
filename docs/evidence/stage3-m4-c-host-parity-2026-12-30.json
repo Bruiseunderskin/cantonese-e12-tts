@@ -1,0 +1,55 @@
+{
+  "schema": "stage3-m4-c-host-parity/1",
+  "note": "Host C modules (features/model/decode) vs Python reference on synthetic-smoke int8 model; NOT a hardware benchmark.",
+  "model_bytes": 1813496,
+  "vocab_sha256": "9e8d143f3ce6ae7b4cd53175ffe646120edee90250f657d224e5bdff420db26a",
+  "c_stdout": [
+    "header magic=0x31545453 params=1775360 mean=0.0000 std=1.0000",
+    "model_bind rc=0 workspace=31104",
+    "lm_bind rc=0 syllables=1891 phrases=7000 bigrams=8329",
+    "mels=128 enc_frames=32 tokens=17 overflow=0",
+    "decode rc=0 text=\"㙪㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘\" english=\"\" cov=1.0000 conf=0.4778 unknown=0",
+    "fixed_decode text=\"你好\" cov=1.0000",
+    "fixed_cmd=none",
+    "stop_cmd=stop"
+  ],
+  "mel_frames": [
+    128,
+    128
+  ],
+  "mel_max_abs": 9.632110595703125e-05,
+  "mel_mean_abs": 4.867715688305907e-07,
+  "logits_frames": [
+    32,
+    32
+  ],
+  "logits_parity": {
+    "main": {
+      "cosine": 1.0,
+      "max_abs": 8.106231689453125e-06,
+      "mean_abs": 1.1048578016925603e-06
+    },
+    "onset": {
+      "cosine": 1.0,
+      "max_abs": 8.106231689453125e-06,
+      "mean_abs": 1.3659397382070892e-06
+    },
+    "final": {
+      "cosine": 1.0,
+      "max_abs": 5.7220458984375e-06,
+      "mean_abs": 1.2438944168025046e-06
+    },
+    "tone": {
+      "cosine": 1.0,
+      "max_abs": 7.152557373046875e-06,
+      "mean_abs": 1.3316249578565476e-06
+    }
+  },
+  "tokens_c": 17,
+  "tokens_py": 17,
+  "tokens_match": true,
+  "decode_text_match": true,
+  "fixed_decode_ok": true,
+  "stop_cmd_ok": true,
+  "status": "pass"
+}

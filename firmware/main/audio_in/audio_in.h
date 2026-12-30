@@ -1,6 +1,18 @@
+/* Stage 3 microphone input: INMP441 I2S RX (16 kHz mono), PSRAM ring buffer.
+ * Privacy: capture is off unless audio_in_start() is called explicitly; no raw
+ * audio is logged or persisted; stopping clears the ring. */
 #pragma once
-/* Reserved Stage 3 mic capture interface; not implemented in Stage 2. */
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-typedef struct audio_in_handle *audio_in_handle_t;
-int audio_in_reserve_only(void);
+
+#define AUDIO_IN_RING_SAMPLES 16384u /* ~1.02 s @ 16 kHz, 32 KiB PSRAM */
+
+bool audio_in_init(void);
+bool audio_in_start(void);
+void audio_in_stop(void);
+bool audio_in_is_running(void);
+int audio_in_read(int16_t *out, int max, int timeout_ms);
+uint32_t audio_in_level(void);
+uint32_t audio_in_overruns(void);
+size_t audio_in_bytes(void);

@@ -1,0 +1,35 @@
+{
+  "schema": "cantonese-stt-lm/0",
+  "source_dict": "release/g2p-dict-v1/dict_v1.bin",
+  "dict_sha256": "9e54371d9a4d17e0ad6951a1ea4aeec5bbf51d71857de5dc3402a837a0ec10d1",
+  "vocab_sha256": "9e8d143f3ce6ae7b4cd53175ffe646120edee90250f657d224e5bdff420db26a",
+  "builtin_command_texts": 69,
+  "note": "Reverse lexicon + proxy unigram/bigram from dictionary phrases and built-in command list; not a trained corpus LM.",
+  "bytes": 492036,
+  "n_syllables": 1891,
+  "n_chars": 7919,
+  "n_phrases": 7000,
+  "n_bigrams": 8329,
+  "n_phrase_chars": 16617,
+  "n_phrase_syls": 16617,
+  "sha256": "bafc1cb4851d2b1c186ea73900c1bafb01c8cd1bde9ea4d343644768c8040303",
+  "payload_sha256": "0694f99926fce4070894e2cd8a85fcb2bffb43c444f65086fa6249db9a9338ed",
+  "sections": {
+    "syll_blob": [
+      256,
+      10178
+    ],
+    "chars": [
+      21788,
+      95028
+    ],
+    "phrases": [
+      116816,
+      140000
+    ],
+    "bigrams": [
+      392088,
+      99948
+    ]
+  }
+}

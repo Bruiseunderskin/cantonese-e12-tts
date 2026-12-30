@@ -2,3 +2,4 @@
 #pragma once
 #define BENCH_WIFI_SSID "example-ssid"
 #define BENCH_WIFI_PASSWORD "example-password"
+#define BENCH_AP_PASSWORD "example-ap-password"
