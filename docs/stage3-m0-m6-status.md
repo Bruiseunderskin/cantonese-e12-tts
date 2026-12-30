@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- |
 | Audit | 讀完 plan/ADR/prior art/things-needed/pre-mortem；列矛盾、缺證、licence、flash/heap；分 measured/author/estimated/unknown | **COMPLETE** | `docs/stage3-stt-audit.md`；`docs/stt-plan/` | — |
 | M0 | Data/label/metrics + 5 kill tests | **FAIL / BLOCKED** | `docs/stage3-m0-report.md`；`release/stt-labels-v0/inventory.json`；`docs/evidence/stage3-m0-*` | gold set 0/300；internal heap 16 KB/64 KB alloc fail；kernel block 只有 proxy、未跑 STT block；licence ledger 未清 |
-| M1 | 10 h legally obtained subset smoke train；loss/CER 改善；export shapes 可行；projection ≤25 GPU h | **BLOCKED** | 無 | 冇合法數據、冇 torch/torchaudio、冇批准下載/安裝；依賴 M0 PASS |
+| M1 | 10 h legally obtained subset smoke train；loss/CER 改善；export shapes 可行；projection ≤25 GPU h | **BLOCKED (data preflight ready)** | CV `yue` 28.0 下載+解壓；`~/data/cantonese-stt/manifests/train10h-v1.tsv`（9,566 clips / 10.0004 h / 107 speakers）；`stage3-m0-cv-audit-2026-12-30.json`；`stage3-m0-cv-train10h-2026-12-30.json` | 冇 torch/torchaudio 或 approved runtime；依賴 M0 PASS |
 | M2 | Kaggle full train 2M；每 epoch checkpoint；≤25 GPU h | **BLOCKED** | 無 | 依賴 M1；冇數據、冇 Kaggle 使用批准、冇 training runtime |
 | M3 | Host eval CER ≤30% clear-short；syllable/tone/code-switch/noise slices | **BLOCKED** | metrics harness `scripts/stt_metrics.py`（只驗 metric 実作，非 model 結果） | 冇 STT model/gold set；冇 baseline CER |
 | M4 | int8 QAT quality gate；ESP-DL/PIE operator audit；partition/arena fit | **BLOCKED** | partition arithmetic + PIE/scalar matvec proxy（非 model/operator audit） | 冇 quantized model；IDF v6.1 冇 esp-dl/esp-nn/esp-sr；quantization runtime 未安裝 |
@@ -47,7 +47,8 @@
 ### M1
 | Claim | Evidence | Source / date | Status |
 | --- | --- | --- | --- |
-| M1 未開始 | No legally obtained data subset; no torch/torchaudio; no approval | `docs/stage3-stt-audit.md` A3/A9; `stage3-m0-runtime-audit-2026-12-30.txt` | Blocked |
+| M1 data preflight | CV `yue` 28.0 downloaded/verified; 10 h leak-free manifest built (9,566 clips, 10.0004 h, 107 speakers, 0 overlap) | `stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json` | Measured/parsed |
+| M1 training not started | no torch/torchaudio or approved Kaggle/runtime; M0 gate still FAIL | `stage3-m0-runtime-audit-2026-12-30.txt` | Blocked |
 | 未聲稱 loss/CER/export 結果 | 冇任何 training log/checkpoint | repo 搜尋 | Unknown |
 
 ### M2

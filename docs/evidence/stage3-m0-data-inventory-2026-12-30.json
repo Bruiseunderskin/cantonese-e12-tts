@@ -3,9 +3,9 @@
   "date": "2026-12-30",
   "repo": "cantonese-e12-tts",
   "local_audio": {
-    "file_count": 6,
-    "total_seconds": 27.010001,
-    "kind": "TTS output samples only; not an STT corpus",
+    "repo_audio_file_count": 6,
+    "repo_audio_total_seconds": 27.010001,
+    "kind": "repo audio = TTS output samples only; not an STT corpus; CV data lives outside repo",
     "files": [
       {"path": "release/cantonese-e12-weighted5k-int8/samples/short-sentence.flac", "seconds": 3.882667},
       {"path": "release/cantonese-e12-weighted5k-int8/samples/device-cantonese.flac", "seconds": 3.882667},
@@ -16,7 +16,18 @@
     ]
   },
   "stt_corpora": {
-    "common_voice_yue": {"present": false, "status": "blocked-by-terms"},
+    "common_voice_yue": {
+      "present": true,
+      "status": "obtained-self-use-no-rehost",
+      "path": "~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue",
+      "tarball": "~/Downloads/common-voice-scripted-speech-28-0-canton-e1ab3300.tar.gz",
+      "tarball_sha256": "7afbdbb40db467d89f530a666c8cb11e50c492101f352dfa9ace574b56ca191e",
+      "validated_clips": 184838,
+      "measured_validated_hours": 196.6574,
+      "official_train_hours": 8.2657,
+      "nonleaky_train_pool_hours": 60.1682,
+      "train10h_manifest": "~/data/cantonese-stt/manifests/train10h-v1.tsv"
+    },
     "wenetspeech_yue": {"present": false, "status": "excluded-licence-conflict"},
     "mdcc": {"present": false, "status": "excluded-licence-gated"},
     "zh_hk": {"present": false, "status": "not-obtained"},
@@ -30,7 +41,7 @@
     ],
     "kaggle_credentials_file_exists": true,
     "esp_dl_or_esp_sr_in_idf_v6_1": false,
-    "local_audio_input_driver": "reserve header only; no i2s_rx init in app_main"
+    "local_audio_input_driver": "reserve header in production; diagnostic micprobe verified I2S RX ws=4 sck=5 sd=6 RMS 2313 (not production audio_in)"
   },
-  "conclusion": "No legally obtained STT training corpus, gold set, teacher model, or training runtime is present. M1/M2/M3 cannot start without explicit approvals and downloads."
+  "conclusion": "Common Voice yue 28.0 is legally obtained for self-use and audited; official train is 8.27 h, so a deterministic 10 h leak-free manifest was built from validated data. Gold set 0/300, teacher models, training runtime and STT model remain absent; M1 training/M2/M3 cannot start without explicit approvals."
 }

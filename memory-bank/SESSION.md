@@ -339,3 +339,26 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
 - Sources: Keenable + Parallel searches 2026-12-30; detailed table in
   `docs/stage3-dataset-options.md`; provenance/licence rows in
   `docs/stage3-licence-ledger.md`.
+
+### Stage 3 data download + CV yue 28.0 audit
+
+- Wed added `MDC_API_KEY` in `~/.zshrc`; obtained presigned URL for
+  `cmxnw3k8400dn06mn1qk9ko5p` (CV Scripted Speech 28.0 Cantonese) without printing
+  key/URL; downloaded 6,440,284,705 B tarball to `~/Downloads`, verified SHA-256
+  `7afbdbb40db467d89f530a666c8cb11e50c492101f352dfa9ace574b56ca191e` against API checksum,
+  deleted `/tmp/mdc_response.json`, extracted to `~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue`.
+  Tarball/extract remain outside repo; no rehost.
+- Audit (`docs/evidence/stage3-m0-cv-audit-2026-12-30.json`): validated 184,838 clips /
+  196.657 h measured (README 203.39 h), 1,089 speakers, 17,669 sentence IDs; official
+  train 7,411 clips/8.266 h/96 spk, dev 5,126/6.177 h/181, test 5,126/6.625 h/801; all
+  speaker/sentence/path overlaps 0, one clip per sentence; 0 missing clips.
+- Official train only 8.27 h (<M1 10 h). Non-leaky pool (official train sentence_ids,
+  speakers not in dev/test): 58,582 rows / 60.168 h / 107 speakers / 7,411 sentence IDs.
+  Built deterministic 10 h manifest `~/data/cantonese-stt/manifests/train10h-v1.tsv`:
+  9,566 rows / 10.0004 h / 107 speakers / 5,079 sentence IDs; overlap 0; SHA-256
+  `8f7c82759b4f7f2f1c7b6cb60f5ca10a900210df1ff0b373ab70775491c008c8`.
+- CV has only 211 Latin-token rows (0.11%) and no digits; code-switch needs MCE/CUMIX.
+  Clips sampled 32 kHz mono MP3; dict unknown CJK rate 0.76% (surface dictionary only).
+- M1 training still blocked: no torch/torchaudio or approved runtime; M0 still FAIL
+  (gold set 0/300, internal heap fail, kernel block proxy, teacher/Wenet/MDCC licences).
+- `memory-bank/SESSION.md` also records self-use posture + top dataset shortlist.

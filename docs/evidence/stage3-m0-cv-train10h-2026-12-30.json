@@ -1,0 +1,30 @@
+{
+  "schema": "stt-m0-cv-train10h/1",
+  "date": "2026-12-30",
+  "dataset": "cv-corpus-28.0-2026-12-04/yue",
+  "dataset_dir": "/Users/wed/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue",
+  "manifest": "/Users/wed/data/cantonese-stt/manifests/train10h-v1.tsv",
+  "manifest_sha256": "8f7c82759b4f7f2f1c7b6cb60f5ca10a900210df1ff0b373ab70775491c008c8",
+  "selection": {
+    "rule": "validated rows with sentence_id in official train.tsv, client_id not in official dev/test speakers, sha256(path) order",
+    "cap_per_sentence": 3,
+    "cap_per_speaker_s": 900.0,
+    "target_hours": 10.0
+  },
+  "result": {
+    "rows": 9566,
+    "duration_s": 36001.332,
+    "duration_h": 10.0004,
+    "speakers": 107,
+    "sentence_ids": 5079,
+    "speaker_overlap_dev_test": 0,
+    "sentence_overlap_dev_test": 0,
+    "missing_clips": 0
+  },
+  "pool": {
+    "rows": 58582,
+    "speakers": 107,
+    "sentence_ids": 7411,
+    "duration_h": 60.1682
+  }
+}

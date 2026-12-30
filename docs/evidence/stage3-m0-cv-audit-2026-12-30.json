@@ -1,0 +1,739 @@
+{
+  "schema": "stt-m0-cv-audit/1",
+  "date": "2026-12-30",
+  "dataset": "cv-corpus-28.0-2026-12-04/yue",
+  "dataset_dir": "/Users/wed/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue",
+  "summary": {
+    "train": {
+      "rows": 7411,
+      "unique_paths": 7411,
+      "unique_speakers": 96,
+      "unique_sentences": 7411,
+      "latin_rows": 2,
+      "latin_tokens": 2,
+      "duration_s": 29756.448,
+      "duration_h": 8.2657,
+      "cjk_chars": 76798,
+      "dict_unknown_cjk": 548,
+      "dict_unknown_rate": 0.007136,
+      "rows_with_unknown": 495,
+      "top_unknown": [
+        [
+          "晒",
+          149
+        ],
+        [
+          "啫",
+          64
+        ],
+        [
+          "群",
+          23
+        ],
+        [
+          "撚",
+          20
+        ],
+        [
+          "攞",
+          19
+        ],
+        [
+          "啩",
+          16
+        ],
+        [
+          "吓",
+          14
+        ],
+        [
+          "嗱",
+          14
+        ],
+        [
+          "餸",
+          10
+        ],
+        [
+          "爲",
+          9
+        ],
+        [
+          "撳",
+          9
+        ],
+        [
+          "郁",
+          7
+        ],
+        [
+          "噏",
+          7
+        ],
+        [
+          "准",
+          7
+        ],
+        [
+          "磡",
+          7
+        ],
+        [
+          "嘥",
+          6
+        ],
+        [
+          "床",
+          6
+        ],
+        [
+          "噃",
+          6
+        ],
+        [
+          "囡",
+          6
+        ],
+        [
+          "綫",
+          6
+        ]
+      ],
+      "top_speakers": [
+        [
+          "08922ea003be716ba38f99639a6734fa137e405e03ab474d52304f137cc8260c74bb1164a3d324f97439d5251c46c2fed1e9098edb79a9a3cbdf77c4e7b89fa1",
+          472
+        ],
+        [
+          "3c66a28d6497f400a5ea996c035efc1c169f7fa2b64a53ed93ed14e8a06f0a8d59210bcb0e3db63df6b93ec0aab7c2ddc86f6dd896a77cb648b5d3ef8af1d616",
+          404
+        ],
+        [
+          "b1a12c0c1ec60b2aaf366d0fee8e3a7625b3a3bc5c957aca66cf3287c2333b909d172ea3fca38193fe7d4cd0ba7392711cbe7da53de1c518e80bc9698ec4889b",
+          386
+        ],
+        [
+          "3b485c3d471434c731492c7b521190988b5d77c345b789050345fa2219f312d728072edbf06371933ee001df66f022b9d67b1f3e0123fc9454c72093ee74b9d8",
+          382
+        ],
+        [
+          "7d378ea9561b72b45de7692b9014f776ce2c4779c482f0e23d00df1b8056c54c164d1b27af6f6e441f96f01626c33ac9093156510122940acb3de333c07142da",
+          358
+        ],
+        [
+          "d230b1961389aa498bc63fb74a84a9669b7ca030084beeb533367bc4e37585cc669ea09feeab2d6a7203bb4058dd2ee11ac898e8035fcfe1978e1e86b4a6a8f2",
+          345
+        ],
+        [
+          "badbc1454c9286ad95b3046344380deb0f54183664741c48c97f55bfef7da4b11d2227b16c32e6d27a99df0ce500592bc4ba9d6b05dee4dd749d4c1a762684da",
+          297
+        ],
+        [
+          "6b9c572083b2b25d53eaf0397258ff1918d3dfe2e26847e3a1bcfb7cb2eaa54d28fe5c37873aefbd176659f7067a3813f3f8fd4947b2280448e98d58e4a9e845",
+          244
+        ],
+        [
+          "0c8fc507ea65959029f91c427f15281afd8d1b1193ad658c3c04c97a58f644836272f0772c42d46f7787f565b984a54fb5f8e46fa75eb350b58b06ff684650a7",
+          229
+        ],
+        [
+          "a6e7225140b102ad6936ac23944216038ac16e2e88c48b68219e3ccaa68cc240b169b390b35204eac9ddb254f00c3245c4f2181304ffe51d3121ce5958510bbd",
+          229
+        ]
+      ]
+    },
+    "dev": {
+      "rows": 5126,
+      "unique_paths": 5126,
+      "unique_speakers": 181,
+      "unique_sentences": 5126,
+      "latin_rows": 6,
+      "latin_tokens": 6,
+      "duration_s": 22237.128,
+      "duration_h": 6.177,
+      "cjk_chars": 53011,
+      "dict_unknown_cjk": 446,
+      "dict_unknown_rate": 0.008413,
+      "rows_with_unknown": 393,
+      "top_unknown": [
+        [
+          "晒",
+          65
+        ],
+        [
+          "啫",
+          53
+        ],
+        [
+          "群",
+          46
+        ],
+        [
+          "噃",
+          18
+        ],
+        [
+          "攞",
+          16
+        ],
+        [
+          "爲",
+          14
+        ],
+        [
+          "噏",
+          14
+        ],
+        [
+          "嗱",
+          12
+        ],
+        [
+          "撚",
+          9
+        ],
+        [
+          "嚿",
+          9
+        ],
+        [
+          "准",
+          8
+        ],
+        [
+          "仆",
+          8
+        ],
+        [
+          "吓",
+          8
+        ],
+        [
+          "啩",
+          8
+        ],
+        [
+          "嘥",
+          6
+        ],
+        [
+          "撳",
+          6
+        ],
+        [
+          "柒",
+          4
+        ],
+        [
+          "𠺝",
+          4
+        ],
+        [
+          "閪",
+          4
+        ],
+        [
+          "詏",
+          3
+        ]
+      ],
+      "top_speakers": [
+        [
+          "ee97fa97059b0776c4172ea8a251bf8d85ee8a760a5bf649f3915f0124d86151688eeda7fd2083a9984b52dad73a54d91a605c7a6c05ce4a33efa4b3db4a00fd",
+          85
+        ],
+        [
+          "9a5db6adc9f2cfe01a81c8883fd587980d02d25ec46c7c6055a638a568c99449c6993b7b5a0b123a134ea9144d63b444fc11c161315882f4b643605cb9513c6a",
+          84
+        ],
+        [
+          "3d8a0314dc5aedbe29509ec9701544357044d3c6aa467bda55f0fcd9303bd8c2ee01ef47ba7d4edcc2bacaff548133fe72d6670da64f747ea420256527115357",
+          78
+        ],
+        [
+          "84d448bfdb1e1481a7a6970d2152c5cf7316b8a0084570b3e7925b7165c0cd48f2b7f0cea6d86e3b23a4edf9c7513dad0bdf906af082c29077298bbf91842c80",
+          75
+        ],
+        [
+          "902d539aae93a8db8335ab84fd773122d6ae5aa0355c33025d2836363894ab519c544dfdc068a3b683c8ff6f412dfcbb791b988e06b1dd1183f012eedca56a63",
+          63
+        ],
+        [
+          "b9343f8c8d6427c308884ecccafb56c24f7e15072d210b433e33c512d6ed4fb9547e25d5599a8b091ec510fe5df79caee04be2b1de4b9edc6564e007553fcbf0",
+          63
+        ],
+        [
+          "f73555c1838d57aafa525bd3046289b3fe78f34c8c5d0530dc0b3fd18c26e764234bb44eb74bee84c6c68597e7aa10a1185d044a7f397cf30b8d91ac927cfcc0",
+          62
+        ],
+        [
+          "9cb45d44a801261ff38a28e80ba7e3f9fe49d42588bad76d833bafbfa076128fb2253e01520377ad51fc60de67239bf4b6c3c8c3512199f107bff61d18712b85",
+          59
+        ],
+        [
+          "573e32b4f184df42ca0eca5cefc8cb07e10c81d71d59e90a6d50c44902e5097f870cd52c965d3768ae1a0f9f573e04c607367ef5b2018d2936990f299c95e008",
+          59
+        ],
+        [
+          "969178cdb66af6bcc91cc5b6bdbe8a7a39071a889267c07cd5f42ee26a00d9044eba9b5210acd10260e91f09e9f6b77a3d4e5d0f6064963c37d907997bfb8b7b",
+          58
+        ]
+      ]
+    },
+    "test": {
+      "rows": 5126,
+      "unique_paths": 5126,
+      "unique_speakers": 801,
+      "unique_sentences": 5126,
+      "latin_rows": 7,
+      "latin_tokens": 7,
+      "duration_s": 23848.848,
+      "duration_h": 6.6247,
+      "cjk_chars": 52168,
+      "dict_unknown_cjk": 384,
+      "dict_unknown_rate": 0.007361,
+      "rows_with_unknown": 355,
+      "top_unknown": [
+        [
+          "晒",
+          67
+        ],
+        [
+          "群",
+          51
+        ],
+        [
+          "啫",
+          38
+        ],
+        [
+          "攞",
+          12
+        ],
+        [
+          "撚",
+          11
+        ],
+        [
+          "撳",
+          11
+        ],
+        [
+          "啩",
+          10
+        ],
+        [
+          "噃",
+          9
+        ],
+        [
+          "爲",
+          8
+        ],
+        [
+          "仆",
+          8
+        ],
+        [
+          "嘥",
+          7
+        ],
+        [
+          "吓",
+          6
+        ],
+        [
+          "喐",
+          6
+        ],
+        [
+          "噏",
+          6
+        ],
+        [
+          "𨶙",
+          6
+        ],
+        [
+          "衆",
+          5
+        ],
+        [
+          "嚿",
+          5
+        ],
+        [
+          "峰",
+          4
+        ],
+        [
+          "嗱",
+          4
+        ],
+        [
+          "床",
+          4
+        ]
+      ],
+      "top_speakers": [
+        [
+          "d67e0a473ded98dcd6b33a765f4ee3577b62cba404ba98b9f950e71950c2d26a04af19632adf2a8d41b2d23f498f4431e1fbafed13a67705ac73c1e52fbd3c98",
+          22
+        ],
+        [
+          "78383b740d4e69df15964cadebfd519fd1aa1832e01c44e5d5cea390f9708833b89a59facdb505c466284a26c5ff75caa7388ad4152cbe10c8a89acd1b022aa8",
+          20
+        ],
+        [
+          "461f63153440348420b9ffc55f72129ac5352789e784c02936cc30f0ea598b813f7931908a00f6eddf69bcbc0d31c3d072c035e0503ccfa1d52fffd1595cdb95",
+          20
+        ],
+        [
+          "59a9dec87ee6c539c6ef1abf7589dc2397a1bd97e6c765a5fd86ec55f21b90c29d0f9f67d51fe6f0d28376bbb63e3f7f96cd9a27bfb59b8d0e877e861fbc9cd3",
+          20
+        ],
+        [
+          "6424d4c8a69aa127d8ee2ca915b170663ef2e178ce2e40e967ce2ae32f4376fe5be292c48b550ef9db92b841ed67c2c783d4671d1ffdf843d5e7bc3059ce17fb",
+          20
+        ],
+        [
+          "9064862baeec4bb12fc493c59f1d51fb36def9d88342a3cd72be408d7b0c0e6a04eb6205d920cb2ff92adf9f99da31dd21fc2e85f3ade8454b2af862cac257c0",
+          19
+        ],
+        [
+          "dd0ada7f9fe0b6feca83b3e9d3e292b0d402d5cad760f49eaa282b3725223e4d798fbdc196eda28f6f00411f467bdd287314d47c9de7d7e4505d4f0e7c3b65e0",
+          19
+        ],
+        [
+          "58ec6852038317857fe3ae3198636051e215c123f9f81794d9bf1de093abcaf1250c8fb9c278c73a62fd18418fe214729dc81997500d592875444e2372378477",
+          19
+        ],
+        [
+          "ecd7d99f2ce4c0db9df32650d806de3e6b4d1b63025f571e44b6528c64619008a6bc0ea8921bb04b6bacf34c3dbc894ea589d2689cf2de1e1667ca5c344d2fb3",
+          19
+        ],
+        [
+          "a4f067bb47d6795871d2b23d594e5ac29670b587b47b236d4bfcbe948f730335c5e2008dfa7d34652e3b0ea9f0bff4cf77a9b1701e2986aa9dc068aa886fa33d",
+          18
+        ]
+      ]
+    },
+    "validated": {
+      "rows": 184838,
+      "unique_paths": 184838,
+      "unique_speakers": 1089,
+      "unique_sentences": 17669,
+      "latin_rows": 211,
+      "latin_tokens": 211,
+      "duration_s": 707966.532,
+      "duration_h": 196.6574,
+      "cjk_chars": 1824410,
+      "dict_unknown_cjk": 13892,
+      "dict_unknown_rate": 0.007615,
+      "rows_with_unknown": 12712,
+      "top_unknown": [
+        [
+          "晒",
+          2505
+        ],
+        [
+          "啫",
+          1660
+        ],
+        [
+          "群",
+          1477
+        ],
+        [
+          "噃",
+          469
+        ],
+        [
+          "攞",
+          465
+        ],
+        [
+          "爲",
+          360
+        ],
+        [
+          "啩",
+          346
+        ],
+        [
+          "撳",
+          338
+        ],
+        [
+          "撚",
+          312
+        ],
+        [
+          "嗱",
+          292
+        ],
+        [
+          "噏",
+          276
+        ],
+        [
+          "嘥",
+          218
+        ],
+        [
+          "仆",
+          217
+        ],
+        [
+          "吓",
+          210
+        ],
+        [
+          "嚿",
+          201
+        ],
+        [
+          "餸",
+          179
+        ],
+        [
+          "准",
+          171
+        ],
+        [
+          "床",
+          125
+        ],
+        [
+          "喐",
+          123
+        ],
+        [
+          "衆",
+          122
+        ]
+      ],
+      "top_speakers": [
+        [
+          "5b115e003350ea04be06847ffa117250eb66c7dfe241de06105f461d2faca45b075885a9cdd97f115c95502cb753f91372fad33a6962b783e68b396f88ae6177",
+          8422
+        ],
+        [
+          "f856712ce9787d46e7e1842560b3207682bef7053c8a748ec46d9d0c4878c5c9aa7c4658cfc07cc0b77a2fda18ae34a3d0195303c450949776e00be17ae01a09",
+          7442
+        ],
+        [
+          "f6f2c3f97e4368b3523a1f0f113bfed0c3fcc43a727b17a7de0ad9df6e2522be92319a63211e53e639beb14f8789d2a99a83ee12a50220f0ff818ac5523f735e",
+          7397
+        ],
+        [
+          "a02045ea5b6b44b18f00a371eabb6efb64b00207069ecb374db61b89365058561e724571b003fd14772b425814d1de60eaf3e228e2ae391d35e91d716c6b776b",
+          7243
+        ],
+        [
+          "89eaded2cc35fec5ccb92ac2dae9cd5a96862ea017473da7f97167bee171034a093da0e699bb80369e80329a0e7bd6cfeba53ba6995fde79d0413551ed132d48",
+          7061
+        ],
+        [
+          "2a6ff8f31af07cd33b8a515f8661cdfe382287b7fcf534025b36b0a2d30587486b04134550fc28f89e9c6b892e3abe4ba605ba4109d87cd2242878394045d542",
+          6879
+        ],
+        [
+          "5307ad68864ed4121ced741f522d3f4c6cc35fd07427d96e1cacca32dac042ab12c425b28a6feddaec205c4d0c5f465412e9722fa97aa75b4d7662b5e718b10b",
+          5775
+        ],
+        [
+          "881f02f0d538d3a6ae0e214ce7c4982cde9664548f1df6e6e5573fa1f82a6e009d9c2264782f528006e069699de7f429209c570145ff85621f0ff8758fb0a568",
+          5459
+        ],
+        [
+          "4aedf8f23d87fd4e01f802697d37854da671e5c7739bc0755c73cc5293bfb33297a36c6fc50fd8170b4daaf3208114aa4eb48b652ac7c020212b17c346977aba",
+          5074
+        ],
+        [
+          "9dfe04f7187bf8b19f97f516d6ecb8993078fefe77c1a0502e2d0b10e65e2ebf8da6d7ccb404d301a76aeff86e37da2b48c78e1eaf0bd26fc87f3aae7cc43a5d",
+          5065
+        ]
+      ]
+    }
+  },
+  "split_overlaps": {
+    "dev_vs_train": {
+      "path_overlap": 0,
+      "speaker_overlap": 0,
+      "sentence_overlap": 0
+    },
+    "dev_vs_test": {
+      "path_overlap": 0,
+      "speaker_overlap": 0,
+      "sentence_overlap": 0
+    },
+    "test_vs_train": {
+      "path_overlap": 0,
+      "speaker_overlap": 0,
+      "sentence_overlap": 0
+    }
+  },
+  "coverage": {
+    "all_splits_paths_union": 17663,
+    "validated_paths": 184838,
+    "split_paths_subset_of_validated": true,
+    "split_union_fraction_of_validated": 0.095559,
+    "split_missing_clip_files": {
+      "train": 0,
+      "dev": 0,
+      "test": 0
+    },
+    "clip_duration_entries": 279763
+  },
+  "train_pool_nonleaky": {
+    "rows": 58582,
+    "unique_paths": 58582,
+    "unique_speakers": 107,
+    "unique_sentences": 7411,
+    "latin_rows": 25,
+    "latin_tokens": 25,
+    "duration_s": 216605.556,
+    "duration_h": 60.1682,
+    "cjk_chars": 573172,
+    "dict_unknown_cjk": 4206,
+    "dict_unknown_rate": 0.007338,
+    "rows_with_unknown": 3878,
+    "top_unknown": [
+      [
+        "晒",
+        1116
+      ],
+      [
+        "啫",
+        576
+      ],
+      [
+        "群",
+        217
+      ],
+      [
+        "攞",
+        147
+      ],
+      [
+        "嗱",
+        136
+      ],
+      [
+        "啩",
+        123
+      ],
+      [
+        "撚",
+        111
+      ],
+      [
+        "撳",
+        110
+      ],
+      [
+        "餸",
+        100
+      ],
+      [
+        "吓",
+        83
+      ],
+      [
+        "爲",
+        82
+      ],
+      [
+        "噃",
+        79
+      ],
+      [
+        "准",
+        62
+      ],
+      [
+        "游",
+        51
+      ],
+      [
+        "唞",
+        47
+      ],
+      [
+        "嘥",
+        47
+      ],
+      [
+        "聼",
+        39
+      ],
+      [
+        "囡",
+        36
+      ],
+      [
+        "床",
+        35
+      ],
+      [
+        "噏",
+        32
+      ]
+    ],
+    "top_speakers": [
+      [
+        "f856712ce9787d46e7e1842560b3207682bef7053c8a748ec46d9d0c4878c5c9aa7c4658cfc07cc0b77a2fda18ae34a3d0195303c450949776e00be17ae01a09",
+        3488
+      ],
+      [
+        "a02045ea5b6b44b18f00a371eabb6efb64b00207069ecb374db61b89365058561e724571b003fd14772b425814d1de60eaf3e228e2ae391d35e91d716c6b776b",
+        3317
+      ],
+      [
+        "89eaded2cc35fec5ccb92ac2dae9cd5a96862ea017473da7f97167bee171034a093da0e699bb80369e80329a0e7bd6cfeba53ba6995fde79d0413551ed132d48",
+        3305
+      ],
+      [
+        "2a6ff8f31af07cd33b8a515f8661cdfe382287b7fcf534025b36b0a2d30587486b04134550fc28f89e9c6b892e3abe4ba605ba4109d87cd2242878394045d542",
+        3042
+      ],
+      [
+        "f6f2c3f97e4368b3523a1f0f113bfed0c3fcc43a727b17a7de0ad9df6e2522be92319a63211e53e639beb14f8789d2a99a83ee12a50220f0ff818ac5523f735e",
+        2537
+      ],
+      [
+        "881f02f0d538d3a6ae0e214ce7c4982cde9664548f1df6e6e5573fa1f82a6e009d9c2264782f528006e069699de7f429209c570145ff85621f0ff8758fb0a568",
+        2508
+      ],
+      [
+        "fcd98da0964b014d43574354c48330229545c61a71dd49ffd20704dda9767afbdc94b5ac5b887faccfb780ee674b36867894f7273c91b7cd519f2b407e38bae3",
+        2322
+      ],
+      [
+        "5307ad68864ed4121ced741f522d3f4c6cc35fd07427d96e1cacca32dac042ab12c425b28a6feddaec205c4d0c5f465412e9722fa97aa75b4d7662b5e718b10b",
+        2237
+      ],
+      [
+        "5b115e003350ea04be06847ffa117250eb66c7dfe241de06105f461d2faca45b075885a9cdd97f115c95502cb753f91372fad33a6962b783e68b396f88ae6177",
+        1608
+      ],
+      [
+        "6b9c572083b2b25d53eaf0397258ff1918d3dfe2e26847e3a1bcfb7cb2eaa54d28fe5c37873aefbd176659f7067a3813f3f8fd4947b2280448e98d58e4a9e845",
+        1569
+      ]
+    ],
+    "speaker_overlap_dev_test": 0,
+    "sentence_overlap_dev_test": 0,
+    "selection_rule": "validated rows whose sentence_id is in official train.tsv and client_id not in official dev/test speakers"
+  },
+  "validated_unique_sentence_ids": 17669,
+  "validated_unique_sentences": 17663,
+  "notes": [
+    "Common Voice 28.0 yue validated.tsv has 184,838 clips; measured clip_durations sum is 196.66 h vs README 203.39 h validated (discrepancy recorded).",
+    "Official train/dev/test total only 17,663 clips (~21.07 h); train.tsv is 8.27 h, below the M1 smoke target of 10 h.",
+    "Official splits are speaker-disjoint and sentence-disjoint and one clip per sentence_id; full validated recordings for train sentence IDs from non-dev/test speakers give a 60.17 h leak-free training pool.",
+    "Latin-token rows in validated.tsv are rare (211 rows); English code-switch cannot be trained from CV yue alone.",
+    "Character coverage is measured against the checked-in 8,000-char G2P dictionary, not the final STT vocabulary."
+  ]
+}

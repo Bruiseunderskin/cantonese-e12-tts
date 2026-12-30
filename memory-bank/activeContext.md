@@ -158,5 +158,16 @@
 - Artifacts: `docs/stage3-m0-report.md`, `docs/stage3-m0-m6-status.md`,
   `release/stt-labels-v0/inventory.json`, `docs/evidence/stage3-m0-*`;
   `AGENTS.md` + `PIPELINE.md` initialized.
+- CV `yue` 28.0 downloaded via Wed's MDC API key (6,440,284,705 B tarball in
+  `~/Downloads`; SHA-256 `7afbdbb4…` matches API checksum; extracted to
+  `~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue`, outside repo). Audit:
+  validated 184,838 clips / 196.657 h (README 203.39 h), 1,089 speakers;
+  official train 7,411 clips / 8.266 h (<10 h), dev 6.177 h, test 6.625 h, all
+  speaker/sentence/path overlaps 0. Non-leaky pool 58,582 clips / 60.168 h /
+  107 speakers; deterministic 10 h manifest `~/data/cantonese-stt/manifests/train10h-v1.tsv`
+  (9,566 clips / 10.0004 h / 107 speakers / 5,079 sentences; overlap 0; SHA
+  `8f7c8275…`). CV only 211 Latin-token rows; code-switch needs MCE/CUMIX.
+  M1 training still blocked: no torch/torchaudio or approved runtime; M0 gate
+  still FAIL (gold set, heap, kernel block, teacher licences).
 
 *Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*

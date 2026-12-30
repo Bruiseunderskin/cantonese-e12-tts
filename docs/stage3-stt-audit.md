@@ -8,7 +8,7 @@
 
 ## 0. 裁決摘要
 
-1. 計劃方向可理解，但 **未達到可以開始 M1/M2 的狀態**：Common Voice Cantonese 有 account/18+/no-rehost 條款，目前本機冇合法取得的數據；M1/M2 需要數據、訓練環境及 Kaggle 使用批准。
+1. 計劃方向可理解，但 **仍未達到可以開始 M1/M2 的狀態**：Common Voice Cantonese `yue` 28.0 已於 2026-12-30 用 MDC API 下載、驗 SHA-256、解壓及 audit（self-use，no rehost）；但官方 train 只有 8.27 h（不足 10 h），已建 non-leaky 10 h manifest；M1 training 仍需要 training runtime / Kaggle 批准，M0 gate 仍因 gold set/heap/kernel 未通過。
 2. **架構有兩個未解衝突**：ADR 0002 只做 Jyutping CTC，但用戶要求 English code-switch 必須認得；同時 full-plan 寫 English 屬 unknown。此衝突需要 superseding ADR 或明確定義 English 輸出單元，不能靠現有 plan 直接開工。
 3. **「用現有 G2P 字典 reverse lookup」不可直接成立**：現有 `dict_v1.bin` 是 Han→Jyutping 的 forward dictionary（8,000 chars / 7,000 phrase exceptions）；未有 Jyutping→Han 詞典或 phrase/n-gram LM。需要新增 reverse lexicon/LM 及相應 licence 審計。
 4. **Flash 算術顯示唔一定需要犧牲 OTA slot**：目前 `spare` 有 3,735,552 B，2 MB STT model（2,097,152 B）可放入，仍有 1,638,400 B；犧牲 OTA 係可選，不是 flash 上唯一解。實際 STT model 大小、align/header/scales 未定，所以呢個係 *estimated*，不是 measured。
@@ -55,7 +55,7 @@
 
 | Claim | Reported value | Source | Audit status |
 | --- | --- | --- | --- |
-| Common Voice Cantonese | 203.39 h validated, CC0 | `docs/stt-plan/plan/things-needed.md` | Author-reported; download terms account/18+/no-rehost 未驗；無本地 corpus |
+| Common Voice Cantonese | README 203.39 h validated, CC0; measured | `docs/stt-plan/plan/things-needed.md`; local CV `~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue`; `docs/evidence/stage3-m0-cv-audit-2026-12-30.json` | **Obtained 2026-12-30** for self-use; measured validated 184,838 clips / 196.657 h; tarball SHA-256 matches API checksum; no repo copy |
 | WenetSpeech-Yue | 21,800 h; licence conflict Apache vs CC BY-NC | same | **Excluded until resolved** |
 | zh-HK | ~108 h written-style; cap weight | same | Not audited |
 | Qwen3-ASR-0.6B | Apache-2.0 primary teacher | same; ADR 0003 | Author-reported; model/output rights not verified |
@@ -98,7 +98,7 @@
 | --- | --- | --- | --- | --- |
 | A1 | 架構矛盾 | ADR 0002 只做 **Jyutping CTC**、reject direct Han/RNN-T；但 full-plan 的 V1 success 要求 English code-switch must recognise；glossary/plan 又寫 English/numbers V1 unknown | `docs/stt-plan/adr/0002...`; `docs/stt-plan/plan/full-plan.md` §1/§2/grill; `docs/stt-plan/plan/pre-mortem.md` kill gate 4 | **Cannot satisfy both**. 需要新 ADR：English 輸出單元（grapheme/word piece/auxiliary English head/code-switch lexicon）及 unknown policy；否則 V1 只能純粵語，kill gate 會 fail |
 | A2 | 實作前提錯誤 | Full-plan 寫「existing G2P dictionary reverse lookup and phrase/n-gram rescoring」；現有 dict 只有 Han→Jyutping forward entries，沒有 reverse lookup table/LM | `release/g2p-dict-v1/manifest.json`; `firmware/main/g2p.c`; `firmware/main/dict.c` | 需要新建 reverse Jyutping→Han lexicon、phrase/n-gram LM（資料/licence 另計）；不能當作現成資產 |
-| A3 | 數據/licence blocker | CV Cantonese 203.39 h 的 download path 有 account/18+/no-rehost 條款；本機未取得數據，也未批准帳號/下載 | `docs/stt-plan/plan/things-needed.md`; `~/Downloads` search 無 corpus；工具檢查冇 torch/datasets | M1 smoke、M2 full train、M3 host eval 全部未可開始；需要 Wed 明確批准及合資格帳號流程，且不能 rehost |
+| A3 | 數據/licence 部分解決 | CV `yue` 28.0 已由 Wed 的 MDC API key 下載（6,440,284,705 B，SHA-256 matched）；self-use/no rehost；官方 train 8.27 h；non-leaky train pool 60.17 h；10 h manifest 已建；本機仍無 torch/torchaudio/Kaggle package | `docs/evidence/stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json`; runtime audit | Data preflight done；M1 training 仍 blocked by runtime/approval；M0 gate 仍 FAIL；不可 rehost |
 | A4 | Licence 未清 | WenetSpeech-Yue Apache vs CC BY-NC 衝突；MDCC licence-gated；teacher output rights 未驗；synthetic voice consent 未見 | `things-needed.md`; ADR 0003 | 呢些數據/teacher 只能排除或等 verification；licence ledger kill test FAIL |
 | A5 | Flash 算術矛盾/過度保守 | Full-plan 說 sacrifice one OTA slot acceptable；但現有 `spare` 3,735,552 B 可放 2 MB STT model，仍有 1,638,400 B；反而 TTS model partition 2,097,152 B 只用了 359,008 B | `firmware/partitions.csv`; boot log; 上文算術 | 唔需要先犧牲 OTA 就可放 2 MB（estimated）；需 superseding ADR 0005 定義 exact partition、是否重用 spare、model layout；若 actual model >~3.56 MB 才需 OTA shrink |
 | A6 | Heap/arena 未證 | boot free 22,968 B；idle free/min 20,124/19,304 B；M5 bench 11,844/11,268 B；dummy probe：PSRAM 2M+512K ok，internal 16K/64K fail，largest internal 12,288 B | boot log; `/api/status`; M5 summary; `docs/evidence/stage3-m0-heap-probe-2026-12-30.log` | M0 kill test 3 **FAIL**；STT arena 必須先改設計（PSRAM 主導或釋放 internal），並量 playback/bench 重疊 heap |
@@ -207,7 +207,7 @@ Check: `0x390000` = 3,735,552 B; `0x200000` = 2,097,152 B; remainder = `0x190000
 | --- | --- | --- | --- |
 | Audit | **完成** | 本文件、`docs/stt-plan/`、AGENTS.md、PIPELINE.md | — |
 | M0 | **BLOCKED / partial** | partition arithmetic、label inventory、metrics harness、heap probe、kernel proxy、mic probe | gold set 0/300、heap internal alloc fail、STT kernel block 未跑、licence ledger 未清 |
-| M1 | **BLOCKED** | — | 無合法 10 h subset、無 training runtime/批准 |
+| M1 | **BLOCKED (data preflight ready)** | CV `yue` 28.0 audit + 10 h leak-free manifest（9,566 clips / 10.0004 h / 107 speakers） | 無 training runtime/批准；依賴 M0 PASS |
 | M2 | **BLOCKED** | — | 依賴 M1；無 Kaggle 批准/數據 |
 | M3 | **BLOCKED** | — | 無 STT model/gold set；CER 等未量 |
 | M4 | **BLOCKED** | — | 無 model；ESP-DL/PIE operator 未 audit |

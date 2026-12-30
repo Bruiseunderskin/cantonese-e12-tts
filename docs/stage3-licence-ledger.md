@@ -6,8 +6,8 @@
 
 | Item | Intended use | Licence / terms (source) | Evidence in repo | Status | Unblock / action |
 | --- | --- | --- | --- | --- | --- |
-| Common Voice Cantonese `yue` validated ~203.39 h | Main train/eval | Plan says CC0 dataset; download requires account + 18+ + no-rehost terms | `docs/stt-plan/plan/things-needed.md`; no local corpus | **blocked** | Wed approves eligible account + terms; download legally, no rehost; record acceptance date |
-| Common Voice `yue` test set | Held-out CV test | Same terms as CV | same | **blocked** | Same as above; do not use unapproved mirror |
+| Common Voice Cantonese `yue` v28.0 | Main train/eval | CC0-1.0; MDC no-rehost/no-share, no speaker identification; 19+ or guardian consent for participation | Downloaded 2026-12-30 via MDC API; tarball SHA-256 matches API checksum; extracted at `~/data/cantonese-stt/cv-corpus-28.0-2026-12-04/yue`; no repo copy | **obtained for self-use** | Keep tarball/extract out of git/public; do not rehost; measured 184,838 validated clips / 196.657 h (README says 203.39 h) |
+| Common Voice `yue` official dev/test | Held-out CV eval | Same CC0/MDC terms as CV | Official dev 5,126 clips / 6.177 h; test 5,126 clips / 6.625 h; speaker/sentence overlap 0 | **obtained for self-use** | Use official dev/test; do not rehost; train10h manifest excludes their speakers/sentences |
 | WenetSpeech-Yue ~21,800 h | Research only | Plan reports Apache vs CC BY-NC conflict | `things-needed.md`; ADR 0003 | **excluded** | Verify actual dataset licence; until then exclude from product track |
 | MDCC | Possible eval/data | Plan: licence-gated | `things-needed.md` | **excluded** | Verify licence before any download/use |
 | zh-HK ~108 h | Possible data with low weight | Plan: written-style; licence not attached | `things-needed.md` | **review** | Verify licence + domain fit before use; likely exclude |
