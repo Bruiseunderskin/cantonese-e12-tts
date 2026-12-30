@@ -169,5 +169,8 @@
   `8f7c8275…`). CV only 211 Latin-token rows; code-switch needs MCE/CUMIX.
   M1 training still blocked: no torch/torchaudio or approved runtime; M0 gate
   still FAIL (gold set, heap, kernel block, teacher licences).
+  Label audit on 10 h manifest: ToJyutping missing Han=0, 1,307 syllables;
+  existing 8k dict unknown 645/9,566 rows; dict-vs-ToJyutping mismatch
+  294/8,921 rows (3.30%).
 
 *Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*

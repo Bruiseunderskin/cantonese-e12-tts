@@ -1,0 +1,183 @@
+{
+  "schema": "stt-m0-cv-labels/1",
+  "date": "2026-12-30",
+  "manifest": "/Users/wed/data/cantonese-stt/manifests/train10h-v1.tsv",
+  "rows": 9566,
+  "han_chars": 94072,
+  "tojyutping_missing_han": 0,
+  "tojyutping_missing_rate": 0.0,
+  "top_missing_chars": [],
+  "latin_rows": 5,
+  "syllables": 94072,
+  "unique_syllables": 1307,
+  "not_in_device_syllable_inventory": [
+    "aam1",
+    "dan1",
+    "hai1",
+    "jaa1",
+    "kan2",
+    "lam3",
+    "lan2",
+    "leng1",
+    "mang1",
+    "mit1",
+    "naai6",
+    "nan2",
+    "ngap1",
+    "nung1",
+    "paat6",
+    "zek1"
+  ],
+  "tone_counts": {
+    "1": 20687,
+    "2": 15680,
+    "3": 15411,
+    "4": 12029,
+    "5": 12825,
+    "6": 17440
+  },
+  "top_syllables": [
+    [
+      "ngo5",
+      2961
+    ],
+    [
+      "hai6",
+      2702
+    ],
+    [
+      "nei5",
+      2225
+    ],
+    [
+      "m4",
+      2191
+    ],
+    [
+      "ge3",
+      1717
+    ],
+    [
+      "hou2",
+      1605
+    ],
+    [
+      "jau5",
+      1516
+    ],
+    [
+      "dou1",
+      1402
+    ],
+    [
+      "go3",
+      1190
+    ],
+    [
+      "jan4",
+      1114
+    ],
+    [
+      "keoi5",
+      1061
+    ],
+    [
+      "jat1",
+      964
+    ],
+    [
+      "dak1",
+      829
+    ],
+    [
+      "dei6",
+      819
+    ],
+    [
+      "di1",
+      792
+    ],
+    [
+      "zau6",
+      781
+    ],
+    [
+      "mou5",
+      770
+    ],
+    [
+      "ji5",
+      767
+    ],
+    [
+      "gong2",
+      755
+    ],
+    [
+      "aa3",
+      729
+    ]
+  ],
+  "dict_unknown_rows": 645,
+  "dict_unknown_char_kinds": 102,
+  "compared_rows": 8921,
+  "dict_vs_tojyutping_mismatch_rows": 294,
+  "dict_vs_tojyutping_mismatch_rate": 0.032956,
+  "mismatch_examples": [
+    {
+      "sentence": "你去返學喇？仲好早咋喎",
+      "dict": "nei5 heoi3 faan1 hok6 laa3 zung6 hou2 zou2 zaa3 wo3",
+      "tojyutping": "nei5 heoi3 faan1 hok6 laa3 zung6 hou2 zou2 zaa3 wo5"
+    },
+    {
+      "sentence": "你去返學喇？仲好早咋喎",
+      "dict": "nei5 heoi3 faan1 hok6 laa3 zung6 hou2 zou2 zaa3 wo3",
+      "tojyutping": "nei5 heoi3 faan1 hok6 laa3 zung6 hou2 zou2 zaa3 wo5"
+    },
+    {
+      "sentence": "點解你會變成噉樣",
+      "dict": "dim2 gaai2 nei5 wui5 bin3 sing4 gam2 joeng6",
+      "tojyutping": "dim2 gaai2 nei5 wui5 bin3 sing4 gam2 joeng2"
+    },
+    {
+      "sentence": "今世有你錫佢，下世佢實搵到住好人家",
+      "dict": "gam1 sai3 jau5 nei5 sek3 keoi5 haa6 sai3 keoi5 sat6 wan2 dou3 zyu6 hou2 jan4 gaa1",
+      "tojyutping": "gam1 sai3 jau5 nei5 sek3 keoi5 haa6 sai3 keoi5 sat6 wan2 dou2 zyu6 hou2 jan4 gaa1"
+    },
+    {
+      "sentence": "都會諗返起嗰陣",
+      "dict": "dou1 wui5 nam2 faan2 hei2 go2 zan6",
+      "tojyutping": "dou1 wui5 nam2 faan1 hei2 go2 zan6"
+    },
+    {
+      "sentence": "我去食宵夜先",
+      "dict": "ngo5 heoi3 sik6 siu1 je6 sin1",
+      "tojyutping": "ngo5 heoi3 sik6 siu1 je2 sin1"
+    },
+    {
+      "sentence": "靚女就追足十幾年唔厭",
+      "dict": "leng3 neoi5 zau6 zeoi1 zuk1 sap6 gei2 nin4 m4 jim3",
+      "tojyutping": "leng3 neoi2 zau6 zeoi1 zuk1 sap6 gei2 nin4 m4 jim3"
+    },
+    {
+      "sentence": "係邊篇文章？拜讀下",
+      "dict": "hai6 bin1 pin1 man2 zoeng1 baai3 duk6 haa6",
+      "tojyutping": "hai6 bin1 pin1 man4 zoeng1 baai3 duk6 haa6"
+    },
+    {
+      "sentence": "我不嬲都覺得佢煩",
+      "dict": "ngo5 bat1 nau1 dou1 gok3 dak1 keoi5 faan4",
+      "tojyutping": "ngo5 bat1 lau1 dou1 gok3 dak1 keoi5 faan4"
+    },
+    {
+      "sentence": "㗎仔口音嚟喎",
+      "dict": "gaa3 zai2 hau2 jam1 lai4 wo3",
+      "tojyutping": "gaa4 zai2 hau2 jam1 lai4 wo3"
+    }
+  ],
+  "notes": [
+    "ToJyutping labels are surface readings; mismatch rows are phrase/heteronym differences vs the 8k dict, not necessarily errors.",
+    "English/non-CJK tokens have no Jyutping and need a separate code-switch label policy (ADR A1).",
+    "No training or label freezing beyond this audit; final CTC vocabulary is still undecided."
+  ]
+}
