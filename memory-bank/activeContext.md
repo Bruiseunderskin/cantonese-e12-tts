@@ -2,7 +2,8 @@
 
 ## Workspace
 
-- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main`.
+- Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` at `0933651`
+  (local commits `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin, `0933651ae5` session notes; not pushed).
 - Initialized project `RULES.md` and `memory-bank/SESSION-INDEX.md` on 2026-12-30
   (previously absent).
 - Stage 2 TTS remains historical PASS on Mac/ESP32-S3 (not re-verified here).
