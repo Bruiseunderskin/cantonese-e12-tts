@@ -1,124 +1,239 @@
-/* Stage 1 speed follow-up firmware: pure response-speed measurement only. */
+/* Stage 2 full firmware: on-device G2P, Core0/Core1 split, serial/API/web, clause streaming. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-
-#include "api_status.h"
+#include "audio_out.h"
+#include "bench.h"
+#include "config.h"
+#include "control.h"
+#include "dict.h"
+#include "driver/usb_serial_jtag.h"
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
 #include "esp_idf_version.h"
 #include "esp_log.h"
+#include "esp_ota_ops.h"
+#include "esp_partition.h"
 #include "esp_psram.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "sdkconfig.h"
-
-#include "esp_private/esp_clk.h"
+#include "g2p.h"
+#include "log_ring.h"
+#include "model_format.h"
 #include "model_partition.h"
 #include "secrets_wifi.h"
-#include "speed_bench.h"
-#include "wifi_m0.h"
+#include "tts.h"
+#include "wifi_ctrl.h"
+#include "web.h"
 
-static const char *TAG_BOOT = "[BOOT]";
-static const char *TAG_MEM = "[MEM]";
+static const char *TAG = "[BOOT]";
 static const char *TAG_ERR = "[ERROR]";
-
 static model_blob_t s_model;
+static bool s_serial_driver;
 
-static void log_hardware(void) {
-    esp_chip_info_t chip;
-    esp_chip_info(&chip);
-    uint32_t flash_size = 0;
-    esp_err_t flash_err = esp_flash_get_size(NULL, &flash_size);
-    const size_t psram_size = esp_psram_is_initialized() ? esp_psram_get_size() : 0;
-    ESP_LOGI(TAG_BOOT,
-             "idf=%s project=cantonese-e12-s3-m0 target=%s prof_build=%d speed_mode=%d "
-             "gcc=%d.%d.%d reset_reason=%d",
-             esp_get_idf_version(), CONFIG_IDF_TARGET, M0_BUILD_PROF, SPEED_BENCH_MODE,
-             __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__, (int)esp_reset_reason());
-    ESP_LOGI(TAG_BOOT,
-             "chip=ESP32-S3 cores=%d revision=%d.%d features=0x%lx cpu_mhz=%d xtal_mhz=%d",
-             chip.cores, chip.revision / 100, chip.revision % 100, (unsigned long)chip.features,
-             esp_clk_cpu_freq() / 1000000, esp_clk_xtal_freq() / 1000000);
-    ESP_LOGI(TAG_BOOT,
-             "flash_bytes=%lu (%luMB) flash_get_rc=%s psram_init=%d psram_bytes=%u (%uMB) "
-             "psram_mode_oct_config=%d psram_speed_80m_config=%d",
-             (unsigned long)flash_size, (unsigned long)(flash_size >> 20),
-             esp_err_to_name(flash_err), esp_psram_is_initialized() ? 1 : 0,
-             (unsigned)psram_size, (unsigned)(psram_size >> 20), CONFIG_SPIRAM_MODE_OCT,
-             CONFIG_SPIRAM_SPEED_80M);
-    ESP_LOGI(TAG_MEM,
-             "boot internal_free=%u internal_largest=%u internal_min_free=%u psram_free=%u "
-             "psram_largest=%u",
+typedef struct { uint32_t magic, version, model_version, token_version, dict_format, dict_version, flags; uint8_t dict_sha[16]; uint8_t reserved[12]; } meta_rec_t;
+#define META_MAGIC 0x4D455441u
+
+static void log_hw(void) {
+    esp_chip_info_t chip; esp_chip_info(&chip);
+    uint32_t flash = 0; esp_flash_get_size(NULL, &flash);
+    size_t psram = esp_psram_is_initialized() ? esp_psram_get_size() : 0;
+    log_emit(TAG, LOG_INFO, "idf=%s target=%s reset_reason=%d heap_free=%u heap_largest=%u psram=%u",
+             esp_get_idf_version(), CONFIG_IDF_TARGET, (int)esp_reset_reason(),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
-             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
-             (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
-             (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT), (unsigned)psram);
+    log_emit(TAG, LOG_INFO, "chip=esp32s3 cores=%d rev=%d cpu=%dMHz flash=%luMB pins bclk=%d ws=%d dout=%d volume=%d",
+             chip.cores, chip.revision, 240, (unsigned long)(flash >> 20), CFG_I2S_BCLK, CFG_I2S_LRC, CFG_I2S_DOUT, CFG_VOLUME_DEFAULT);
 }
 
-static void speed_task(void *arg) {
-    (void)arg;
-    const int rc = speed_bench_run(&s_model);
-    ESP_LOGI(TAG_BOOT, "speed_task_done rc=%d", rc);
-    vTaskDelete(NULL);
+static void meta_check(void) {
+    const esp_partition_t *p = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, 0x40, "meta");
+    if (!p) { log_emit(TAG_ERR, LOG_ERROR, "meta partition missing"); return; }
+    meta_rec_t rec; memset(&rec, 0, sizeof(rec));
+    esp_partition_read(p, 0, &rec, sizeof(rec));
+    const g2p_dict_header_t *dh = dict_header();
+    bool match = rec.magic == META_MAGIC && rec.version == 1 && rec.model_version == s_model.model_version &&
+                 rec.token_version == s_model.token_version && rec.dict_format == G2P_DICT_FORMAT_VERSION && dh;
+    uint8_t sha[16] = {0};
+    if (dh) memcpy(sha, dh->payload_sha256, 16);
+    match = match && memcmp(rec.dict_sha, sha, 16) == 0;
+    if (!match) {
+        memset(&rec, 0, sizeof(rec));
+        rec.magic = META_MAGIC; rec.version = 1; rec.model_version = s_model.model_version;
+        rec.token_version = s_model.token_version; rec.dict_format = G2P_DICT_FORMAT_VERSION;
+        rec.dict_version = G2P_DICT_FORMAT_VERSION; memcpy(rec.dict_sha, sha, 16);
+        esp_err_t e = esp_partition_erase_range(p, 0, p->size);
+        if (e == ESP_OK) e = esp_partition_write(p, 0, &rec, sizeof(rec));
+        log_emit("[MEM]", LOG_INFO, "meta write=%s model_v=%lu dict_fmt=%u sha_pref_ok=1",
+                 e == ESP_OK ? "ok" : "fail", (unsigned long)rec.model_version, (unsigned)rec.dict_format);
+    } else {
+        log_emit("[MEM]", LOG_INFO, "meta match=1 model_v=%lu dict_fmt=%u", (unsigned long)rec.model_version, (unsigned)rec.dict_format);
+    }
+}
+
+static void ota_check(void) {
+    const esp_partition_t *run = esp_ota_get_running_partition();
+    esp_ota_img_states_t st = ESP_OTA_IMG_UNDEFINED;
+    if (run && esp_ota_get_state_partition(run, &st) == ESP_OK) {
+        if (st == ESP_OTA_IMG_PENDING_VERIFY) {
+            esp_err_t e = esp_ota_mark_app_valid_cancel_rollback();
+            log_emit(TAG, LOG_INFO, "ota rollback=validated partition=%s err=%s", run->label, esp_err_to_name(e));
+        } else {
+            log_emit(TAG, LOG_INFO, "ota rollback=enabled partition=%s state=%d", run->label, (int)st);
+        }
+    } else {
+        log_emit(TAG, LOG_INFO, "ota rollback=enabled partition=%s state=unknown", run ? run->label : "?");
+    }
+}
+
+static void print_g2p(const g2p_result_t *r) {
+    printf("[G2P] chars=%d tokens=%d syllables=%d unknown=%d\n", r->input_codepoints, r->n_ids, r->syllables, r->unknown_total);
+    printf("[G2P] jyutping=%s\n", r->jyutping);
+    printf("[G2P] ids=");
+    for (int i = 0; i < r->n_ids; i++) {
+        printf("%ld%s", (long)r->ids[i], i + 1 == r->n_ids ? "" : ",");
+        if ((i + 1) % 24 == 0 && i + 1 < r->n_ids) printf("\n       ");
+    }
+    printf("\n");
+    if (r->unknown_unique) {
+        printf("[G2P] unknown=");
+        for (int i = 0; i < r->unknown_unique; i++) printf("%sU+%04lX", i ? "," : "", (unsigned long)r->unknown[i]);
+        printf("\n");
+    }
+    fflush(stdout);
+}
+
+static void serial_handle(char *line) {
+    char *arg = strchr(line, ' ');
+    if (arg) { *arg++ = 0; while (*arg == ' ') arg++; }
+    if (!strcmp(line, "help")) {
+        printf("commands: help status mem say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
+    } else if (!strcmp(line, "status")) {
+        control_log_status(); control_tick();
+        printf("[BOOT] status_check wifi=%s ip=%s heap=%u psram=%u queue=%lu\n", wifi_ctrl_mode(), wifi_ctrl_ip(),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned long)control_queue_len());
+    } else if (!strcmp(line, "mem")) {
+        control_log_mem();
+        size_t ab = 0, ap = 0; tts_get_arena(&ab, &ap);
+        printf("[MEM] heap_free=%u heap_min=%u psram_free=%u arena=%u peak=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)ab, (unsigned)ap);
+    } else if (!strcmp(line, "say") || !strncmp(line, "say ", 4)) {
+        if (!arg || !*arg) { printf("usage: say <text>\n"); }
+        else {
+            uint32_t rid = 0; int c = 0, t = 0, u = 0;
+            ctrl_err_t e = control_say_text(arg, CTRL_SRC_SERIAL, &rid, &c, &t, &u);
+            if (e == CTRL_OK) printf("[TTS] accepted id=%lu clauses=%d tokens=%d unknown=%d\n", (unsigned long)rid, c, t, u);
+            else if (e == CTRL_BUSY) printf("[TTS] busy: wait or run stop\n");
+            else if (e == CTRL_TOO_LONG) printf("[TTS] too long for clause limits\n");
+            else printf("[TTS] invalid input (UTF-8/empty/length)\n");
+        }
+    } else if (!strcmp(line, "g2p") || !strncmp(line, "g2p ", 4)) {
+        if (!arg || !*arg) { printf("usage: g2p <text>\n"); }
+        else {
+            g2p_result_t *r = NULL; int rc = control_g2p_preview(arg, &r);
+            if (rc == 0 && r) print_g2p(r); else printf("[G2P] error: %s\n", r && r->errmsg[0] ? r->errmsg : "invalid UTF-8/length");
+            if (r) g2p_result_free(r);
+        }
+    } else if (!strcmp(line, "ids") || !strncmp(line, "ids ", 4)) {
+        uint32_t rid = 0; int t = 0;
+        if (!arg || !*arg) { printf("usage: ids 1,15,9,2\n"); }
+        else {
+            ctrl_err_t e = control_say_ids(arg, &rid, &t);
+            if (e == CTRL_OK) printf("[TTS] ids accepted id=%lu tokens=%d\n", (unsigned long)rid, t);
+            else if (e == CTRL_BUSY) printf("[TTS] busy\n");
+            else printf("[TTS] invalid ids (0..130, max %d)\n", CFG_CLAUSE_MAX_IDS);
+        }
+    } else if (!strcmp(line, "stop")) {
+        control_stop(); printf("[TTS] stopped\n");
+    } else if (!strcmp(line, "volume") || !strncmp(line, "volume ", 7)) {
+        if (!arg || !*arg) printf("[I2S] volume=%d\n", control_get_volume());
+        else { int v = atoi(arg); if (v < 0 || v > 100) printf("usage: volume <0-100>\n"); else { control_set_volume(v); printf("[I2S] volume=%d\n", control_get_volume()); } }
+    } else if (!strcmp(line, "bench")) {
+        if (control_bench_start()) printf("[BENCH] started (5 sentences x %d runs, see log lines)\n", CFG_BENCH_RUNS);
+        else printf("[BENCH] busy or already running\n");
+    } else if (!strcmp(line, "reset")) {
+        control_reset_stats(); printf("[BOOT] stats reset\n");
+    } else if (!strcmp(line, "version")) {
+        printf("[BOOT] fw=stage2-m1-m5 idf=%s model_v=%lu token_v=%lu dict_fmt=%u dict_bytes=%u\n",
+               esp_get_idf_version(), (unsigned long)s_model.model_version, (unsigned long)s_model.token_version,
+               G2P_DICT_FORMAT_VERSION, (unsigned)dict_bytes());
+    } else if (!strcmp(line, "model")) {
+        printf("[MEM] model front=%u dec=%u hash_ok=%d format=%lu model=%lu tokens=%lu load_us=%lld\n",
+               (unsigned)s_model.front_size, (unsigned)s_model.dec_size, s_model.hash_ok,
+               (unsigned long)s_model.format_version, (unsigned long)s_model.model_version,
+               (unsigned long)s_model.token_version, (long long)s_model.load_us);
+        printf("[MEM] dict bytes=%u sha256_ok=1\n", (unsigned)dict_bytes());
+    } else if (!strncmp(line, "log", 3)) {
+        if (!strcmp(line, "log") || (arg && !strncmp(arg, "level", 5))) {
+            char *v = arg && !strncmp(arg, "level", 5) ? arg + 5 : NULL; while (v && *v == ' ') v++;
+            if (v && *v) { log_level_t l = log_parse_level(v); log_set_level(l); printf("[BOOT] log_level=%s\n", log_level_name(l)); }
+            else printf("[BOOT] log_level=%s\n", log_level_name(LOG_INFO));
+        } else printf("usage: log level <error|warn|info|debug|none>\n");
+    } else if (!strncmp(line, "wifi", 4)) {
+        if (arg && !strcmp(arg, "status")) printf("[BOOT] wifi mode=%s ip=%s\n", wifi_ctrl_mode(), wifi_ctrl_ip());
+        else if (arg && !strcmp(arg, "off")) { wifi_ctrl_stop(); printf("[BOOT] wifi off\n"); }
+        else printf("usage: wifi status | wifi off\n");
+    } else if (*line) {
+        printf("unknown command: %s (try help)\n", line);
+    }
+    fflush(stdout);
+}
+
+static void serial_loop(void) {
+    usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    cfg.rx_buffer_size = 1024; cfg.tx_buffer_size = 1024;
+    s_serial_driver = (usb_serial_jtag_driver_install(&cfg) == ESP_OK);
+    log_emit(TAG, LOG_INFO, "serial driver=%d", s_serial_driver ? 1 : 0);
+    printf("[BOOT] ready (type help)\n> "); fflush(stdout);
+    static char line[CFG_MAX_INPUT_BYTES + 16]; size_t len = 0;
+    uint8_t ch;
+    for (;;) {
+        control_tick();
+        if (!s_serial_driver) { vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+        int n = usb_serial_jtag_read_bytes(&ch, 1, pdMS_TO_TICKS(20));
+        if (n <= 0) continue;
+        if (ch == '\r' || ch == '\n') {
+            if (len > 0) { line[len] = 0; serial_handle(line); len = 0; printf("> "); fflush(stdout); }
+            else { printf("\n> "); fflush(stdout); }
+        } else if (ch == 0x08 || ch == 0x7F) {
+            if (len > 0) len--;
+        } else if (ch >= 0x20 && len + 1 < sizeof(line)) {
+            line[len++] = (char)ch;
+        }
+    }
 }
 
 void app_main(void) {
     esp_log_level_set("*", ESP_LOG_INFO);
-    /* Suppress Wi-Fi driver INFO logs: they contain SSID/BSSID. */
-    esp_log_level_set("wifi", ESP_LOG_WARN);
-    esp_log_level_set("wifi_init", ESP_LOG_WARN);
-    esp_log_level_set("net80211", ESP_LOG_WARN);
-    esp_log_level_set("pp", ESP_LOG_WARN);
+    esp_log_level_set("wifi", ESP_LOG_WARN); esp_log_level_set("wifi_init", ESP_LOG_WARN);
+    esp_log_level_set("net80211", ESP_LOG_WARN); esp_log_level_set("pp", ESP_LOG_WARN);
     esp_log_level_set("esp_netif_handlers", ESP_LOG_WARN);
-    printf("\n[BOOT] cantonese-e12-s3 speed follow-up boot\n");
+    log_init();
+    printf("\n[BOOT] cantonese-e12-s3 stage2 m1-m5 firmware\n");
     fflush(stdout);
-    log_hardware();
-
-    esp_err_t err = model_partition_load(&s_model);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG_ERR, "model partition load failed: %s", esp_err_to_name(err));
-        return;
+    log_hw();
+    ota_check();
+    if (model_partition_load(&s_model) != ESP_OK) { log_emit(TAG_ERR, LOG_ERROR, "model load failed; halted"); return; }
+    if (g2p_init() != ESP_OK) { log_emit(TAG_ERR, LOG_ERROR, "dict load failed; halted"); return; }
+    meta_check();
+    char ip[32] = "0.0.0.0";
+    if (!wifi_ctrl_start(BENCH_WIFI_SSID, BENCH_WIFI_PASSWORD, "cantonese-e12-s3", BENCH_AP_PASSWORD, ip, sizeof(ip))) {
+        log_emit(TAG_ERR, LOG_ERROR, "wifi STA+AP fallback failed; continuing offline");
     }
-    ESP_LOGI(TAG_MEM, "model_ready front=%u dec=%u hash_ok=%d load_us=%lld",
-             (unsigned)s_model.front_size, (unsigned)s_model.dec_size, s_model.hash_ok,
-             (long long)s_model.load_us);
-
-#if SPEED_BENCH_MODE == 3
-    const bool api_on = false;
-    /* Keep Wi-Fi/API code and static RAM linked so this condition differs from
-     * mode 1 at runtime only; the volatile-zero guard is never taken. */
-    static volatile int s_wifi_api_link_guard = 0;
-    if (s_wifi_api_link_guard) {
-        char dummy_ip[4];
-        (void)wifi_m0_start(BENCH_WIFI_SSID, BENCH_WIFI_PASSWORD, dummy_ip, sizeof(dummy_ip), 0);
-        api_status_start();
-    }
-    ESP_LOGI(TAG_BOOT, "wifi state=off radio_off=1 api=off");
-#else
-    const bool api_on = true;
-    char ip[32] = {0};
-    if (!wifi_m0_start(BENCH_WIFI_SSID, BENCH_WIFI_PASSWORD, ip, sizeof(ip), 20000)) {
-        ESP_LOGE(TAG_ERR, "wifi connect failed; speed run invalid");
-        return;
-    }
-    ESP_LOGI(TAG_BOOT, "wifi_valid=1 ip=%s", ip);
-#endif
-
-    if (!speed_arena_alloc(16000)) {
-        ESP_LOGE(TAG_ERR, "arena pool allocation failed");
-        return;
-    }
-    if (api_on) {
-        api_status_start();
-        ESP_LOGI(TAG_BOOT, "api_status=on");
-    }
-    const BaseType_t core = (SPEED_BENCH_MODE == 2) ? 0 : 1;
-    ESP_LOGI(TAG_BOOT, "creating speed task core=%d stack=16384 priority=5", (int)core);
-    if (xTaskCreatePinnedToCore(speed_task, "speed_bench", 16384, NULL, 5, NULL, core) != pdPASS) {
-        ESP_LOGE(TAG_ERR, "failed to create speed task");
-    }
+    if (!tts_arena_alloc()) { log_emit(TAG_ERR, LOG_ERROR, "arena pool failed; halted"); return; }
+    if (!audio_out_init()) { log_emit(TAG_ERR, LOG_ERROR, "audio init failed; halted"); return; }
+    if (!tts_init()) { log_emit(TAG_ERR, LOG_ERROR, "tts init failed; halted"); return; }
+    web_start();
+    log_emit(TAG, LOG_INFO, "boot complete wifi_mode=%s ip=%s heap_free=%u heap_min=%u psram_free=%u",
+             wifi_ctrl_mode(), wifi_ctrl_ip(),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+             (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+    serial_loop();
 }

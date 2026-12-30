@@ -1,0 +1,80 @@
+>    58672 [BOOT] stats reset
+[BOOT] stats reset
+>    59114 [I2S] volume=30
+   59148 [BENCH] start sentences=5 runs=5 wifi_api_on=1
+   59377 [BENCH] run s=1 r=0 tokens=10 unknown=0 g2p_us=521 synth_us=226876 audio_s=0.7680 rtf=0.2954 first_ms=116.8 simd=15877920 scalar=0
+   59593 [BENCH] run s=1 r=1 tokens=10 unknown=0 g2p_us=343 synth_us=210751 audio_s=0.7680 rtf=0.2744 first_ms=102.3 simd=15877920 scalar=0
+   59810 [BENCH] run s=1 r=2 tokens=10 unknown=0 g2p_us=348 synth_us=210617 audio_s=0.7680 rtf=0.2742 first_ms=102.1 simd=15877920 scalar=0
+   60027 [BENCH] run s=1 r=3 tokens=10 unknown=0 g2p_us=344 synth_us=210685 audio_s=0.7680 rtf=0.2743 first_ms=102.2 simd=15877920 scalar=0
+   60251 [BENCH] run s=1 r=4 tokens=10 unknown=0 g2p_us=342 synth_us=217348 audio_s=0.7680 rtf=0.2830 first_ms=102.8 simd=15877920 scalar=0
+   60256 [BENCH] summary s=1 n=5 tokens=10 unknown=0 audio_s_med=0.7680 g2p_us_med=344 synth_us_med=210751 rtf_med=0.2744 rtf_min=0.2742 rtf_max=0.2954 first_ms_med=102.3
+   60256 [BENCH] mem s=1 heap_free=11844 heap_min=11380 psram_free=8311868 arena_peak=63280
+   61069 [BENCH] run s=2 r=0 tokens=48 unknown=0 g2p_us=1231 synth_us=811072 audio_s=2.8267 rtf=0.2869 first_ms=183.3 simd=68054784 scalar=0
+   61901 [BENCH] run s=2 r=1 tokens=48 unknown=0 g2p_us=1133 synth_us=825885 audio_s=2.8267 rtf=0.2922 first_ms=187.7 simd=68054784 scalar=0
+   62725 [BENCH] run s=2 r=2 tokens=48 unknown=0 g2p_us=1127 synth_us=816546 audio_s=2.8267 rtf=0.2889 first_ms=182.3 simd=68054784 scalar=0
+   63556 [BENCH] run s=2 r=3 tokens=48 unknown=0 g2p_us=1128 synth_us=824241 audio_s=2.8267 rtf=0.2916 first_ms=182.5 simd=68054784 scalar=0
+   64379 [BENCH] run s=2 r=4 tokens=48 unknown=0 g2p_us=1149 synth_us=816263 audio_s=2.8267 rtf=0.2888 first_ms=182.6 simd=68054784 scalar=0
+   64384 [BENCH] summary s=2 n=5 tokens=48 unknown=0 audio_s_med=2.8267 g2p_us_med=1133 synth_us_med=816546 rtf_med=0.2889 rtf_min=0.2869 rtf_max=0.2922 first_ms_med=182.6
+   64384 [BENCH] mem s=2 heap_free=11844 heap_min=11380 psram_free=8311868 arena_peak=84208
+   65199 [BENCH] run s=3 r=0 tokens=43 unknown=0 g2p_us=1001 synth_us=813565 audio_s=2.8267 rtf=0.2878 first_ms=180.6 simd=67570656 scalar=0
+   66023 [BENCH] run s=3 r=1 tokens=43 unknown=0 g2p_us=963 synth_us=817338 audio_s=2.8267 rtf=0.2892 first_ms=189.7 simd=67570656 scalar=0
+   66846 [BENCH] run s=3 r=2 tokens=43 unknown=0 g2p_us=952 synth_us=815425 audio_s=2.8267 rtf=0.2885 first_ms=187.9 simd=67570656 scalar=0
+   67677 [BENCH] run s=3 r=3 tokens=43 unknown=0 g2p_us=1015 synth_us=824678 audio_s=2.8267 rtf=0.2917 first_ms=180.5 simd=67570656 scalar=0
+   68495 [BENCH] run s=3 r=4 tokens=43 unknown=0 g2p_us=957 synth_us=812005 audio_s=2.8267 rtf=0.2873 first_ms=180.6 simd=67570656 scalar=0
+   68501 [BENCH] summary s=3 n=5 tokens=43 unknown=0 audio_s_med=2.8267 g2p_us_med=963 synth_us_med=815425 rtf_med=0.2885 rtf_min=0.2873 rtf_max=0.2917 first_ms_med=180.6
+   68501 [BENCH] mem s=3 heap_free=11844 heap_min=11380 psram_free=8311868 arena_peak=84208
+   68502 [G2P] unknown codepoint U+0045 skipped
+   68502 [G2P] unknown codepoint U+0053 skipped
+   68502 [G2P] unknown codepoint U+0050 skipped
+   68502 [G2P] unknown codepoint U+0033 skipped
+   68502 [G2P] unknown codepoint U+0032 skipped
+   68502 [G2P] unknown codepoint U+002D skipped
+   68502 [G2P] unknown codepoint U+0053 skipped
+   68502 [G2P] unknown codepoint U+0033 skipped
+   69822 [BENCH] run s=4 r=0 tokens=75 unknown=8 g2p_us=1979 synth_us=1318823 audio_s=4.6080 rtf=0.2862 first_ms=188.7 simd=111081472 scalar=0
+   69828 [G2P] unknown codepoint U+0045 skipped
+   69829 [G2P] unknown codepoint U+0053 skipped
+   69829 [G2P] unknown codepoint U+0050 skipped
+   69829 [G2P] unknown codepoint U+0033 skipped
+   69829 [G2P] unknown codepoint U+0032 skipped
+   69829 [G2P] unknown codepoint U+002D skipped
+   69829 [G2P] unknown codepoint U+0053 skipped
+   69829 [G2P] unknown codepoint U+0033 skipped
+   71145 [BENCH] run s=4 r=1 tokens=75 unknown=8 g2p_us=1969 synth_us=1314508 audio_s=4.6080 rtf=0.2853 first_ms=188.1 simd=111081472 scalar=0
+   71150 [G2P] unknown codepoint U+0045 skipped
+   71150 [G2P] unknown codepoint U+0053 skipped
+   71150 [G2P] unknown codepoint U+0050 skipped
+   71150 [G2P] unknown codepoint U+0033 skipped
+   71150 [G2P] unknown codepoint U+0032 skipped
+   71151 [G2P] unknown codepoint U+002D skipped
+   71151 [G2P] unknown codepoint U+0053 skipped
+   71151 [G2P] unknown codepoint U+0033 skipped
+   72472 [BENCH] run s=4 r=2 tokens=75 unknown=8 g2p_us=2110 synth_us=1320324 audio_s=4.6080 rtf=0.2865 first_ms=188.8 simd=111081472 scalar=0
+   72478 [G2P] unknown codepoint U+0045 skipped
+   72479 [G2P] unknown codepoint U+0053 skipped
+   72479 [G2P] unknown codepoint U+0050 skipped
+   72479 [G2P] unknown codepoint U+0033 skipped
+   72479 [G2P] unknown codepoint U+0032 skipped
+   72479 [G2P] unknown codepoint U+002D skipped
+   72479 [G2P] unknown codepoint U+0053 skipped
+   72479 [G2P] unknown codepoint U+0033 skipped
+   73800 [BENCH] run s=4 r=3 tokens=75 unknown=8 g2p_us=1969 synth_us=1319439 audio_s=4.6080 rtf=0.2863 first_ms=188.2 simd=111081472 scalar=0
+   73805 [G2P] unknown codepoint U+0045 skipped
+   73805 [G2P] unknown codepoint U+0053 skipped
+   73806 [G2P] unknown codepoint U+0050 skipped
+   73806 [G2P] unknown codepoint U+0033 skipped
+   73806 [G2P] unknown codepoint U+0032 skipped
+   73806 [G2P] unknown codepoint U+002D skipped
+   73806 [G2P] unknown codepoint U+0053 skipped
+   73806 [G2P] unknown codepoint U+0033 skipped
+   75116 [BENCH] run s=4 r=4 tokens=75 unknown=8 g2p_us=1987 synth_us=1309222 audio_s=4.6080 rtf=0.2841 first_ms=188.1 simd=111081472 scalar=0
+   75122 [BENCH] summary s=4 n=5 tokens=75 unknown=8 audio_s_med=4.6080 g2p_us_med=1979 synth_us_med=1318823 rtf_med=0.2862 rtf_min=0.2841 rtf_max=0.2865 first_ms_med=188.2
+   75122 [BENCH] mem s=4 heap_free=11844 heap_min=11380 psram_free=8311868 arena_peak=84208
+   81163 [BENCH] run s=5 r=0 tokens=348 unknown=0 g2p_us=6023 synth_us=6034684 audio_s=21.0347 rtf=0.2869 first_ms=259.0 simd=514929632 scalar=0
+   87209 [BENCH] run s=5 r=1 tokens=348 unknown=0 g2p_us=6001 synth_us=6034119 audio_s=21.0347 rtf=0.2869 first_ms=254.3 simd=514929632 scalar=0
+   93255 [BENCH] run s=5 r=2 tokens=348 unknown=0 g2p_us=6022 synth_us=6033592 audio_s=21.0347 rtf=0.2868 first_ms=253.9 simd=514929632 scalar=0
+   99302 [BENCH] run s=5 r=3 tokens=348 unknown=0 g2p_us=5990 synth_us=6035775 audio_s=21.0347 rtf=0.2869 first_ms=254.4 simd=514929632 scalar=0
+  105353 [BENCH] run s=5 r=4 tokens=348 unknown=0 g2p_us=5957 synth_us=6038905 audio_s=21.0347 rtf=0.2871 first_ms=254.3 simd=514929632 scalar=0
+  105359 [BENCH] summary s=5 n=5 tokens=348 unknown=0 audio_s_med=21.0347 g2p_us_med=6001 synth_us_med=6034684 rtf_med=0.2869 rtf_min=0.2868 rtf_max=0.2871 first_ms_med=254.3
+  105359 [BENCH] mem s=5 heap_free=11844 heap_min=11380 psram_free=8311868 arena_peak=84208
+  105359 [BENCH] done canceled=0

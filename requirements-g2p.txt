@@ -1,0 +1,5 @@
+# Host-side G2P dictionary generator (scripts/build_g2p_dict.py)
+ToJyutping==3.3.0
+opencc-python-reimplemented
+wordfreq
+jieba

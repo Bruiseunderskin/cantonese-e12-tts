@@ -4,9 +4,10 @@ A local Cantonese text-to-speech student based on the sanoTTS E12-nano
 architecture, distilled from Qwen3-TTS Cantonese audio and packaged for
 host listening tests and ESP32-S3 bring-up.
 
-> **Release status:** host-verified research release. The ESP32-S3 package is
-> staged and ready for a friend/first-board test, but has **not yet been
-> measured on physical ESP32-S3 hardware by this project**.
+> **Release status:** host-verified research release. The ESP32-S3 package has
+> now been measured on physical ESP32-S3 hardware under official ESP-IDF v6.1
+> (M0–M5: on-device G2P, serial/API/mobile website, clause streaming, benchmark).
+> See `docs/stage2-m1-m5-report.md` and `docs/stage2-m0-report.md`.
 
 ## Results
 

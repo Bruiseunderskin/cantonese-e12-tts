@@ -1,0 +1,39 @@
+== Stage 2 M3 HTTP/API evidence 2026-12-30T08:39:54Z ==
+--- GET /
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Length: 5653
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+html_bytes=5653
+--- GET /api/status
+{"ok":true,"state":"idle","busy":false,"active_req":0,"queue":0,"ring":0,"volume":30,"model_version":1,"token_version":1,"dict_format":1,"dict_bytes":245288,"heap_free":19564,"heap_min":19224,"psram_free":8309384,"wifi_mode":"sta","wifi_ip":"192.168.128.120","requests":0,"completed":0,"canceled":0,"errors":0,"unknown_total":0,"last_tokens":0,"last_clauses":0,"last_audio_s":0.0000,"last_rtf":0.0000,"last_first_audio_ms":0,"last_playback_ms":0,"last_g2p_us":0,"underruns":0,"bench_running":false,"bench_done":false}
+--- POST /api/g2p (UTF-8)
+{"ok":true,"chars":10,"tokens":42,"jyutping":"gong2 gaau1 so2 soeng2 hok6 jan4 dei6 leon4 gaau1 so2","ids":[1,19,65,85,4,19,32,84,4,28,60,85,4,28,74,85,4,22,66,89,4,29,43,87,4,15,49,89,4,18,77,87,4,19,32,84,4,28,60,85,4,2],"unknown":[]}
+--- POST /api/g2p invalid UTF-8
+{"ok":false,"error":"invalid_or_oversized_utf8"} http=400
+--- POST /api/g2p empty
+{"ok":false,"error":"invalid_or_oversized_utf8"} http=400
+--- volume plain 30
+{"ok":true,"volume":30} http=200
+--- volume JSON 35
+{"ok":true,"volume":35} http=200
+--- volume out of range
+{"ok":false,"error":"range"} http=400
+--- volume restore 30
+{"ok":true,"volume":30} http=200
+--- POST /api/say
+{"ok":true,"request_id":1,"clauses":2,"tokens":50,"unknown":0} http=200
+--- POST /api/say while busy (409)
+{"ok":false,"error":"busy"} http=409
+--- POST /api/say cross-origin rejected
+{"ok":false,"error":"origin"} http=403
+--- POST /api/stop
+{"ok":true,"stopped":true} http=200
+--- POST /api/say invalid UTF-8
+{"ok":false,"error":"invalid_or_oversized_utf8"} http=400
+--- POST /api/say oversized (513 bytes)
+{"ok":false,"error":"invalid_or_oversized_utf8"} http=400
+--- final status
+{"ok":true,"state":"idle","busy":false,"active_req":0,"queue":0,"ring":0,"volume":30,"model_version":1,"token_version":1,"dict_format":1,"dict_bytes":245288,"heap_free":19564,"heap_min":19224,"psram_free":8309384,"wifi_mode":"sta","wifi_ip":"192.168.128.120","requests":1,"completed":0,"canceled":1,"errors":0,"unknown_total":0,"last_tokens":50,"last_clauses":2,"last_audio_s":0.0000,"last_rtf":0.0000,"last_first_audio_ms":0,"last_playback_ms":0,"last_g2p_us":1159,"underruns":0,"bench_running":false,"bench_done":false}

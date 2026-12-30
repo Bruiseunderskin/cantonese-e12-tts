@@ -10,6 +10,9 @@
 
 static const char *TAG = "[MEM]";
 static const char *TAG_ERR = "[ERROR]";
+static const void *s_front, *s_dec;
+const void *model_front_blob(void) { return s_front; }
+const void *model_dec_blob(void) { return s_dec; }
 
 static esp_err_t hash_sha256(const uint8_t *data, size_t len, uint8_t out[32]) {
     size_t hash_len = 0;
@@ -100,8 +103,10 @@ esp_err_t model_partition_load(model_blob_t *out) {
     out->mapped_size = part->size;
     out->handle = handle;
     out->front = base + hdr.front_offset;
+    s_front = out->front; s_dec = base + hdr.dec_offset;
     out->front_size = hdr.front_size;
     out->dec = base + hdr.dec_offset;
+    s_dec = out->dec;
     out->dec_size = hdr.dec_size;
     out->format_version = hdr.format_version;
     out->model_version = hdr.model_version;

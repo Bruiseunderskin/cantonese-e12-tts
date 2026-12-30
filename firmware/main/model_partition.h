@@ -30,6 +30,8 @@ typedef struct {
 } model_blob_t;
 
 esp_err_t model_partition_load(model_blob_t *out);
+const void *model_front_blob(void);
+const void *model_dec_blob(void);
 void model_partition_unload(model_blob_t *model);
 
 #ifdef __cplusplus

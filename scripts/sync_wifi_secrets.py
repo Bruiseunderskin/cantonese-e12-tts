@@ -34,7 +34,8 @@ def main() -> int:
         "/* Local Wi-Fi credentials for firmware bench. Gitignored; never commit or log. */\n"
         "#pragma once\n"
         f"#define BENCH_WIFI_SSID {c_string(data['wifi_ssid'])}\n"
-        f"#define BENCH_WIFI_PASSWORD {c_string(data['wifi_password'])}\n",
+        f"#define BENCH_WIFI_PASSWORD {c_string(data['wifi_password'])}\n"
+        f"#define BENCH_AP_PASSWORD {c_string(data.get('ota_password', 'ap-password-change-me'))}\n",
         encoding="utf-8",
     )
     print(f"wrote {args.out} (values omitted)")

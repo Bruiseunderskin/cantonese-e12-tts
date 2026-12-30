@@ -1,0 +1,72 @@
+ app          00 11 00520000 00500000
+I (28) boot:  4 model            Unknown data     01 40 00a20000 00200000
+I (28) boot:  5 dict             Unknown data     01 40 00c20000 00040000
+I (29) boot:  6 meta             Unknown data     01 40 00c60000 00010000
+I (29) boot:  7 spare            Unknown data     01 40 00c70000 00390000
+I (30) boot: End of partition table
+I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0b0020 size=28eech (167660) map
+I (61) esp_image: segment 1: paddr=00048f14 vaddr=3fc99a00 size=05648h ( 22088) load
+I (66) esp_image: segment 2: paddr=0004e564 vaddr=40374000 size=01ab4h (  6836) load
+I (68) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=a23cch (664524) map
+I (190) esp_image: segment 4: paddr=000f23f4 vaddr=40375ab4 size=13e84h ( 81540) load
+I (209) esp_image: segment 5: paddr=00106280 vaddr=50000000 size=00024h (    36) load
+I (218) boot: Loaded app from partition at offset 0x20000
+I (218) boot: Disabling RNG early entropy source...
+I (220) octal_psram: vendor id    : 0x0d (AP)
+I (220) octal_psram: dev id       : 0x02 (generation 3)
+I (220) octal_psram: density      : 0x03 (64 Mbit)
+I (220) octal_psram: good-die     : 0x01 (Pass)
+I (221) octal_psram: Latency      : 0x01 (Fixed)
+I (221) octal_psram: VCC          : 0x01 (3V)
+I (221) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (221) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (221) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (222) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (222) octal_psram: DriveStrength: 0x00 (1/1)
+I (222) MSPI Timing: Enter psram timing tuning
+I (223) esp_psram: Found 8MB PSRAM device
+I (223) esp_psram: Speed: 80MHz
+I (223) cpu_start: Multicore app
+I (637) esp_psram: SPI SRAM memory test OK
+I (645) cpu_start: Pro cpu start user code
+I (645) cpu_start: cpu freq: 240000000 Hz
+I (646) app_init: Application information:
+I (646) app_init: Project name:     cantonese-e12-s3
+I (646) app_init: App version:      v0.1.0-friend-test-3-g08a0609-d
+I (646) app_init: Compile time:     Dec 30 2026 16:19:44
+I (646) app_init: ELF file SHA256:  aa854fd20...
+I (646) app_init: ESP-IDF:          v6.1
+I (647) efuse_init: Min chip rev:     v0.0
+I (647) efuse_init: Max chip rev:     v0.99 
+I (647) efuse_init: Chip rev:         v0.2
+I (647) heap_init: Initializing. RAM available for dynamic allocation:
+I (647) heap_init: At 3FCB9180 len 00030590 (193 KiB): RAM
+I (647) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (648) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (648) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (648) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (649) spi_flash: detected chip: generic
+I (649) spi_flash: flash io: dio
+I (650) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (650) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (651) main_task: Started on CPU0
+I (652) main_task: Calling app_main()
+
+[BOOT] cantonese-e12-s3 stage2 m1-m5 firmware
+       4 [BOOT] idf=v6.1 target=esp32s3 reset_reason=11 heap_free=234128 heap_largest=172032 psram=8388608
+       4 [BOOT] chip=esp32s3 cores=2 rev=2 cpu=240MHz flash=16MB pins bclk=15 ws=16 dout=7 volume=30
+       5 [BOOT] ota rollback=enabled partition=app0 state=2
+I (679) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25010
+      48 [MEM] dict addr=0xc20000 mmap=262144 chars=8000 phrases=7000 syls=1896 bytes=245288 tokens=1 sha256_ok=1 load_us=16950
+     233 [MEM] meta write=ok model_v=1 dict_fmt=1 sha_pref_ok=1
+W (898) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (899) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+    1540 [BOOT] wifi state=on mode=sta ip=192.168.128.120 power_save=0
+    1540 [MEM] arena_pool bytes=88000 internal=1 free_after=67372 largest_after=31744
+    1541 [MEM] pcm_ring bytes=20480 free_internal=46888
+    1544 [I2S] init bclk=15 ws=16 dout=7 rate=24000 bits=16 mono=1 dma=6x240 volume=30
+    1545 [BOOT] tts task core=1 prio=6 stack=8192 queue=8
+    1548 [WEB] http server started port=80 routes=7
+    1548 [BOOT] boot complete wifi_mode=sta ip=192.168.128.120 heap_free=22968 heap_min=22968 psram_free=8312428
+    1549 [BOOT] serial driver=1
+[BOOT] ready (type help)

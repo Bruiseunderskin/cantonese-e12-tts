@@ -1,0 +1,10 @@
+   41426 [G2P] clause=0 chars=10 tokens=39 unknown=0 jyutping=gam1 jat6 hai6 sap6 ji6 jyut6 saam1 sap6 hou6
+   41428 [G2P] clause=1 chars=19 tokens=75 unknown=0 jyutping=ngo5 soeng2 si3 haa6 hai2 ni1 bou6 gei1 soeng6 min6 paau2 gwong2 dung1 waa2 jyu5 jam1 hap6 sing4
+   41428 [G2P] clause=2 chars=9 tokens=35 unknown=0 jyutping=tai2 haa6 cuk1 dou6 gau3 m4 gau3 faai3
+   41429 [G2P] clause=3 chars=17 tokens=67 unknown=0 jyutping=ho2 m4 ho2 ji5 seon6 coeng3 gam3 gong2 jyun4 jat1 dyun6 coeng4 di1 ge3 syut3 waa6
+   41431 [G2P] clause=4 chars=19 tokens=75 unknown=0 jyutping=dang2 ngo5 zi1 dou3 sat6 zai3 biu2 jin6 tung4 maai4 zung6 jau5 me1 dei6 fong1 jiu3 goi2 sin6
+   41432 [G2P] clause=5 chars=17 tokens=67 unknown=0 jyutping=jin4 hau6 zoi3 kyut3 ding6 haa6 jat1 bou6 jing1 goi1 dim2 joeng2 zou6 wui5 hou2 di1
+   41432 [TTS] input source=web bytes=273
+   41433 [TTS] enqueue id=2 clauses=6 tokens=358 unknown=0 g2p_us=6038
+   43532 [TTS] canceled id=2 clause=1/6
+   43536 [TTS] stop active=1

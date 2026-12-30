@@ -36,11 +36,36 @@
     ~1.22–1.25 → >1.0 fail; recommend don't enlarge to 2 MB yet.
   - PyroArts lookup: no public PyroArts TTS/ESP32 repo/product found; existing
     Cantonese TTS projects are PC/server-class.
-- **Stage 2 M1–M5: PAUSED before feature work** per Wed's speed-follow-up instruction.
-  Do not add G2P/website/STT until Wed says resume. (Astra follow-up approved IDF 6.1;
-  Jev earlier `revise_then_m0` 0.99.)
-- Git: pushed Stage 1 + Stage 2 plan + M0 first commit `cf1df7b`; speed follow-up
-  commit pending final push.
+- **Stage 2 M1–M5: COMPLETE — PASS (2026-12-30)** — `docs/stage2-m1-m5-report.md`.
+  - M1: full app replaces speed-only build; boot heap_free 234,128/largest 172,032,
+    dict 245,288 B SHA-OK, arena pool **88,000 B** (capped; runtime peak 84,208),
+    PCM ring 10,240 samples (20,480 B), serial driver 1, WiFi STA 192.168.128.120.
+  - M2: on-device G2P 8,000 chars + **7,000 phrase exceptions** (all true exceptions;
+    expanded from 5,000 per Wed) = 245,288 B, 1,896 syllables, sha256 `b6339af5…`;
+    oracle parity MATCH on 5 cases (incl 85-Han/348 tokens/unknown=8 ASCII skipped).
+    ADR 0001 amended. Host oracle `scripts/g2p_reference.py`; generator
+    `scripts/build_g2p_dict.py`; `requirements-g2p.txt`.
+  - M3: serial commands (say/g2p/ids/stop/volume/status/mem/bench/wifi/log/model/
+    version/reset); HTTP API `/`, `/api/status`, `/api/say` (409 busy), `/api/g2p`,
+    `/api/bench`, `/api/stop`, `/api/volume`; invalid UTF-8/oversize 400; cross-origin
+    403; mobile website (5,653 B, no external assets/browser tokenisation) verified
+    390×844 Chromium; secrets scan 0 hits.
+  - M4: 85-Han long clause stream 6 clauses/358 tokens first PCM 218 ms/audio 22.453 s/
+    playback 22.693 s/underruns 0; short 3.104 s/underruns 0; stop mid-play cancel clean;
+    malformed serial UTF-8 rejected; WiFi off → API down/serial+G2P work → reboot STA
+    recovers; meta erase → `meta write=ok` → `meta match=1`; `CONFIG_ESP_TASK_WDT_TIMEOUT_S=30`;
+    OTA rollback enabled (`app0 state=2`). Limits: AP fallback/OTA rollback not
+    hardware-exercised; model/dict manual separate flashes (no data A/B); fade not
+    acoustically measured; web is LAN-only/no auth.
+  - M5: final bench 5 sentences ×5 runs (null sink, on-device G2P, WiFi/website up):
+    RTF median s1 0.2744, s2 0.2889, s3 0.2885, s4 0.2862, s5 0.2869; G2P 0.34–6.0 ms;
+    first_pcm 102–254 ms; 25/25 `scalar=0`; arena_peak 84,208; bench heap_free 11,844/
+    min 11,380; PSRAM 8,311,868; raw log has 25 runs + 5 summaries.
+  - Key fixes found on hardware: I2S task stack 2,560→3,584 (240-sample blocks);
+    g2p decode scratch moved stack→PSRAM (HTTP 4KB stack crash on long API `say`);
+    HTTP stack 4,096→5,120; arena cap 88,000 (was 98,704 starving bench 8KB stack).
+- Git: prior pushes `cf1df7b`, `8c051a4`, `08a0609`; M1–M5 changes uncommitted at
+  session end; push next.
 
 ## Stage 1 deliverables
 
@@ -90,17 +115,19 @@
 1. Read this file, `SESSION.md`, `docs/stage2-m0-report.md`,
    `docs/stage2-speed-followup-report.md`, `docs/STAGE2-ESPIDF-PLAN.md`, and
    `plans/2026-12-30-stage2-espidf/discovery.md` + `research/` audits.
-2. Stage 1/M0/speed follow-up are closed; hardware board is on
-   `/dev/cu.usbmodem1101`, currently flashed with mode 4 speed firmware (volume 0.30).
-3. Next: wait for Wed on whether to resume M1–M5 feature work; if resuming, use
-   IDF v6.1 (`~/.espressif/v6.1/esp-idf`, env `idf6.1_py3.14_env`, GCC 15.2.0).
-   Keep TTS on Core1, Core0 control; keep persistent arena pool; model @0xA20000,
-   dict @0xC20000, partition table in `firmware/partitions.csv`.
+2. Stage 1/M0/speed follow-up and Stage 2 M1–M5 are closed; hardware board is on
+   `/dev/cu.usbmodem1101`, flashed with final M1–M5 app + `dict_v1.bin` @0xC20000,
+   idle at STA IP 192.168.128.120, volume 30.
+3. Use IDF v6.1 (`~/.espressif/v6.1/esp-idf`, env `idf6.1_py3.14_env`, GCC 15.2.0);
+   build dir `firmware/build_full`. Keep TTS on Core1, Core0 control; persistent arena
+   pool capped 88,000 B; model @0xA20000, dict @0xC20000, meta @0xC60000, partition
+   table in `firmware/partitions.csv`.
 4. Local setup: `scripts/bootstrap.py --no-vocos --vendor` (may need
    `SSL_CERT_FILE=/etc/ssl/cert.pem`), `scripts/build_model_partition.py`,
+   `scripts/build_g2p_dict.py` (`/tmp/g2p-venv` or `requirements-g2p.txt`),
    `scripts/sync_wifi_secrets.py`; `~/.espressif/idf-env.json` v6.1 targets had
    `esp32s3` added locally (backup `.bak-stage2-idf61`).
-5. Git: first push `cf1df7b`; speed follow-up push done after 2026-12-30 report.
-   No secrets committed; vendor/build/secrets gitignored.
+5. Git: prior pushes `cf1df7b`, `8c051a4`, `08a0609`; final M1–M5 commit/push pending
+   (see report + evidence). No secrets committed; vendor/build/secrets gitignored.
 
-*Last Updated: 2026-12-30 (M0 + speed follow-up complete; M1–M5 paused)*
+*Last Updated: 2026-12-30 (Stage 2 M1–M5 complete; final commit/push pending)*

@@ -1,0 +1,78 @@
+{
+  "source_log": "docs/evidence/stage2-m5-bench-serial-2026-12-30.log",
+  "runs": 25,
+  "summaries": [
+    {
+      "s": 1,
+      "n": 5,
+      "tokens": 10,
+      "unknown": 0,
+      "audio_s_med": 0.768,
+      "g2p_us_med": 344,
+      "synth_us_med": 210751,
+      "rtf_med": 0.2744,
+      "rtf_min": 0.2742,
+      "rtf_max": 0.2954,
+      "first_ms_med": 102.3
+    },
+    {
+      "s": 2,
+      "n": 5,
+      "tokens": 48,
+      "unknown": 0,
+      "audio_s_med": 2.8267,
+      "g2p_us_med": 1133,
+      "synth_us_med": 816546,
+      "rtf_med": 0.2889,
+      "rtf_min": 0.2869,
+      "rtf_max": 0.2922,
+      "first_ms_med": 182.6
+    },
+    {
+      "s": 3,
+      "n": 5,
+      "tokens": 43,
+      "unknown": 0,
+      "audio_s_med": 2.8267,
+      "g2p_us_med": 963,
+      "synth_us_med": 815425,
+      "rtf_med": 0.2885,
+      "rtf_min": 0.2873,
+      "rtf_max": 0.2917,
+      "first_ms_med": 180.6
+    },
+    {
+      "s": 4,
+      "n": 5,
+      "tokens": 75,
+      "unknown": 8,
+      "audio_s_med": 4.608,
+      "g2p_us_med": 1979,
+      "synth_us_med": 1318823,
+      "rtf_med": 0.2862,
+      "rtf_min": 0.2841,
+      "rtf_max": 0.2865,
+      "first_ms_med": 188.2
+    },
+    {
+      "s": 5,
+      "n": 5,
+      "tokens": 348,
+      "unknown": 0,
+      "audio_s_med": 21.0347,
+      "g2p_us_med": 6001,
+      "synth_us_med": 6034684,
+      "rtf_med": 0.2869,
+      "rtf_min": 0.2868,
+      "rtf_max": 0.2871,
+      "first_ms_med": 254.3
+    }
+  ],
+  "scalar_macs_total": 0,
+  "simd_macs_total": 3887572320,
+  "dict_bytes": 245288,
+  "dict_chars": 8000,
+  "dict_phrases": 7000,
+  "arena_peak_max": 84208,
+  "wifi": "STA up; HTTP website server active; API polled every 2s during bench"
+}

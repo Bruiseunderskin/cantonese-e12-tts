@@ -179,3 +179,79 @@ clause streaming, 2MB projection). No G2P/website/STT feature work.
 
 **Status:** First push `cf1df7b` (Stage 1 + Stage 2 plan + M0 initial) done;
 speed follow-up commit/push pending final mode4 rerun verification.
+
+
+---
+
+## 2026-12-30 — Stage 2 M1–M5 complete (on-device G2P + full firmware)
+
+**Objective:** Complete all Stage 2 M1–M5 per Wed's "bro do all m1 - m5": on-device G2P
+(dictionary, oracle, parity), Core0/Core1 architecture, serial + HTTP API + mobile
+website, clause streaming, hardening, benchmark; M2 dictionary expanded per Wed's
+later request ("universal ones").
+
+**Actions:**
+- Built `scripts/build_g2p_dict.py` from ToJyutping 3.3.0 data + E12 inventory; final
+  dict `release/g2p-dict-v1/dict_v1.bin`: **8,000 chars + 7,000 phrase exceptions**,
+  1,896 syllables, **245,288 B** (all 7,000 selected phrases are true exceptions);
+  manifest + `firmware/main/g2p_format.h`/`g2p_inventory_v1.h`; BSD-2 licence copied.
+  Initial version 5,000 phrases/193,768 B; expanded after Wed asked "more universal
+  ones" + "what should be considered universal? how big": kept 8,000 common Traditional
+  chars (wordfreq + Cantonese + forced), grew phrase exceptions to 7,000 (top frequency
+  + forced) within 256 KB; documented full ToJyutping 26,738 chars + 11,096 exceptions
+  ≈514,769 B needing ~640 KB partition, not adopted. ADR 0001 amended 2026-12-30.
+- Implemented full firmware main modules: `config.h`, `log_ring`, `normalize`, `dict`,
+  `g2p`, `pcm_ring`, `audio_out`, `tts`, `control`, `bench`, `web` + `web_assets.h`,
+  `wifi_ctrl` (STA + WPA2 AP fallback via `ota_password`→`BENCH_AP_PASSWORD`),
+  model getters, reserved `audio_in/vad/stt/dialogue` headers; new `app_main.c` and
+  `CMakeLists.txt`; `sdkconfig.defaults` main stack 16384→8192.
+- Serial console via USB-Serial/JTAG: help/status/mem/say/g2p/ids/stop/volume/bench/
+  reset/version/model/log level/wifi status|off. HTTP server + embedded mobile page
+  (no external assets, no browser tokenization) and `/api/say|g2p|bench|stop|volume|status`.
+- Flashed app + dict; found/fixed on hardware:
+  - I2S player task stack overflow at 2,560 B (arrays 480 samples) → 3,584 B + 240-sample
+    blocks.
+  - Phrase binary search in `dict.c` had sign reversed (no phrases matched) → fixed;
+    all parity MATCH.
+  - Long API `say` crashed/rebooted due `g2p_tokenize` ~4 KB stack decode arrays on HTTP
+    task 4 KB stack → moved scratch to PSRAM; HTTP stack raised to 5,120.
+  - Arena greedy pool 98,704 B left largest heap block 7,680 B so bench task 8,192 B
+    failed → capped arena to 88,000 B; bench succeeds with heap_free ~20 KB idle.
+  - `/api/volume` plain body skipped first digit; Origin check allowed any http origin
+    → fixed parser and exact Host/Origin matching.
+  - Website slider/status volume sync fixed.
+- Evidence captured: boot + serial commands + M2 parity (`stage2-m1-*`, `stage2-m2-*`),
+  API HTTP tests + mobile screenshot (`stage2-m3-*`), clause stream 85-Han, stop,
+  wifi off/reboot recovery, meta erase/write/match (`stage2-m4-*`), M5 25-run raw log
+  + status poll JSONL + parsed summary (`stage2-m5-*`). Secret scan 0 hits.
+- Wrote `docs/stage2-m1-m5-report.md` (gates, universal definition/size table, M5
+  table, limitations), updated `firmware/README.md`, root README status, ADR 0001,
+  memory bank, `requirements-g2p.txt`.
+
+**Verified (final firmware, real hardware):**
+- Boot: IDF v6.1, heap_free 234,128/largest 172,032, PSRAM 8,388,608; model load
+  25,009 µs, dict 245,288 B load 16,950 µs SHA OK; meta match=1; arena 88,000;
+  PCM ring 20,480 B; boot heap_free 22,968; WiFi STA 192.168.128.120 PS off.
+- M2 parity: all 5 cases MATCH ids+Jyutping (22/42/48/75/348 tokens); sentence4
+  unknown=8 (E S P 3 2 - S 3) logged+skipped; long 85-Han = 348 tokens, 91 chars.
+- M3: API 200/400/409/403 statuses all pass; 513 B oversize 400; mobile page 5,653 B,
+  Chromium 390×844 G2P preview works, status model/dict 245288 B shown; secrets 0 hits.
+- M3/M4 streaming: long say 6 clauses/358 tokens first PCM 218.1 ms/audio 22.4533 s/
+  playback 22.693 s/underruns 0; short 2 clauses/3.104 s first 177 ms/playback 3.299 s/
+  underruns 0; ids path 6 tokens/0.5013 s/underruns 0; stop mid-play after 2 s
+  (queue=5 ring=10176) cancels clean canceled+1.
+- M4 WiFi off: host API URLError, serial+G2P work (heap_free 87,216), reboot restores
+  STA + API 200. Meta erase with `--after no_reset` captured `meta write=ok` then
+  `meta match=1`; flash meta magic 0x4D455441 v1. OTA enabled boot `state=2`.
+- M5 final: s1–s5 tokens 10/48/43/75/348; RTF medians 0.2744/0.2889/0.2885/0.2862/
+  0.2869 (min–max in report); G2P medians 344/1133/963/1979/6001 µs; first_ms 102.3/
+  182.6/180.6/188.2/254.3; 25 runs `scalar=0`; arena_peak 84,208; heap during bench
+  11,844/min 11,380; PSRAM 8,311,868; 25 run lines + 5 summaries + done canceled=0.
+
+**Decisions:** Keep persistent arena capped 88,000 B; PCM ring 10,240 samples (427 ms)
+for smooth clauses; dict 8k chars/7k exceptions (ADR 0001 update); LAN-only web no auth;
+model/dict stay manual separate partition flashes; AP fallback implemented but not
+hardware-tested; data A/B update, bad-OTA rollback test, fade acoustic measurement,
+and STT/VAD/audio_in/dialogue remain out of scope/limits.
+
+**Status:** M1–M5 PASS; reports/evidence in working tree. Final commit/push still to do.
