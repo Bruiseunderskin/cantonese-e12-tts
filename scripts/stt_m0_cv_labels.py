@@ -77,8 +77,8 @@ def main() -> int:
             if djy != jy:
                 mismatch_rows += 1
                 if len(mismatch_examples) < 10:
+                    # Do not store source CV text in repo evidence (MDC no-reshare).
                     mismatch_examples.append({
-                        "sentence": sentence,
                         "dict": " ".join(djy),
                         "tojyutping": " ".join(jy),
                     })

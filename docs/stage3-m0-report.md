@@ -79,7 +79,7 @@
 - 文字：CV `yue` 只有 **211 rows (0.11%)** 有 Latin tokens（9 unique；無 digits）；英文 code-switch **唔可以**靠 CV 單獨訓練；需要 MCE/CUMIX 等。
 - 音頻：抽查 3 個 clip 都係 **32 kHz mono MP3**（`afinfo`），需要 resample 去 16 kHz；validated duration min/median/max = 1.188/3.528/15.588 s；0 clips >20 s。
 - 對現有 8k G2P dict 的 CJK 字覆蓋：validated unknown rate **0.7615%**（train 0.7136% / dev 0.8413% / test 0.7361%）；只代表字覆蓋，唔係 STT CTC vocab 或 Jyutping accuracy。
-- **10 h manifest label audit**（`scripts/stt_m0_cv_labels.py`, ToJyutping 3.3.0）：9,566 rows / 94,072 Han chars；ToJyutping missing Han = **0**；1,307 unique syllables；5 Latin rows；現有 8k dict unknown rows = **645 / 9,566 (6.74%)**；可比 8,921 rows 中 dict vs ToJyutping mismatch = **294 (3.30%)**（phrase/heteronym 差異，非必然錯）。詳見 `docs/evidence/stage3-m0-cv-labels-2026-12-30.json`。
+- **10 h manifest label audit**（`scripts/stt_m0_cv_labels.py`, ToJyutping 3.3.0）：9,566 rows / 94,072 Han chars；ToJyutping missing Han = **0**；1,307 unique syllables；5 Latin rows；現有 8k dict unknown rows = **645 / 9,566 (6.74%)**；可比 8,921 rows 中 dict vs ToJyutping mismatch = **294 (3.30%)**（phrase/heteronym 差異，非必然錯）。**16 個 CV syllable 唔在 device 1,891-syllable inventory**：`aam1 dan1 hai1 jaa1 kan2 lam3 lan2 leng1 mang1 mit1 naai6 nan2 ngap1 nung1 paat6 zek1`；如果要直接訓練現有 inventory，需先補 inventory 或映射。詳見 `docs/evidence/stage3-m0-cv-labels-2026-12-30.json`（已紅刪原始 CV sentence，只留讀音）。
 - 以上係 measured/parsed from local TSV；未做 acoustic 質量檢查或 model 訓練。
 
 ## 2. M0 未解 blocker 與 exact unblock
@@ -106,7 +106,7 @@
 | Kernel proxy：PIE 958M MACs/s vs PSRAM scalar 29.6M MACs/s | `docs/evidence/stage3-m0-heap-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (proxy only) |
 | Mic diagnostic：ws=4/sck=5/sd=6, 16 kHz, samples=20480, RMS=2313, peak=29443, read_fail=0 | `docs/evidence/stage3-m0-mic-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (diagnostic; no raw audio stored) |
 | CV `yue` 28.0 downloaded + SHA checked; 10 h leak-free manifest built | `stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json`; `~/data/cantonese-stt/manifests/train10h-v1.tsv` | 2026-12-30 | Measured/parsed |
-| 10 h CV label audit: 0 ToJyutping missing Han; dict unknown 645/9,566 rows; dict-vs-ToJyutping mismatch 294/8,921 rows | `docs/evidence/stage3-m0-cv-labels-2026-12-30.json` | `scripts/stt_m0_cv_labels.py`, 2026-12-30 | Measured/parsed |
+| 10 h CV label audit: 0 ToJyutping missing Han; dict unknown 645/9,566 rows; dict-vs-ToJyutping mismatch 294/8,921 rows; 16 syllables outside device inventory | `docs/evidence/stage3-m0-cv-labels-2026-12-30.json` | `scripts/stt_m0_cv_labels.py`, 2026-12-30 | Measured/parsed |
 | M1–M6 training not started | no torch/torchaudio or approved Kaggle/runtime | import probe; `stage3-m0-data-inventory-2026-12-30.json` | Blocked |
 
 ## 4. 下一個未完成 stage
