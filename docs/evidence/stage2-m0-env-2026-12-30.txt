@@ -1,0 +1,68 @@
+Stage 2 M0 environment evidence (2026-12-30)
+IDF_PATH: /Users/wed/.espressif/v6.1/esp-idf
+IDF tag: v6.1
+IDF commit: fff9895c82d744c7237be8847347bdd1b07c6643
+IDF status dirty files: 0
+--- submodules (first 5) ---
+ 24c60e243580c7868f4334a1ba3123481fe1aa48 components/bootloader/subproject/components/micro-ecc/micro-ecc (v1.1)
+ 98c6de2d5411a7297dbba00387dfca2bcc44fd18 components/bt/controller/lib_esp32 (98c6de2)
+ 6a5c0b8bfca1a2e984e89431b8ebf9b521dad5ea components/bt/controller/lib_esp32c2/esp32c2-bt-lib (6a5c0b8)
+ 0a08c4b32f3666003080b662a1a61794da24ff0f components/bt/controller/lib_esp32c3_family (heads/master)
+ ac7885ea2fc76e56a814d10120812ccacf101f0b components/bt/controller/lib_esp32c5/esp32c5-bt-lib (ac7885e)
+--- toolchain ---
+xtensa-esp-elf-gcc (crosstool-NG esp-15.2.0_20251204) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+--- python ---
+Python 3.14.4
+--- idf.py version ---
+set(IDF_VERSION_MAJOR 6)
+set(IDF_VERSION_MINOR 1)
+set(IDF_VERSION_PATCH 0)
+set(ENV{IDF_VERSION} "${IDF_VERSION_MAJOR}.${IDF_VERSION_MINOR}.${IDF_VERSION_PATCH}")
+--- build artifacts ---
+-rw-r--r-- 1 wed staff 1140320 Dec 30 15:05 firmware/build_m0/cantonese-e12-s3.bin
+-rw-r--r-- 1 wed staff 1143760 Dec 30 15:07 firmware/build_m0_prof/cantonese-e12-s3.bin
+-rw-r--r-- 1 wed staff  360448 Dec 30 14:53 firmware/vendor/sanotts/model_partition.bin
+1f8b81a3ea28324fd38abec328de152908ebf249e762cc853573b6b493e39eb3  firmware/build_m0/cantonese-e12-s3.bin
+d91ef81efed939a187bc0d5130723f125cc06d622f145aa51eaa870c755a114e  firmware/build_m0_prof/cantonese-e12-s3.bin
+e61a87dbea5ce2551582aa8f15b7fb1512163431e415b8150882492606968eff  firmware/vendor/sanotts/model_partition.bin
+1f379564f6bcab710ebd02b049b8bd6f53a18182756da754738badbc1c7c755a  firmware/vendor/sanotts/MANIFEST.json
+--- sdkconfig key flags ---
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE="dio"
+CONFIG_ESPTOOLPY_FLASHFREQ="80m"
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_CAPS_ALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG_ENABLED=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+CONFIG_FREERTOS_HZ=1000
+--- compile_commands effective flags (per-TU) ---
+firmware/build_m0 app_main.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0 m0_bench.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0 snt_nano.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0 snt_kernels_esp32s3.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0 snt_matvec_esp32s3_asm.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0 snt_port_idf.c -DM0_BUILD_PROF=0 -DSNT_NANO_FAST_MATH=1 -O2
+firmware/build_m0_prof app_main.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+firmware/build_m0_prof m0_bench.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+firmware/build_m0_prof snt_nano.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+firmware/build_m0_prof snt_kernels_esp32s3.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+firmware/build_m0_prof snt_matvec_esp32s3_asm.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+firmware/build_m0_prof snt_port_idf.c -DM0_BUILD_PROF=1 -DSNT_NANO_FAST_MATH=1 -DSNT_NANO_PROF=1 -O2
+--- partition table ---
+# ESP-IDF Partition Table
+# Name, Type, SubType, Offset, Size, Flags
+nvs,data,nvs,0x9000,24K,
+otadata,data,ota,0xf000,8K,
+app0,app,ota_0,0x20000,5M,
+app1,app,ota_1,0x520000,5M,
+model,data,64,0xa20000,2M,
+dict,data,64,0xc20000,256K,
+meta,data,64,0xc60000,64K,
+spare,data,64,0xc70000,3648K,

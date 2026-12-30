@@ -45,7 +45,53 @@ source "$IDF_PATH/export.sh"
 Note: `~/.espressif/idf-env.json` needed `esp32s3` added to the v6.1 install's
 targets so `export.sh` exposes the Xtensa GCC 15 toolchain.
 
-## M0 build / flash / run
+## Speed follow-up (Stage 1 response speed measurement)
+
+Fixtures (host tokenised with the frozen E12 frontend; clause splits for
+streaming):
+
+```bash
+# host venv with requirements-speed.txt installed
+python3 scripts/generate_speed_fixtures.py   # writes firmware/main/bench_fixtures.*
+```
+
+Modes are selected at compile time with `-DSPEED_BENCH_MODE=N`:
+
+| Mode | Sink / task core | WiFi + API `/status` |
+| ---: | --- | --- |
+| 1 | null sink, TTS Core 1 | on, polled every 200 ms |
+| 2 | null sink, TTS Core 0 | on, polled every 200 ms |
+| 3 | null sink, TTS Core 1 | off (radio untouched) |
+| 4 | I2S whole-utterance playback, Core 1 | on |
+| 5 | I2S clause streaming (ring + player task), Core 1 | on |
+| prof | mode 1 with `-DM0_PROF=1` (stage tables only) | on |
+
+```bash
+cd firmware
+# example: mode 1 (reuse one build dir; switching SPEED_BENCH_MODE recompiles main only)
+idf.py -B build_speed_1 -DM0_PROF=0 -DSPEED_BENCH_MODE=1 set-target esp32s3
+idf.py -B build_speed_1 -DM0_PROF=0 -DSPEED_BENCH_MODE=1 build
+python3 -m esptool --chip esp32s3 -p /dev/cu.usbmodem1101 -b 460800 \
+  write-flash --flash-mode dio --flash-size 16MB --flash-freq 80m \
+  0x20000 build_speed_1/cantonese-e12-s3.bin
+python3 ../scripts/capture_idf_monitor.py --build-dir build_speed_1 \
+  --out ../docs/evidence/stage2-speed-mode1-null-c1-api-2026-12-30.log \
+  --api-log ../docs/evidence/stage2-speed-mode1-api-poll-2026-12-30.log \
+  --done-regex 'speed_task_done rc=' --timeout 300
+```
+
+Each sentence gets 1 warm-up + 10 measured runs; `analysis`:
+
+```bash
+python3 scripts/analyze_speed_log.py docs/evidence/stage2-speed-*.log
+python3 scripts/analyze_api_poll.py docs/evidence/stage2-speed-*-api-poll-2026-12-30.log
+```
+
+`firmware/main/m0_bench.c` is the earlier M0 golden-row bench retained for
+history; the speed follow-up builds `speed_bench.c` + `bench_fixtures.c` +
+`api_status.c`. Model partition at 0xA20000 is unchanged.
+
+## M0 build / flash / run (historical)
 
 ```bash
 cd firmware

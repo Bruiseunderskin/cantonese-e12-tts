@@ -13,22 +13,34 @@
 
 ## Current stage
 
-- **Stage 1 (ESPHome friend test): COMPLETE — PASS.** Report written and verified.
-- **Stage 2 (ESP-IDF architecture + local TTS): PLAN REVISED — awaiting Wed approval
-  gate before M0.** Multi-session task (M0–M5, stop at every gate). No Stage 2 code yet.
-  - Artifact: `docs/STAGE2-ESPIDF-PLAN.md` (revised), `GLOSSARY.md`,
-    `docs/adr/0001`–`0005`, `memory-bank/plans/2026-12-30-stage2-espidf/`
-    (`discovery.md`, `research/astra-plan-audit-2026-12-30.md`,
-    `research/jev-plan-audit-2026-12-30.md`).
-  - Gate: Wed approves the revised plan → start **M0 only**; every M0–M5 gate stops for
-    explicit approval.
-  - Answers/decisions: Wed "全部照建議" → D1–D9 in plan; D10 IDF v5.5.4 pin.
-  - External audits: Astra (Poe GPT-6.3-Astra via Brave) APPROVE WITH FIXES (B1–B5
-    incorporated); Jev `revise_then_m0` 0.99 (verify: 4 contradicted / 2 verified).
-  - Blocking fixed items: M0 protocol/fixture/PROF builds/latency/WiFi/kill gate;
-    upstream GPL-3.0 boundary for `snt_kernels_esp32s3.c` (vendor + source offer);
-    dictionary ToJyutping BSD-2 provenance; v1-strict G2P oracle; exact serial
-    commands/log tags/API paths; milestone stop gates; OTA/data partition design.
+- **Stage 1 (ESPHome friend test): COMPLETE — PASS.**
+- **Stage 2 M0: COMPLETE — PASS** (official ESP-IDF v6.1, tag `v6.1` commit
+  `fff9895c82d744c7237be8847347bdd1b07c6643`, GCC 15.2.0, Python 3.14.4).
+  - `docs/stage2-m0-report.md`; raw logs `docs/evidence/stage2-m0-*.log`,
+    `stage2-m0-env-2026-12-30.txt`.
+  - Gate PASS: `corr=0.985955 rms_ratio=1.013893`; arena_peak 84,208 B;
+    `macs_scalar=0`; M0 golden compute median RTF 0.3339 (included reference compare).
+  - Persistent internal arena pool 86,416 B fixed WiFi heap fragmentation that caused
+    scalar fallback; model loaded from `model` data partition @0xA20000 (25 ms, hashes OK).
+- **Stage 1 speed follow-up: COMPLETE** (2026-12-30) — `docs/stage2-speed-followup-report.md`.
+  Real hardware, 4 sentences (incl. full paragraph s4 85 Han chars / 348 tokens), 10 runs
+  each, modes 1–5 + PROF:
+  - Pure compute median RTF 0.2876–0.2949 (Core1 WiFi+API on); first PCM 174–256 ms.
+  - PROF: decoder 76.5–77.0% (`head int8+spec` ~22.8%, `ifft` ~18.7%), acoustic 21–22%,
+    duration 1.4–1.5%.
+  - WiFi/API adds ~1.8–2.7% compute, +4.7–5.3 ms first PCM; Core1 pinning keeps API loss
+    3.4% vs Core0 87.7%.
+  - Clause streaming s4 first I2S 185 ms vs whole 258 ms; playback finish 22.53 s vs
+    23.13 s; 0 underruns. Volume 0.30 for I2S runs; drain wait 60 ms.
+  - 2 MB model projection: linear ~1.60–1.64 RTF (2 MiB ~1.68–1.72); fixed iFFT/OLA
+    ~1.22–1.25 → >1.0 fail; recommend don't enlarge to 2 MB yet.
+  - PyroArts lookup: no public PyroArts TTS/ESP32 repo/product found; existing
+    Cantonese TTS projects are PC/server-class.
+- **Stage 2 M1–M5: PAUSED before feature work** per Wed's speed-follow-up instruction.
+  Do not add G2P/website/STT until Wed says resume. (Astra follow-up approved IDF 6.1;
+  Jev earlier `revise_then_m0` 0.99.)
+- Git: pushed Stage 1 + Stage 2 plan + M0 first commit `cf1df7b`; speed follow-up
+  commit pending final push.
 
 ## Stage 1 deliverables
 
@@ -75,15 +87,20 @@
 
 ## Recovery
 
-1. Read this file, `SESSION.md`, Stage 1 report, and for Stage 2 read
-   `docs/STAGE2-ESPIDF-PLAN.md` + `plans/2026-12-30-stage2-espidf/discovery.md`
-   (decisions + audits resolved; awaiting plan approval).
-2. Stage 1 is closed; do not rerun hardware tests unless changing the board/firmware.
-3. Stage 2 is at Plan-approval gate: wait for Wed to approve `docs/STAGE2-ESPIDF-PLAN.md`,
-   then start **M0 only** (pure compute RTF via ids, no G2P/website). Read
-   `memory-bank/plans/2026-12-30-stage2-espidf/discovery.md` + `research/` audits for
-   decisions and Astra/Jev findings. Stage 1 inputs: all `rtf` numbers include I2S
-   back-pressure; pure compute RTF and first-audio latency are unmeasured.
-4. If committing: ask Wed first (repo rule: no push/publication without confirmation).
+1. Read this file, `SESSION.md`, `docs/stage2-m0-report.md`,
+   `docs/stage2-speed-followup-report.md`, `docs/STAGE2-ESPIDF-PLAN.md`, and
+   `plans/2026-12-30-stage2-espidf/discovery.md` + `research/` audits.
+2. Stage 1/M0/speed follow-up are closed; hardware board is on
+   `/dev/cu.usbmodem1101`, currently flashed with mode 4 speed firmware (volume 0.30).
+3. Next: wait for Wed on whether to resume M1–M5 feature work; if resuming, use
+   IDF v6.1 (`~/.espressif/v6.1/esp-idf`, env `idf6.1_py3.14_env`, GCC 15.2.0).
+   Keep TTS on Core1, Core0 control; keep persistent arena pool; model @0xA20000,
+   dict @0xC20000, partition table in `firmware/partitions.csv`.
+4. Local setup: `scripts/bootstrap.py --no-vocos --vendor` (may need
+   `SSL_CERT_FILE=/etc/ssl/cert.pem`), `scripts/build_model_partition.py`,
+   `scripts/sync_wifi_secrets.py`; `~/.espressif/idf-env.json` v6.1 targets had
+   `esp32s3` added locally (backup `.bak-stage2-idf61`).
+5. Git: first push `cf1df7b`; speed follow-up push done after 2026-12-30 report.
+   No secrets committed; vendor/build/secrets gitignored.
 
-*Last Updated: 2026-12-30 (Stage 2 plan revised, awaiting approval)*
+*Last Updated: 2026-12-30 (M0 + speed follow-up complete; M1–M5 paused)*

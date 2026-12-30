@@ -1,0 +1,917 @@
+--- esp-idf-monitor 1.11.0 on /dev/cu.usbmodem1101 115200
+--- Standard input is not a TTY, running in Command-Stream Mode. Reading commands from stdin: reset, flash, flash-all, app-flash, output, log, timestamps, bootloader, send <text>, sleep <seconds>, expect [--timeout <seconds>] <regex>, exit | Quit: 'exit' command, EOF or Ctrl+C
+Executing action: monitor
+Running idf_monitor in directory /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware
+Executing "/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python /Users/wed/.espressif/v6.1/esp-idf/tools/idf_monitor.py -p /dev/cu.usbmodem1101 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_speed_prof/cantonese-e12-s3.elf /Users/wed/Documents/project/GitHub/cantonese-e12-tts/firmware/build_speed_prof/bootloader/bootloader.elf --timestamps --timestamp-format %H:%M:%S --disable-auto-color -m '/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python' '/Users/wed/.espressif/v6.1/esp-idf/tools/idf.py' '-B' 'build_speed_prof' '-p' '/dev/cu.usbmodem1101'"...
+15:33:03 ESP-ROM:esp32s3-20210327
+15:33:03 Build:Mar 27 2021
+15:33:03 rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+15:33:03 Saved PC:0x4037b712
+15:33:03 --- 0x4037b712: esp_cpu_wait_for_intr at /Users/wed/.espressif/v6.1/esp-idf/components/esp_hw_support/cpu.c:64
+15:33:03 SPIWP:0xee
+15:33:03 mode:DIO, clock div:1
+15:33:03 load:0x3fce2820,len:0x1548
+15:33:03 load:0x403c8700,len:0xdac
+15:33:03 --- 0x403c8700: _stext at ??:?
+15:33:03 load:0x403cb700,len:0x2fa8
+15:33:03 entry 0x403c8900
+15:33:03 --- 0x403c8900: call_start_cpu0 at /Users/wed/.espressif/v6.1/esp-idf/components/bootloader/subproject/main/bootloader_start.c:27
+15:33:03 I (24) boot: ESP-IDF v6.1 2nd stage bootloader
+15:33:03 I (24) boot: compile time Dec 30 2026 14:56:56
+15:33:03 I (25) boot: Multicore bootloader
+15:33:03 I (25) boot: chip revision: v0.2
+15:33:03 I (25) boot: efuse block revision: v1.3
+15:33:03 I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+15:33:03 I (26) boot.esp32s3: SPI Mode       : DIO
+15:33:03 I (26) boot.esp32s3: SPI Flash Size : 16MB
+15:33:03 I (26) boot: Enabling RNG early entropy source...
+15:33:03 I (26) boot: Partition Table:
+15:33:03 I (26) boot: ## Label            Usage          Type ST Offset   Length
+15:33:03 I (27) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+15:33:03 I (27) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+15:33:03 I (27) boot:  2 app0             OTA app          00 10 00020000 00500000
+15:33:03 I (28) boot:  3 app1             OTA app          00 11 00520000 00500000
+15:33:03 I (28) boot:  4 model            Unknown data     01 40 00a20000 00200000
+15:33:03 I (29) boot:  5 dict             Unknown data     01 40 00c20000 00040000
+15:33:03 I (29) boot:  6 meta             Unknown data     01 40 00c60000 00010000
+15:33:03 I (29) boot:  7 spare            Unknown data     01 40 00c70000 00390000
+15:33:03 I (30) boot: End of partition table
+15:33:03 I (30) esp_image: segment 0: paddr=00020020 vaddr=3c0a0020 size=21f14h (139028) map
+15:33:03 I (56) esp_image: segment 1: paddr=00041f3c vaddr=3fc98a00 size=055ach ( 21932) load
+15:33:03 I (61) esp_image: segment 2: paddr=000474f0 vaddr=40374000 size=08b28h ( 35624) load
+15:33:03 I (70) esp_image: segment 3: paddr=00050020 vaddr=42000020 size=926c4h (599748) map
+15:33:03 I (179) esp_image: segment 4: paddr=000e26ec vaddr=4037cb28 size=0be00h ( 48640) load
+15:33:03 I (191) esp_image: segment 5: paddr=000ee4f4 vaddr=50000000 size=00024h (    36) load
+15:33:03 I (200) boot: Loaded app from partition at offset 0x20000
+15:33:03 I (200) boot: Disabling RNG early entropy source...
+15:33:03 I (202) octal_psram: vendor id    : 0x0d (AP)
+15:33:03 I (202) octal_psram: dev id       : 0x02 (generation 3)
+15:33:03 I (202) octal_psram: density      : 0x03 (64 Mbit)
+15:33:03 I (202) octal_psram: good-die     : 0x01 (Pass)
+15:33:03 I (202) octal_psram: Latency      : 0x01 (Fixed)
+15:33:03 I (203) octal_psram: VCC          : 0x01 (3V)
+15:33:03 I (203) octal_psram: SRF          : 0x01 (Fast Refresh)
+15:33:03 I (203) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+15:33:03 I (203) octal_psram: BurstLen     : 0x01 (32 Byte)
+15:33:03 I (203) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+15:33:03 I (204) octal_psram: DriveStrength: 0x00 (1/1)
+15:33:03 I (204) MSPI Timing: Enter psram timing tuning
+15:33:03 I (205) esp_psram: Found 8MB PSRAM device
+15:33:03 I (205) esp_psram: Speed: 80MHz
+15:33:03 I (205) cpu_start: Multicore app
+15:33:04 I (618) esp_psram: SPI SRAM memory test OK
+15:33:04 I (627) cpu_start: Pro cpu start user code
+15:33:04 I (627) cpu_start: cpu freq: 240000000 Hz
+15:33:04 I (627) app_init: Application information:
+15:33:04 I (627) app_init: Project name:     cantonese-e12-s3
+15:33:04 I (628) app_init: App version:      v0.1.0-friend-test-1-gcf1df7b-d
+15:33:04 I (628) app_init: Compile time:     Dec 30 2026 15:32:24
+15:33:04 I (628) app_init: ELF file SHA256:  a48bff569...
+15:33:04 I (628) app_init: ESP-IDF:          v6.1
+15:33:04 I (628) efuse_init: Min chip rev:     v0.0
+15:33:04 I (628) efuse_init: Max chip rev:     v0.99 
+15:33:04 I (629) efuse_init: Chip rev:         v0.2
+15:33:04 I (629) heap_init: Initializing. RAM available for dynamic allocation:
+15:33:04 I (629) heap_init: At 3FCB7140 len 000325D0 (201 KiB): RAM
+15:33:04 I (629) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+15:33:04 I (629) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+15:33:04 I (629) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+15:33:04 I (630) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+15:33:04 I (631) spi_flash: detected chip: generic
+15:33:04 I (631) spi_flash: flash io: dio
+15:33:04 I (632) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+15:33:04 I (632) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+15:33:04 I (633) main_task: Started on CPU0
+15:33:04 I (634) main_task: Calling app_main()
+15:33:04 
+15:33:04 [BOOT] cantonese-e12-s3 speed follow-up boot
+15:33:04 I (634) [BOOT]: idf=v6.1 project=cantonese-e12-s3-m0 target=esp32s3 prof_build=1 speed_mode=1 gcc=15.2.0 reset_reason=11
+15:33:04 I (634) [BOOT]: chip=ESP32-S3 cores=2 revision=0.2 features=0x12 cpu_mhz=240 xtal_mhz=40
+15:33:04 I (635) [BOOT]: flash_bytes=16777216 (16MB) flash_get_rc=ESP_OK psram_init=1 psram_bytes=8388608 (8MB) psram_mode_oct_config=1 psram_speed_80m_config=1
+15:33:04 I (635) [MEM]: boot internal_free=235836 internal_largest=172032 internal_min_free=235764 psram_free=8386192 psram_largest=8257536
+15:33:04 I (661) [MEM]: model partition=model addr=0xa20000 mmap=2097152 front=194784 dec=164224 format=1 model=1 tokens=1 sr=24000 hop=256 vocab=131 params=299472 sha256_ok=1 load_us=25423
+15:33:04 I (661) [MEM]: model_ready front=194784 dec=164224 hash_ok=1 load_us=25423
+15:33:04 W (679) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+15:33:04 I (680) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+15:33:05 I (2454) [BOOT]: wifi state=on sta_associated=1 ip=192.168.128.120 ps_mode=0 ps_get_rc=ESP_OK
+15:33:05 I (2455) [BOOT]: wifi_valid=1 ip=192.168.128.120
+15:33:05 I (2455) [MEM]: arena_pool alloc_bytes=98704 internal=1 largest_before=114688 free_before=157292 free_after=58584 largest_after=31744
+15:33:05 I (2456) [WEB]: api_status listening port=80 route=GET /status requests=0
+15:33:05 I (2457) [BOOT]: api_status=on
+15:33:05 I (2457) [BOOT]: creating speed task core=1 stack=16384 priority=5
+15:33:05 I (2457) main_task: Returned from app_main()
+15:33:05 I (2457) [BENCH]: speed_suite mode=null core=1 wifi=on api=on prof=1 runs=10 arena_bytes=98704 drain_ms=60 stream_ring=0
+15:33:05 I (2458) [BENCH]: fixture sentence=s1 text_bytes=15 tokens=22 clauses=1 text="多謝咁多位"
+15:33:06 I (2922) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=warmup run=0 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=145 wall_us=463797 internal_us=459047 compute_rtf=0.3084 first_pcm_us=197695 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=463942 playback_finish_us=463945 playback_rtf=0.3084 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:06 I (2923) [MEM]: speed_heap mode=null sentence=s1 phase=warmup run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8319352 psram_after_free=8318860
+15:33:06 I (3372) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=0 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=99 wall_us=437568 internal_us=437518 compute_rtf=0.2909 first_pcm_us=170820 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=437667 playback_finish_us=437670 playback_rtf=0.2909 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:06 I (3373) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8318860 psram_after_free=8318532
+15:33:06 [BENCH] prof_begin sentence=s1 run=0
+15:33:06   stage                      us    share   us/s-audio
+15:33:06   duration                 6651     1.6%         4422
+15:33:06   acoustic                90828    21.5%        60391
+15:33:06   embed+stemLN            35231     8.3%        23425
+15:33:06   trunk dw+LN             23633     5.6%        15713
+15:33:06   trunk pw int8           42243    10.0%        28087
+15:33:06   head LN+quant            2348     0.6%         1561
+15:33:06   head int8+spec par      97239    23.0%        64654
+15:33:06   ifft                    79564    18.8%        52902
+15:33:06   ola+emit+dc             44962    10.6%        29895
+15:33:06   TOTAL(profiled)        422699   100.0%       281050   (frames 142)
+15:33:06   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:06   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:06   LayerNorm calls          6334     1.5%         4211          912     6945.2  [CPU-us summed over cores]
+15:33:06   GLUE TOTAL               6334     1.5%         4211   (LayerNorm only; exp/sincos are
+15:33:06                                                   inside the parallel bin range)
+15:33:06 [BENCH] prof_end sentence=s1 run=0
+15:33:07 I (3836) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=1 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=92 wall_us=448937 internal_us=448887 compute_rtf=0.2985 first_pcm_us=173434 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=449029 playback_finish_us=449033 playback_rtf=0.2985 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:07 I (3838) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=1 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8318532 psram_after_free=8318768
+15:33:07 [BENCH] prof_begin sentence=s1 run=1
+15:33:07   stage                      us    share   us/s-audio
+15:33:07   duration                 6648     1.5%         4420
+15:33:07   acoustic                96260    22.2%        64003
+15:33:07   embed+stemLN            36935     8.5%        24558
+15:33:07   trunk dw+LN             23623     5.4%        15707
+15:33:07   trunk pw int8           42250     9.7%        28092
+15:33:07   head LN+quant            2587     0.6%         1720
+15:33:07   head int8+spec par      99396    22.9%        66088
+15:33:07   ifft                    80336    18.5%        53415
+15:33:07   ola+emit+dc             45751    10.5%        30420
+15:33:07   TOTAL(profiled)        433786   100.0%       288422   (frames 142)
+15:33:07   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:07   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:07   LayerNorm calls          6352     1.5%         4223          912     6964.9  [CPU-us summed over cores]
+15:33:07   GLUE TOTAL               6352     1.5%         4223   (LayerNorm only; exp/sincos are
+15:33:07                                                   inside the parallel bin range)
+15:33:07 [BENCH] prof_end sentence=s1 run=1
+15:33:07 I (4297) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=2 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=91 wall_us=444879 internal_us=444826 compute_rtf=0.2958 first_pcm_us=175645 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=444970 playback_finish_us=444973 playback_rtf=0.2958 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:07 I (4299) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=2 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8318768 psram_after_free=8318224
+15:33:07 [BENCH] prof_begin sentence=s1 run=2
+15:33:07   stage                      us    share   us/s-audio
+15:33:07   duration                 6647     1.6%         4420
+15:33:07   acoustic                90873    21.3%        60421
+15:33:07   embed+stemLN            35175     8.2%        23388
+15:33:07   trunk dw+LN             23644     5.5%        15721
+15:33:07   trunk pw int8           44023    10.3%        29271
+15:33:07   head LN+quant            2554     0.6%         1698
+15:33:07   head int8+spec par      98238    23.0%        65318
+15:33:07   ifft                    79652    18.7%        52960
+15:33:07   ola+emit+dc             46198    10.8%        30717
+15:33:07   TOTAL(profiled)        427004   100.0%       283912   (frames 142)
+15:33:07   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:07   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:07   LayerNorm calls          6401     1.5%         4256          912     7018.6  [CPU-us summed over cores]
+15:33:07   GLUE TOTAL               6401     1.5%         4256   (LayerNorm only; exp/sincos are
+15:33:07                                                   inside the parallel bin range)
+15:33:07 [BENCH] prof_end sentence=s1 run=2
+15:33:08 I (4761) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=3 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=87 wall_us=447673 internal_us=447625 compute_rtf=0.2977 first_pcm_us=176002 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=447760 playback_finish_us=447764 playback_rtf=0.2977 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:08 I (4763) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=3 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8318224 psram_after_free=8318144
+15:33:08 [BENCH] prof_begin sentence=s1 run=3
+15:33:08   stage                      us    share   us/s-audio
+15:33:08   duration                 9788     2.3%         6508
+15:33:08   acoustic                92878    21.5%        61754
+15:33:08   embed+stemLN            35147     8.1%        23369
+15:33:08   trunk dw+LN             23637     5.5%        15716
+15:33:08   trunk pw int8           42321     9.8%        28139
+15:33:08   head LN+quant            2687     0.6%         1787
+15:33:08   head int8+spec par     100585    23.3%        66878
+15:33:08   ifft                    80094    18.5%        53254
+15:33:08   ola+emit+dc             45284    10.5%        30109
+15:33:08   TOTAL(profiled)        432421   100.0%       287514   (frames 142)
+15:33:08   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:08   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:08   LayerNorm calls          6401     1.5%         4256          912     7018.6  [CPU-us summed over cores]
+15:33:08   GLUE TOTAL               6401     1.5%         4256   (LayerNorm only; exp/sincos are
+15:33:08                                                   inside the parallel bin range)
+15:33:08 [BENCH] prof_end sentence=s1 run=3
+15:33:08 I (5224) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=4 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=156 wall_us=446035 internal_us=445983 compute_rtf=0.2966 first_pcm_us=174843 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=446191 playback_finish_us=446194 playback_rtf=0.2966 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:08 I (5226) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=4 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8317812 psram_after_free=8317720
+15:33:08 [BENCH] prof_begin sentence=s1 run=4
+15:33:08   stage                      us    share   us/s-audio
+15:33:08   duration                 8600     2.0%         5718
+15:33:08   acoustic                92809    21.6%        61708
+15:33:08   embed+stemLN            35166     8.2%        23382
+15:33:08   trunk dw+LN             23622     5.5%        15706
+15:33:08   trunk pw int8           42250     9.8%        28092
+15:33:08   head LN+quant            2641     0.6%         1756
+15:33:08   head int8+spec par      98919    23.0%        65771
+15:33:08   ifft                    79889    18.6%        53118
+15:33:08   ola+emit+dc             46365    10.8%        30828
+15:33:08   TOTAL(profiled)        430261   100.0%       286078   (frames 142)
+15:33:08   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:08   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:08   LayerNorm calls          6397     1.5%         4253          912     7014.3  [CPU-us summed over cores]
+15:33:08   GLUE TOTAL               6397     1.5%         4253   (LayerNorm only; exp/sincos are
+15:33:08                                                   inside the parallel bin range)
+15:33:08 [BENCH] prof_end sentence=s1 run=4
+15:33:09 I (5691) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=5 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=94 wall_us=450263 internal_us=450210 compute_rtf=0.2994 first_pcm_us=176849 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=450357 playback_finish_us=450360 playback_rtf=0.2994 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:09 I (5692) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=5 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8317720 psram_after_free=8317296
+15:33:09 [BENCH] prof_begin sentence=s1 run=5
+15:33:09   stage                      us    share   us/s-audio
+15:33:09   duration                 6646     1.5%         4419
+15:33:09   acoustic                91264    21.0%        60681
+15:33:09   embed+stemLN            39474     9.1%        26246
+15:33:09   trunk dw+LN             23803     5.5%        15826
+15:33:09   trunk pw int8           43369    10.0%        28836
+15:33:09   head LN+quant            2771     0.6%         1842
+15:33:09   head int8+spec par      98769    22.7%        65671
+15:33:09   ifft                    81023    18.6%        53872
+15:33:09   ola+emit+dc             47326    10.9%        31467
+15:33:09   TOTAL(profiled)        434445   100.0%       288860   (frames 142)
+15:33:09   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:09   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:09   LayerNorm calls          6590     1.5%         4382          912     7225.9  [CPU-us summed over cores]
+15:33:09   GLUE TOTAL               6590     1.5%         4382   (LayerNorm only; exp/sincos are
+15:33:09                                                   inside the parallel bin range)
+15:33:09 [BENCH] prof_end sentence=s1 run=5
+15:33:09 I (6154) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=6 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=93 wall_us=447870 internal_us=447825 compute_rtf=0.2978 first_pcm_us=177155 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=447963 playback_finish_us=447967 playback_rtf=0.2978 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:09 I (6156) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=6 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8317296 psram_after_free=8316872
+15:33:09 [BENCH] prof_begin sentence=s1 run=6
+15:33:09   stage                      us    share   us/s-audio
+15:33:09   duration                 6686     1.5%         4445
+15:33:09   acoustic                92083    21.3%        61225
+15:33:09   embed+stemLN            38328     8.9%        25484
+15:33:09   trunk dw+LN             23700     5.5%        15758
+15:33:09   trunk pw int8           43361    10.0%        28830
+15:33:09   head LN+quant            2565     0.6%         1705
+15:33:09   head int8+spec par      99973    23.2%        66471
+15:33:09   ifft                    79872    18.5%        53106
+15:33:09   ola+emit+dc             45255    10.5%        30090
+15:33:09   TOTAL(profiled)        431823   100.0%       287116   (frames 142)
+15:33:09   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:09   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:09   LayerNorm calls          6474     1.5%         4305          912     7098.7  [CPU-us summed over cores]
+15:33:09   GLUE TOTAL               6474     1.5%         4305   (LayerNorm only; exp/sincos are
+15:33:09                                                   inside the parallel bin range)
+15:33:09 [BENCH] prof_end sentence=s1 run=6
+15:33:10 I (6618) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=7 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=91 wall_us=447973 internal_us=447928 compute_rtf=0.2979 first_pcm_us=176106 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=448064 playback_finish_us=448068 playback_rtf=0.2979 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:10 I (6620) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=7 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8316872 psram_after_free=8316448
+15:33:10 [BENCH] prof_begin sentence=s1 run=7
+15:33:10   stage                      us    share   us/s-audio
+15:33:10   duration                 6666     1.5%         4432
+15:33:10   acoustic                90833    21.0%        60394
+15:33:10   embed+stemLN            39579     9.2%        26316
+15:33:10   trunk dw+LN             24073     5.6%        16006
+15:33:10   trunk pw int8           42434     9.8%        28214
+15:33:10   head LN+quant            2620     0.6%         1742
+15:33:10   head int8+spec par     100937    23.3%        67112
+15:33:10   ifft                    80055    18.5%        53228
+15:33:10   ola+emit+dc             45192    10.5%        30048
+15:33:10   TOTAL(profiled)        432389   100.0%       287493   (frames 142)
+15:33:10   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:10   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:10   LayerNorm calls          6564     1.5%         4364          912     7197.4  [CPU-us summed over cores]
+15:33:10   GLUE TOTAL               6564     1.5%         4364   (LayerNorm only; exp/sincos are
+15:33:10                                                   inside the parallel bin range)
+15:33:10 [BENCH] prof_end sentence=s1 run=7
+15:33:10 I (7082) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=8 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=91 wall_us=447837 internal_us=447790 compute_rtf=0.2978 first_pcm_us=176475 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=447928 playback_finish_us=447931 playback_rtf=0.2978 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:10 I (7084) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=8 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8316448 psram_after_free=8316028
+15:33:10 [BENCH] prof_begin sentence=s1 run=8
+15:33:10   stage                      us    share   us/s-audio
+15:33:10   duration                 6793     1.6%         4517
+15:33:10   acoustic                91026    21.1%        60523
+15:33:10   embed+stemLN            38574     8.9%        25648
+15:33:10   trunk dw+LN             23964     5.5%        15934
+15:33:10   trunk pw int8           43883    10.1%        29178
+15:33:10   head LN+quant            2560     0.6%         1702
+15:33:10   head int8+spec par      99333    23.0%        66046
+15:33:10   ifft                    79869    18.5%        53104
+15:33:10   ola+emit+dc             46390    10.7%        30844
+15:33:10   TOTAL(profiled)        432392   100.0%       287495   (frames 142)
+15:33:10   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:10   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:10   LayerNorm calls          6664     1.5%         4431          912     7307.0  [CPU-us summed over cores]
+15:33:10   GLUE TOTAL               6664     1.5%         4431   (LayerNorm only; exp/sincos are
+15:33:10                                                   inside the parallel bin range)
+15:33:10 [BENCH] prof_end sentence=s1 run=8
+15:33:10 I (7546) [BENCH]: speed mode=null sentence=s1 core=1 wifi=on api=on prof=1 phase=measure run=9 rc=0 tokens=22 frames=142 samples=36096 audio_s=1.5040 to_synth_us=112 wall_us=447727 internal_us=447673 compute_rtf=0.2977 first_pcm_us=176693 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=447839 playback_finish_us=447843 playback_rtf=0.2977 rms=0.0385 arena_bytes=98704 arena_peak=76528 arena_internal=1 macs_simd=35310528 macs_scalar=0
+15:33:10 I (7548) [MEM]: speed_heap mode=null sentence=s1 phase=measure run=9 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8316028 psram_after_free=8315816
+15:33:10 [BENCH] prof_begin sentence=s1 run=9
+15:33:10   stage                      us    share   us/s-audio
+15:33:10   duration                 6652     1.5%         4423
+15:33:10   acoustic                92043    21.3%        61199
+15:33:10   embed+stemLN            39834     9.2%        26485
+15:33:10   trunk dw+LN             23623     5.5%        15707
+15:33:10   trunk pw int8           42293     9.8%        28120
+15:33:10   head LN+quant            2572     0.6%         1710
+15:33:10   head int8+spec par      99094    22.9%        65887
+15:33:10   ifft                    81055    18.7%        53893
+15:33:10   ola+emit+dc             45242    10.5%        30081
+15:33:10   TOTAL(profiled)        432408   100.0%       287505   (frames 142)
+15:33:10   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:10   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:10   LayerNorm calls          6433     1.5%         4277          912     7053.7  [CPU-us summed over cores]
+15:33:10   GLUE TOTAL               6433     1.5%         4277   (LayerNorm only; exp/sincos are
+15:33:10                                                   inside the parallel bin range)
+15:33:10 [BENCH] prof_end sentence=s1 run=9
+15:33:10 I (7562) [BENCH]: fixture sentence=s2 text_bytes=30 tokens=42 clauses=1 text="港交所想學人哋倫交所"
+15:33:11 I (8389) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=warmup run=0 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=116 wall_us=826571 internal_us=826519 compute_rtf=0.2935 first_pcm_us=186453 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=826687 playback_finish_us=826691 playback_rtf=0.2935 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:11 I (8391) [MEM]: speed_heap mode=null sentence=s2 phase=warmup run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315696
+15:33:12 I (9228) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=0 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=95 wall_us=826508 internal_us=826458 compute_rtf=0.2935 first_pcm_us=184447 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=826603 playback_finish_us=826606 playback_rtf=0.2935 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:12 I (9229) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315696 psram_after_free=8315816
+15:33:12 [BENCH] prof_begin sentence=s2 run=0
+15:33:12   stage                      us    share   us/s-audio
+15:33:12   duration                10918     1.4%         3877
+15:33:12   acoustic               174759    21.8%        62059
+15:33:12   embed+stemLN            67468     8.4%        23959
+15:33:12   trunk dw+LN             47127     5.9%        16735
+15:33:12   trunk pw int8           80055    10.0%        28429
+15:33:12   head LN+quant            4542     0.6%         1613
+15:33:12   head int8+spec par     182735    22.8%        64892
+15:33:12   ifft                   150529    18.8%        53455
+15:33:12   ola+emit+dc             83948    10.5%        29811
+15:33:12   TOTAL(profiled)        802081   100.0%       284830   (frames 265)
+15:33:12   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:12   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:12   LayerNorm calls         11995     1.5%         4260         1707     7026.9  [CPU-us summed over cores]
+15:33:12   GLUE TOTAL              11995     1.5%         4260   (LayerNorm only; exp/sincos are
+15:33:12                                                   inside the parallel bin range)
+15:33:12 [BENCH] prof_end sentence=s2 run=0
+15:33:13 I (10066) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=1 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=95 wall_us=822401 internal_us=822350 compute_rtf=0.2920 first_pcm_us=183245 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=822496 playback_finish_us=822499 playback_rtf=0.2920 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:13 I (10067) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=1 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315812
+15:33:13 [BENCH] prof_begin sentence=s2 run=1
+15:33:13   stage                      us    share   us/s-audio
+15:33:13   duration                10979     1.4%         3899
+15:33:13   acoustic               171630    21.5%        60948
+15:33:13   embed+stemLN            65332     8.2%        23200
+15:33:13   trunk dw+LN             45842     5.7%        16279
+15:33:13   trunk pw int8           81353    10.2%        28890
+15:33:13   head LN+quant            4799     0.6%         1704
+15:33:13   head int8+spec par     181405    22.7%        64419
+15:33:13   ifft                   150708    18.9%        53518
+15:33:13   ola+emit+dc             85866    10.8%        30492
+15:33:13   TOTAL(profiled)        797914   100.0%       283350   (frames 265)
+15:33:13   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:13   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:13   LayerNorm calls         11998     1.5%         4261         1707     7028.7  [CPU-us summed over cores]
+15:33:13   GLUE TOTAL              11998     1.5%         4261   (LayerNorm only; exp/sincos are
+15:33:13                                                   inside the parallel bin range)
+15:33:13 [BENCH] prof_end sentence=s2 run=1
+15:33:14 I (10911) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=2 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=92 wall_us=829981 internal_us=829927 compute_rtf=0.2947 first_pcm_us=186632 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=830073 playback_finish_us=830076 playback_rtf=0.2947 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:14 I (10913) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=2 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315812 psram_after_free=8315812
+15:33:14 [BENCH] prof_begin sentence=s2 run=2
+15:33:14   stage                      us    share   us/s-audio
+15:33:14   duration                10914     1.4%         3876
+15:33:14   acoustic               170389    21.2%        60507
+15:33:14   embed+stemLN            65194     8.1%        23151
+15:33:14   trunk dw+LN             45803     5.7%        16265
+15:33:14   trunk pw int8           81834    10.2%        29060
+15:33:14   head LN+quant            5159     0.6%         1832
+15:33:14   head int8+spec par     188593    23.4%        66972
+15:33:14   ifft                   151467    18.8%        53788
+15:33:14   ola+emit+dc             85918    10.7%        30511
+15:33:14   TOTAL(profiled)        805271   100.0%       285963   (frames 265)
+15:33:14   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:14   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:14   LayerNorm calls         12091     1.5%         4294         1707     7083.2  [CPU-us summed over cores]
+15:33:14   GLUE TOTAL              12091     1.5%         4294   (LayerNorm only; exp/sincos are
+15:33:14                                                   inside the parallel bin range)
+15:33:14 [BENCH] prof_end sentence=s2 run=2
+15:33:15 I (11751) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=3 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=91 wall_us=823627 internal_us=823579 compute_rtf=0.2925 first_pcm_us=181179 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=823718 playback_finish_us=823721 playback_rtf=0.2925 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:15 I (11752) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=3 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315812 psram_after_free=8315816
+15:33:15 [BENCH] prof_begin sentence=s2 run=3
+15:33:15   stage                      us    share   us/s-audio
+15:33:15   duration                10964     1.4%         3893
+15:33:15   acoustic               170377    21.3%        60503
+15:33:15   embed+stemLN            67444     8.4%        23950
+15:33:15   trunk dw+LN             44078     5.5%        15653
+15:33:15   trunk pw int8           80211    10.0%        28484
+15:33:15   head LN+quant            4847     0.6%         1721
+15:33:15   head int8+spec par     186579    23.3%        66257
+15:33:15   ifft                   149327    18.7%        53028
+15:33:15   ola+emit+dc             86406    10.8%        30684
+15:33:15   TOTAL(profiled)        800233   100.0%       284174   (frames 265)
+15:33:15   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:15   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:15   LayerNorm calls         12022     1.5%         4269         1707     7042.8  [CPU-us summed over cores]
+15:33:15   GLUE TOTAL              12022     1.5%         4269   (LayerNorm only; exp/sincos are
+15:33:15                                                   inside the parallel bin range)
+15:33:15 [BENCH] prof_end sentence=s2 run=3
+15:33:16 I (12592) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=4 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=127 wall_us=824553 internal_us=824501 compute_rtf=0.2928 first_pcm_us=186586 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=824680 playback_finish_us=824683 playback_rtf=0.2928 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:16 I (12593) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=4 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:16 [BENCH] prof_begin sentence=s2 run=4
+15:33:16   stage                      us    share   us/s-audio
+15:33:16   duration                10916     1.4%         3876
+15:33:16   acoustic               172355    21.6%        61206
+15:33:16   embed+stemLN            66598     8.3%        23650
+15:33:16   trunk dw+LN             45070     5.6%        16005
+15:33:16   trunk pw int8           79845    10.0%        28354
+15:33:16   head LN+quant            4769     0.6%         1694
+15:33:16   head int8+spec par     184070    23.0%        65366
+15:33:16   ifft                   150909    18.9%        53590
+15:33:16   ola+emit+dc             85161    10.6%        30242
+15:33:16   TOTAL(profiled)        799693   100.0%       283982   (frames 265)
+15:33:16   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:16   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:16   LayerNorm calls         11962     1.5%         4248         1707     7007.6  [CPU-us summed over cores]
+15:33:16   GLUE TOTAL              11962     1.5%         4248   (LayerNorm only; exp/sincos are
+15:33:16                                                   inside the parallel bin range)
+15:33:16 [BENCH] prof_end sentence=s2 run=4
+15:33:16 I (13435) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=5 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=92 wall_us=827870 internal_us=827819 compute_rtf=0.2940 first_pcm_us=185934 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=827962 playback_finish_us=827966 playback_rtf=0.2940 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:16 I (13437) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=5 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:16 [BENCH] prof_begin sentence=s2 run=5
+15:33:16   stage                      us    share   us/s-audio
+15:33:16   duration                10914     1.4%         3876
+15:33:16   acoustic               175527    21.8%        62332
+15:33:16   embed+stemLN            64768     8.1%        23000
+15:33:16   trunk dw+LN             46565     5.8%        16536
+15:33:16   trunk pw int8           82051    10.2%        29137
+15:33:16   head LN+quant            4831     0.6%         1716
+15:33:16   head int8+spec par     183437    22.8%        65141
+15:33:16   ifft                   149577    18.6%        53117
+15:33:16   ola+emit+dc             86842    10.8%        30839
+15:33:16   TOTAL(profiled)        804512   100.0%       285693   (frames 265)
+15:33:16   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:16   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:16   LayerNorm calls         11963     1.5%         4248         1707     7008.2  [CPU-us summed over cores]
+15:33:16   GLUE TOTAL              11963     1.5%         4248   (LayerNorm only; exp/sincos are
+15:33:16                                                   inside the parallel bin range)
+15:33:16 [BENCH] prof_end sentence=s2 run=5
+15:33:17 I (14273) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=6 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=114 wall_us=821693 internal_us=821639 compute_rtf=0.2918 first_pcm_us=183948 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=821807 playback_finish_us=821811 playback_rtf=0.2918 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:17 I (14275) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=6 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:17 [BENCH] prof_begin sentence=s2 run=6
+15:33:17   stage                      us    share   us/s-audio
+15:33:17   duration                10918     1.4%         3877
+15:33:17   acoustic               172013    21.5%        61084
+15:33:17   embed+stemLN            63907     8.0%        22694
+15:33:17   trunk dw+LN             44996     5.6%        15979
+15:33:17   trunk pw int8           80631    10.1%        28633
+15:33:17   head LN+quant            4832     0.6%         1716
+15:33:17   head int8+spec par     184314    23.1%        65452
+15:33:17   ifft                   150228    18.8%        53348
+15:33:17   ola+emit+dc             86542    10.8%        30732
+15:33:17   TOTAL(profiled)        798381   100.0%       283516   (frames 265)
+15:33:17   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:17   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:17   LayerNorm calls         12423     1.6%         4412         1707     7277.7  [CPU-us summed over cores]
+15:33:17   GLUE TOTAL              12423     1.6%         4412   (LayerNorm only; exp/sincos are
+15:33:17                                                   inside the parallel bin range)
+15:33:17 [BENCH] prof_end sentence=s2 run=6
+15:33:18 I (15116) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=7 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=165 wall_us=827637 internal_us=827580 compute_rtf=0.2939 first_pcm_us=185623 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=827802 playback_finish_us=827805 playback_rtf=0.2939 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:18 I (15118) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=7 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315696 psram_after_free=8315816
+15:33:18 [BENCH] prof_begin sentence=s2 run=7
+15:33:18   stage                      us    share   us/s-audio
+15:33:18   duration                12996     1.6%         4615
+15:33:18   acoustic               176499    21.9%        62677
+15:33:18   embed+stemLN            64134     8.0%        22775
+15:33:18   trunk dw+LN             45434     5.6%        16134
+15:33:18   trunk pw int8           81576    10.1%        28969
+15:33:18   head LN+quant            4588     0.6%         1629
+15:33:18   head int8+spec par     182098    22.6%        64665
+15:33:18   ifft                   151922    18.9%        53950
+15:33:18   ola+emit+dc             85093    10.6%        30218
+15:33:18   TOTAL(profiled)        804340   100.0%       285632   (frames 265)
+15:33:18   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:18   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:18   LayerNorm calls         11829     1.5%         4201         1707     6929.7  [CPU-us summed over cores]
+15:33:18   GLUE TOTAL              11829     1.5%         4201   (LayerNorm only; exp/sincos are
+15:33:18                                                   inside the parallel bin range)
+15:33:18 [BENCH] prof_end sentence=s2 run=7
+15:33:19 I (15950) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=8 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=91 wall_us=817267 internal_us=817216 compute_rtf=0.2902 first_pcm_us=186263 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=817358 playback_finish_us=817361 playback_rtf=0.2902 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:19 I (15951) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=8 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315696
+15:33:19 [BENCH] prof_begin sentence=s2 run=8
+15:33:19   stage                      us    share   us/s-audio
+15:33:19   duration                10931     1.4%         3882
+15:33:19   acoustic               174428    22.0%        61942
+15:33:19   embed+stemLN            63983     8.1%        22721
+15:33:19   trunk dw+LN             46091     5.8%        16368
+15:33:19   trunk pw int8           79770    10.1%        28327
+15:33:19   head LN+quant            4339     0.5%         1541
+15:33:19   head int8+spec par     180595    22.8%        64132
+15:33:19   ifft                   148446    18.7%        52715
+15:33:19   ola+emit+dc             83790    10.6%        29755
+15:33:19   TOTAL(profiled)        792373   100.0%       281382   (frames 265)
+15:33:19   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:19   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:19   LayerNorm calls         11817     1.5%         4196         1707     6922.7  [CPU-us summed over cores]
+15:33:19   GLUE TOTAL              11817     1.5%         4196   (LayerNorm only; exp/sincos are
+15:33:19                                                   inside the parallel bin range)
+15:33:19 [BENCH] prof_end sentence=s2 run=8
+15:33:20 I (16777) [BENCH]: speed mode=null sentence=s2 core=1 wifi=on api=on prof=1 phase=measure run=9 rc=0 tokens=42 frames=265 samples=67584 audio_s=2.8160 to_synth_us=114 wall_us=811851 internal_us=811797 compute_rtf=0.2883 first_pcm_us=181043 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=811965 playback_finish_us=811969 playback_rtf=0.2883 rms=0.0353 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=67117536 macs_scalar=0
+15:33:20 I (16779) [MEM]: speed_heap mode=null sentence=s2 phase=measure run=9 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=54728 after_largest=17408 after_min=37652 psram_before_free=8315696 psram_after_free=8314256
+15:33:20 [BENCH] prof_begin sentence=s2 run=9
+15:33:20   stage                      us    share   us/s-audio
+15:33:20   duration                10914     1.4%         3876
+15:33:20   acoustic               170585    21.6%        60577
+15:33:20   embed+stemLN            63920     8.1%        22699
+15:33:20   trunk dw+LN             44054     5.6%        15644
+15:33:20   trunk pw int8           78904    10.0%        28020
+15:33:20   head LN+quant            4701     0.6%         1669
+15:33:20   head int8+spec par     181829    23.1%        64570
+15:33:20   ifft                   149091    18.9%        52944
+15:33:20   ola+emit+dc             84733    10.7%        30090
+15:33:20   TOTAL(profiled)        788731   100.0%       280089   (frames 265)
+15:33:20   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:20   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:20   LayerNorm calls         11825     1.5%         4199         1707     6927.4  [CPU-us summed over cores]
+15:33:20   GLUE TOTAL              11825     1.5%         4199   (LayerNorm only; exp/sincos are
+15:33:20                                                   inside the parallel bin range)
+15:33:20 [BENCH] prof_end sentence=s2 run=9
+15:33:20 I (16794) [BENCH]: fixture sentence=s3 text_bytes=39 tokens=48 clauses=2 text="今日天氣好好，我哋去飲茶。"
+15:33:21 I (17624) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=warmup run=0 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=136 wall_us=828941 internal_us=828887 compute_rtf=0.2933 first_pcm_us=185125 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=829077 playback_finish_us=829081 playback_rtf=0.2933 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:21 I (17625) [MEM]: speed_heap mode=null sentence=s3 phase=warmup run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8314256 psram_after_free=8315816
+15:33:21 I (18466) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=0 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=106 wall_us=829209 internal_us=829162 compute_rtf=0.2934 first_pcm_us=187091 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=829315 playback_finish_us=829318 playback_rtf=0.2934 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:21 I (18467) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:21 [BENCH] prof_begin sentence=s3 run=0
+15:33:21   stage                      us    share   us/s-audio
+15:33:21   duration                12236     1.5%         4329
+15:33:21   acoustic               177247    22.0%        62705
+15:33:21   embed+stemLN            64496     8.0%        22817
+15:33:21   trunk dw+LN             46115     5.7%        16314
+15:33:21   trunk pw int8           80952    10.0%        28639
+15:33:21   head LN+quant            4685     0.6%         1657
+15:33:21   head int8+spec par     183428    22.8%        64892
+15:33:21   ifft                   150254    18.6%        53156
+15:33:21   ola+emit+dc             86684    10.8%        30667
+15:33:21   TOTAL(profiled)        806097   100.0%       285176   (frames 266)
+15:33:21   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:21   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:21   LayerNorm calls         11971     1.5%         4235         1714     6984.2  [CPU-us summed over cores]
+15:33:21   GLUE TOTAL              11971     1.5%         4235   (LayerNorm only; exp/sincos are
+15:33:21                                                   inside the parallel bin range)
+15:33:21 [BENCH] prof_end sentence=s3 run=0
+15:33:22 I (19314) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=1 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=94 wall_us=832213 internal_us=832159 compute_rtf=0.2944 first_pcm_us=188885 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=832307 playback_finish_us=832311 playback_rtf=0.2944 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:22 I (19315) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=1 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315696
+15:33:22 [BENCH] prof_begin sentence=s3 run=1
+15:33:22   stage                      us    share   us/s-audio
+15:33:22   duration                12205     1.5%         4318
+15:33:22   acoustic               180069    22.3%        63704
+15:33:22   embed+stemLN            64216     8.0%        22718
+15:33:22   trunk dw+LN             44252     5.5%        15655
+15:33:22   trunk pw int8           79161     9.8%        28005
+15:33:22   head LN+quant            4981     0.6%         1762
+15:33:22   head int8+spec par     184712    22.9%        65346
+15:33:22   ifft                   151222    18.7%        53498
+15:33:22   ola+emit+dc             86343    10.7%        30546
+15:33:22   TOTAL(profiled)        807161   100.0%       285552   (frames 266)
+15:33:22   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:22   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:22   LayerNorm calls         11883     1.5%         4204         1714     6932.9  [CPU-us summed over cores]
+15:33:22   GLUE TOTAL              11883     1.5%         4204   (LayerNorm only; exp/sincos are
+15:33:22                                                   inside the parallel bin range)
+15:33:22 [BENCH] prof_end sentence=s3 run=1
+15:33:23 I (20166) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=2 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=270 wall_us=836115 internal_us=836015 compute_rtf=0.2958 first_pcm_us=185661 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=836385 playback_finish_us=836388 playback_rtf=0.2958 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:23 I (20167) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=2 before_free=55176 before_largest=17408 before_min=37652 peak_free=55176 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8312632 psram_after_free=8315816
+15:33:23 [BENCH] prof_begin sentence=s3 run=2
+15:33:23   stage                      us    share   us/s-audio
+15:33:23   duration                14284     1.8%         5053
+15:33:23   acoustic               176783    21.8%        62541
+15:33:23   embed+stemLN            66701     8.2%        23597
+15:33:23   trunk dw+LN             45264     5.6%        16013
+15:33:23   trunk pw int8           81095    10.0%        28689
+15:33:23   head LN+quant            5071     0.6%         1794
+15:33:23   head int8+spec par     184930    22.8%        65423
+15:33:23   ifft                   151111    18.6%        53459
+15:33:23   ola+emit+dc             86031    10.6%        30435
+15:33:23   TOTAL(profiled)        811270   100.0%       287006   (frames 266)
+15:33:23   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:23   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:23   LayerNorm calls         11976     1.5%         4237         1714     6987.2  [CPU-us summed over cores]
+15:33:23   GLUE TOTAL              11976     1.5%         4237   (LayerNorm only; exp/sincos are
+15:33:23                                                   inside the parallel bin range)
+15:33:23 [BENCH] prof_end sentence=s3 run=2
+15:33:24 I (21013) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=3 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=96 wall_us=831817 internal_us=831768 compute_rtf=0.2943 first_pcm_us=186956 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=831913 playback_finish_us=831917 playback_rtf=0.2943 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:24 I (21015) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=3 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:24 [BENCH] prof_begin sentence=s3 run=3
+15:33:24   stage                      us    share   us/s-audio
+15:33:24   duration                12223     1.5%         4324
+15:33:24   acoustic               178454    22.1%        63132
+15:33:24   embed+stemLN            64303     8.0%        22749
+15:33:24   trunk dw+LN             45244     5.6%        16006
+15:33:24   trunk pw int8           81320    10.1%        28769
+15:33:24   head LN+quant            5136     0.6%         1817
+15:33:24   head int8+spec par     182701    22.6%        64635
+15:33:24   ifft                   152758    18.9%        54042
+15:33:24   ola+emit+dc             85932    10.6%        30400
+15:33:24   TOTAL(profiled)        808071   100.0%       285874   (frames 266)
+15:33:24   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:24   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:24   LayerNorm calls         12153     1.5%         4299         1714     7090.4  [CPU-us summed over cores]
+15:33:24   GLUE TOTAL              12153     1.5%         4299   (LayerNorm only; exp/sincos are
+15:33:24                                                   inside the parallel bin range)
+15:33:24 [BENCH] prof_end sentence=s3 run=3
+15:33:25 I (21866) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=4 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=132 wall_us=836718 internal_us=836670 compute_rtf=0.2960 first_pcm_us=186979 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=836850 playback_finish_us=836853 playback_rtf=0.2960 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:25 I (21868) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=4 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:25 [BENCH] prof_begin sentence=s3 run=4
+15:33:25   stage                      us    share   us/s-audio
+15:33:25   duration                12219     1.5%         4323
+15:33:25   acoustic               178096    21.9%        63006
+15:33:25   embed+stemLN            67966     8.4%        24045
+15:33:25   trunk dw+LN             44868     5.5%        15873
+15:33:25   trunk pw int8           80374     9.9%        28434
+15:33:25   head LN+quant            5973     0.7%         2113
+15:33:25   head int8+spec par     186109    22.9%        65840
+15:33:25   ifft                   152730    18.8%        54032
+15:33:25   ola+emit+dc             84865    10.4%        30023
+15:33:25   TOTAL(profiled)        813200   100.0%       287689   (frames 266)
+15:33:25   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:25   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:25   LayerNorm calls         13137     1.6%         4648         1714     7664.5  [CPU-us summed over cores]
+15:33:25   GLUE TOTAL              13137     1.6%         4648   (LayerNorm only; exp/sincos are
+15:33:25                                                   inside the parallel bin range)
+15:33:25 [BENCH] prof_end sentence=s3 run=4
+15:33:26 I (22713) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=5 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=94 wall_us=830782 internal_us=830729 compute_rtf=0.2939 first_pcm_us=183167 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=830876 playback_finish_us=830880 playback_rtf=0.2939 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:26 I (22715) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=5 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:26 [BENCH] prof_begin sentence=s3 run=5
+15:33:26   stage                      us    share   us/s-audio
+15:33:26   duration                12232     1.5%         4327
+15:33:26   acoustic               178884    22.2%        63284
+15:33:26   embed+stemLN            64268     8.0%        22736
+15:33:26   trunk dw+LN             44233     5.5%        15648
+15:33:26   trunk pw int8           79170     9.8%        28008
+15:33:26   head LN+quant            4925     0.6%         1742
+15:33:26   head int8+spec par     184848    22.9%        65394
+15:33:26   ifft                   153060    19.0%        54149
+15:33:26   ola+emit+dc             85944    10.6%        30405
+15:33:26   TOTAL(profiled)        807564   100.0%       285695   (frames 266)
+15:33:26   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:26   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:26   LayerNorm calls         11921     1.5%         4217         1714     6955.1  [CPU-us summed over cores]
+15:33:26   GLUE TOTAL              11921     1.5%         4217   (LayerNorm only; exp/sincos are
+15:33:26                                                   inside the parallel bin range)
+15:33:26 [BENCH] prof_end sentence=s3 run=5
+15:33:26 I (23565) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=6 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=92 wall_us=835563 internal_us=835509 compute_rtf=0.2956 first_pcm_us=187139 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=835655 playback_finish_us=835659 playback_rtf=0.2956 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:26 I (23566) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=6 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:26 [BENCH] prof_begin sentence=s3 run=6
+15:33:26   stage                      us    share   us/s-audio
+15:33:26   duration                12292     1.5%         4349
+15:33:26   acoustic               178004    22.0%        62973
+15:33:26   embed+stemLN            64257     7.9%        22732
+15:33:26   trunk dw+LN             45922     5.7%        16246
+15:33:26   trunk pw int8           82400    10.2%        29151
+15:33:26   head LN+quant            4964     0.6%         1756
+15:33:26   head int8+spec par     183507    22.7%        64920
+15:33:26   ifft                   152471    18.8%        53940
+15:33:26   ola+emit+dc             86024    10.6%        30433
+15:33:26   TOTAL(profiled)        809841   100.0%       286500   (frames 266)
+15:33:26   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:26   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:26   LayerNorm calls         12081     1.5%         4274         1714     7048.4  [CPU-us summed over cores]
+15:33:26   GLUE TOTAL              12081     1.5%         4274   (LayerNorm only; exp/sincos are
+15:33:26                                                   inside the parallel bin range)
+15:33:26 [BENCH] prof_end sentence=s3 run=6
+15:33:27 I (24413) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=7 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=90 wall_us=832371 internal_us=832321 compute_rtf=0.2945 first_pcm_us=188326 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=832461 playback_finish_us=832464 playback_rtf=0.2945 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:27 I (24414) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=7 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:27 [BENCH] prof_begin sentence=s3 run=7
+15:33:27   stage                      us    share   us/s-audio
+15:33:27   duration                12238     1.5%         4329
+15:33:27   acoustic               174047    21.5%        61573
+15:33:27   embed+stemLN            68272     8.4%        24153
+15:33:27   trunk dw+LN             44320     5.5%        15679
+15:33:27   trunk pw int8           80125     9.9%        28346
+15:33:27   head LN+quant            4990     0.6%         1765
+15:33:27   head int8+spec par     185201    22.9%        65519
+15:33:27   ifft                   152675    18.9%        54012
+15:33:27   ola+emit+dc             86600    10.7%        30637
+15:33:27   TOTAL(profiled)        808468   100.0%       286015   (frames 266)
+15:33:27   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:27   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:27   LayerNorm calls         12070     1.5%         4270         1714     7042.0  [CPU-us summed over cores]
+15:33:27   GLUE TOTAL              12070     1.5%         4270   (LayerNorm only; exp/sincos are
+15:33:27                                                   inside the parallel bin range)
+15:33:27 [BENCH] prof_end sentence=s3 run=7
+15:33:28 I (25243) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=8 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=92 wall_us=814879 internal_us=814830 compute_rtf=0.2883 first_pcm_us=183401 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=814971 playback_finish_us=814974 playback_rtf=0.2883 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:28 I (25245) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=8 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315696
+15:33:28 [BENCH] prof_begin sentence=s3 run=8
+15:33:28   stage                      us    share   us/s-audio
+15:33:28   duration                12203     1.5%         4317
+15:33:28   acoustic               174178    22.0%        61620
+15:33:28   embed+stemLN            64381     8.1%        22776
+15:33:28   trunk dw+LN             44240     5.6%        15651
+15:33:28   trunk pw int8           79173    10.0%        28009
+15:33:28   head LN+quant            4319     0.5%         1528
+15:33:28   head int8+spec par     179805    22.7%        63610
+15:33:28   ifft                   148793    18.8%        52639
+15:33:28   ola+emit+dc             85112    10.7%        30110
+15:33:28   TOTAL(profiled)        792204   100.0%       280261   (frames 266)
+15:33:28   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:28   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:28   LayerNorm calls         11749     1.5%         4156         1714     6854.7  [CPU-us summed over cores]
+15:33:28   GLUE TOTAL              11749     1.5%         4156   (LayerNorm only; exp/sincos are
+15:33:28                                                   inside the parallel bin range)
+15:33:28 [BENCH] prof_end sentence=s3 run=8
+15:33:29 I (26095) [BENCH]: speed mode=null sentence=s3 core=1 wifi=on api=on prof=1 phase=measure run=9 rc=0 tokens=48 frames=266 samples=67840 audio_s=2.8267 to_synth_us=94 wall_us=835526 internal_us=835476 compute_rtf=0.2956 first_pcm_us=187464 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=835620 playback_finish_us=835624 playback_rtf=0.2956 rms=0.0336 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=68054784 macs_scalar=0
+15:33:29 I (26097) [MEM]: speed_heap mode=null sentence=s3 phase=measure run=9 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315696 psram_after_free=8315816
+15:33:29 [BENCH] prof_begin sentence=s3 run=9
+15:33:29   stage                      us    share   us/s-audio
+15:33:29   duration                14413     1.8%         5099
+15:33:29   acoustic               177295    21.8%        62722
+15:33:29   embed+stemLN            68578     8.4%        24261
+15:33:29   trunk dw+LN             44271     5.5%        15662
+15:33:29   trunk pw int8           79298     9.8%        28054
+15:33:29   head LN+quant            5055     0.6%         1788
+15:33:29   head int8+spec par     184409    22.7%        65239
+15:33:29   ifft                   153133    18.9%        54174
+15:33:29   ola+emit+dc             85800    10.6%        30354
+15:33:29   TOTAL(profiled)        812252   100.0%       287353   (frames 266)
+15:33:29   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:29   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:29   LayerNorm calls         12063     1.5%         4268         1714     7037.9  [CPU-us summed over cores]
+15:33:29   GLUE TOTAL              12063     1.5%         4268   (LayerNorm only; exp/sincos are
+15:33:29                                                   inside the parallel bin range)
+15:33:29 [BENCH] prof_end sentence=s3 run=9
+15:33:29 I (26111) [BENCH]: fixture sentence=s4 text_bytes=273 tokens=348 clauses=6 text="今日係十二月三十號，我想試下喺呢部機上面跑廣東話語音合成，睇下速度夠唔夠快，可唔可以順暢咁講完一段長啲嘅說話，等我知道實際表現同埋仲有咩地方要改善，然後再決定下一步應該點樣做會好啲。"
+15:33:35 I (32188) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=warmup run=0 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=92 wall_us=6076034 internal_us=6075984 compute_rtf=0.2909 first_pcm_us=259685 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6076126 playback_finish_us=6076129 playback_rtf=0.2909 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:33:35 I (32190) [MEM]: speed_heap mode=null sentence=s4 phase=warmup run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8314256
+15:33:41 I (38305) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=0 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=97 wall_us=6105138 internal_us=6105086 compute_rtf=0.2923 first_pcm_us=260391 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6105235 playback_finish_us=6105239 playback_rtf=0.2923 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:33:41 I (38307) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=0 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8314256 psram_after_free=8315816
+15:33:41 [BENCH] prof_begin sentence=s4 run=0
+15:33:41   stage                      us    share   us/s-audio
+15:33:41   duration                81535     1.4%         3904
+15:33:41   acoustic              1322906    22.1%        63341
+15:33:41   embed+stemLN           498823     8.4%        23884
+15:33:41   trunk dw+LN            327860     5.5%        15698
+15:33:41   trunk pw int8          596262    10.0%        28549
+15:33:41   head LN+quant           35906     0.6%         1719
+15:33:41   head int8+spec par    1361788    22.8%        65203
+15:33:41   ifft                  1119618    18.7%        53608
+15:33:41   ola+emit+dc            629010    10.5%        30117
+15:33:41   TOTAL(profiled)       5973708   100.0%       286024   (frames 1959)
+15:33:41   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:41   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:41   LayerNorm calls         87608     1.5%         4195        12654     6923.3  [CPU-us summed over cores]
+15:33:41   GLUE TOTAL              87608     1.5%         4195   (LayerNorm only; exp/sincos are
+15:33:41                                                   inside the parallel bin range)
+15:33:41 [BENCH] prof_end sentence=s4 run=0
+15:33:47 I (44418) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=1 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=91 wall_us=6096874 internal_us=6096823 compute_rtf=0.2919 first_pcm_us=260039 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6096965 playback_finish_us=6096969 playback_rtf=0.2919 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:33:47 I (44420) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=1 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:33:47 [BENCH] prof_begin sentence=s4 run=1
+15:33:47   stage                      us    share   us/s-audio
+15:33:47   duration                81513     1.4%         3903
+15:33:47   acoustic              1311156    22.0%        62779
+15:33:47   embed+stemLN           492610     8.3%        23586
+15:33:47   trunk dw+LN            328026     5.5%        15706
+15:33:47   trunk pw int8          593033     9.9%        28395
+15:33:47   head LN+quant           38115     0.6%         1825
+15:33:47   head int8+spec par    1364266    22.9%        65322
+15:33:47   ifft                  1117388    18.7%        53501
+15:33:47   ola+emit+dc            637247    10.7%        30512
+15:33:47   TOTAL(profiled)       5963354   100.0%       285528   (frames 1959)
+15:33:47   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:47   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:47   LayerNorm calls         89211     1.5%         4271        12654     7050.0  [CPU-us summed over cores]
+15:33:47   GLUE TOTAL              89211     1.5%         4271   (LayerNorm only; exp/sincos are
+15:33:47                                                   inside the parallel bin range)
+15:33:47 [BENCH] prof_end sentence=s4 run=1
+15:33:53 I (50513) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=2 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=227 wall_us=6078224 internal_us=6078154 compute_rtf=0.2910 first_pcm_us=254584 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6078451 playback_finish_us=6078454 playback_rtf=0.2910 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:33:53 I (50514) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=2 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8314028 psram_after_free=8315816
+15:33:53 [BENCH] prof_begin sentence=s4 run=2
+15:33:53   stage                      us    share   us/s-audio
+15:33:53   duration                81516     1.4%         3903
+15:33:53   acoustic              1311225    22.0%        62782
+15:33:53   embed+stemLN           507952     8.5%        24321
+15:33:53   trunk dw+LN            326735     5.5%        15644
+15:33:53   trunk pw int8          591866     9.9%        28339
+15:33:53   head LN+quant           35056     0.6%         1678
+15:33:53   head int8+spec par    1351686    22.7%        64719
+15:33:53   ifft                  1111996    18.7%        53243
+15:33:53   ola+emit+dc            630691    10.6%        30198
+15:33:53   TOTAL(profiled)       5948723   100.0%       284828   (frames 1959)
+15:33:53   -- FLOAT GLUE (already counted inside the stages above) --
+15:33:53   primitive                  us    share   us/s-audio        calls    ns/call
+15:33:53   LayerNorm calls         87301     1.5%         4180        12654     6899.1  [CPU-us summed over cores]
+15:33:53   GLUE TOTAL              87301     1.5%         4180   (LayerNorm only; exp/sincos are
+15:33:53                                                   inside the parallel bin range)
+15:33:53 [BENCH] prof_end sentence=s4 run=2
+15:34:00 I (56625) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=3 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=119 wall_us=6095426 internal_us=6095374 compute_rtf=0.2919 first_pcm_us=265169 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6095545 playback_finish_us=6095549 playback_rtf=0.2919 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:00 I (56626) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=3 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:34:00 [BENCH] prof_begin sentence=s4 run=3
+15:34:00   stage                      us    share   us/s-audio
+15:34:00   duration                86730     1.5%         4153
+15:34:00   acoustic              1320807    22.2%        63241
+15:34:00   embed+stemLN           492625     8.3%        23587
+15:34:00   trunk dw+LN            332384     5.6%        15915
+15:34:00   trunk pw int8          591368     9.9%        28315
+15:34:00   head LN+quant           36548     0.6%         1750
+15:34:00   head int8+spec par    1358396    22.8%        65041
+15:34:00   ifft                  1115638    18.7%        53417
+15:34:00   ola+emit+dc            626585    10.5%        30001
+15:34:00   TOTAL(profiled)       5961081   100.0%       285419   (frames 1959)
+15:34:00   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:00   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:00   LayerNorm calls         90473     1.5%         4332        12654     7149.8  [CPU-us summed over cores]
+15:34:00   GLUE TOTAL              90473     1.5%         4332   (LayerNorm only; exp/sincos are
+15:34:00                                                   inside the parallel bin range)
+15:34:00 [BENCH] prof_end sentence=s4 run=3
+15:34:06 I (62732) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=4 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=93 wall_us=6091491 internal_us=6091441 compute_rtf=0.2917 first_pcm_us=258634 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6091584 playback_finish_us=6091587 playback_rtf=0.2917 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:06 I (62733) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=4 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:34:06 [BENCH] prof_begin sentence=s4 run=4
+15:34:06   stage                      us    share   us/s-audio
+15:34:06   duration                81602     1.4%         3907
+15:34:06   acoustic              1308397    22.0%        62647
+15:34:06   embed+stemLN           502243     8.4%        24048
+15:34:06   trunk dw+LN            328859     5.5%        15746
+15:34:06   trunk pw int8          593612    10.0%        28422
+15:34:06   head LN+quant           35823     0.6%         1715
+15:34:06   head int8+spec par    1366784    22.9%        65442
+15:34:06   ifft                  1112893    18.7%        53286
+15:34:06   ola+emit+dc            627624    10.5%        30051
+15:34:06   TOTAL(profiled)       5957837   100.0%       285264   (frames 1959)
+15:34:06   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:06   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:06   LayerNorm calls         87652     1.5%         4197        12654     6926.8  [CPU-us summed over cores]
+15:34:06   GLUE TOTAL              87652     1.5%         4197   (LayerNorm only; exp/sincos are
+15:34:06                                                   inside the parallel bin range)
+15:34:06 [BENCH] prof_end sentence=s4 run=4
+15:34:12 I (68823) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=5 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=100 wall_us=6076036 internal_us=6075980 compute_rtf=0.2909 first_pcm_us=258159 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6076136 playback_finish_us=6076139 playback_rtf=0.2909 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:12 I (68825) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=5 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:34:12 [BENCH] prof_begin sentence=s4 run=5
+15:34:12   stage                      us    share   us/s-audio
+15:34:12   duration                81658     1.4%         3910
+15:34:12   acoustic              1319000    22.2%        63154
+15:34:12   embed+stemLN           494076     8.3%        23657
+15:34:12   trunk dw+LN            332633     5.6%        15927
+15:34:12   trunk pw int8          594679    10.0%        28474
+15:34:12   head LN+quant           34466     0.6%         1650
+15:34:12   head int8+spec par    1352808    22.8%        64773
+15:34:12   ifft                  1107480    18.6%        53027
+15:34:12   ola+emit+dc            627972    10.6%        30068
+15:34:12   TOTAL(profiled)       5944772   100.0%       284639   (frames 1959)
+15:34:12   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:12   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:12   LayerNorm calls         87402     1.5%         4185        12654     6907.1  [CPU-us summed over cores]
+15:34:12   GLUE TOTAL              87402     1.5%         4185   (LayerNorm only; exp/sincos are
+15:34:12                                                   inside the parallel bin range)
+15:34:12 [BENCH] prof_end sentence=s4 run=5
+15:34:18 I (74915) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=6 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=90 wall_us=6075240 internal_us=6075185 compute_rtf=0.2909 first_pcm_us=260233 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6075330 playback_finish_us=6075334 playback_rtf=0.2909 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:18 I (74916) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=6 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:34:18 [BENCH] prof_begin sentence=s4 run=6
+15:34:18   stage                      us    share   us/s-audio
+15:34:18   duration                81458     1.4%         3900
+15:34:18   acoustic              1313945    22.1%        62912
+15:34:18   embed+stemLN           497443     8.4%        23818
+15:34:18   trunk dw+LN            330807     5.6%        15839
+15:34:18   trunk pw int8          598932    10.1%        28677
+15:34:18   head LN+quant           34590     0.6%         1656
+15:34:18   head int8+spec par    1351187    22.7%        64695
+15:34:18   ifft                  1107830    18.6%        53043
+15:34:18   ola+emit+dc            628478    10.6%        30092
+15:34:18   TOTAL(profiled)       5944670   100.0%       284634   (frames 1959)
+15:34:18   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:18   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:18   LayerNorm calls         88578     1.5%         4241        12654     7000.0  [CPU-us summed over cores]
+15:34:18   GLUE TOTAL              88578     1.5%         4241   (LayerNorm only; exp/sincos are
+15:34:18                                                   inside the parallel bin range)
+15:34:18 [BENCH] prof_end sentence=s4 run=6
+15:34:24 I (81015) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=7 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=96 wall_us=6084614 internal_us=6084565 compute_rtf=0.2913 first_pcm_us=259871 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6084710 playback_finish_us=6084713 playback_rtf=0.2913 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:24 I (81016) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=7 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315816 psram_after_free=8315816
+15:34:24 [BENCH] prof_begin sentence=s4 run=7
+15:34:24   stage                      us    share   us/s-audio
+15:34:24   duration                87053     1.5%         4168
+15:34:24   acoustic              1313453    22.1%        62889
+15:34:24   embed+stemLN           495913     8.3%        23745
+15:34:24   trunk dw+LN            332357     5.6%        15913
+15:34:24   trunk pw int8          591663     9.9%        28329
+15:34:24   head LN+quant           35945     0.6%         1721
+15:34:24   head int8+spec par    1352713    22.7%        64769
+15:34:24   ifft                  1117066    18.8%        53486
+15:34:24   ola+emit+dc            628396    10.6%        30088
+15:34:24   TOTAL(profiled)       5954559   100.0%       285107   (frames 1959)
+15:34:24   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:24   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:24   LayerNorm calls         88937     1.5%         4258        12654     7028.4  [CPU-us summed over cores]
+15:34:24   GLUE TOTAL              88937     1.5%         4258   (LayerNorm only; exp/sincos are
+15:34:24                                                   inside the parallel bin range)
+15:34:24 [BENCH] prof_end sentence=s4 run=7
+15:34:30 I (87101) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=8 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=264 wall_us=6070219 internal_us=6070153 compute_rtf=0.2906 first_pcm_us=262806 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6070483 playback_finish_us=6070486 playback_rtf=0.2906 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:30 I (87102) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=8 before_free=55288 before_largest=17408 before_min=37652 peak_free=55288 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315696 psram_after_free=8315696
+15:34:30 [BENCH] prof_begin sentence=s4 run=8
+15:34:30   stage                      us    share   us/s-audio
+15:34:30   duration                85330     1.4%         4086
+15:34:30   acoustic              1301982    21.9%        62340
+15:34:30   embed+stemLN           498086     8.4%        23849
+15:34:30   trunk dw+LN            332830     5.6%        15936
+15:34:30   trunk pw int8          589551     9.9%        28228
+15:34:30   head LN+quant           34982     0.6%         1675
+15:34:30   head int8+spec par    1356941    22.8%        64971
+15:34:30   ifft                  1116679    18.8%        53467
+15:34:30   ola+emit+dc            624868    10.5%        29919
+15:34:30   TOTAL(profiled)       5941249   100.0%       284470   (frames 1959)
+15:34:30   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:30   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:30   LayerNorm calls         87730     1.5%         4201        12654     6933.0  [CPU-us summed over cores]
+15:34:30   GLUE TOTAL              87730     1.5%         4201   (LayerNorm only; exp/sincos are
+15:34:30                                                   inside the parallel bin range)
+15:34:30 [BENCH] prof_end sentence=s4 run=8
+15:34:36 I (93204) [BENCH]: speed mode=null sentence=s4 core=1 wifi=on api=on prof=1 phase=measure run=9 rc=0 tokens=348 frames=1959 samples=501248 audio_s=20.8853 to_synth_us=167 wall_us=6087492 internal_us=6087389 compute_rtf=0.2915 first_pcm_us=263457 first_i2s_start_us=-1 first_i2s_end_us=-1 feed_us=6087659 playback_finish_us=6087662 playback_rtf=0.2915 rms=0.0344 arena_bytes=98704 arena_peak=84208 arena_internal=1 macs_simd=511963680 macs_scalar=0
+15:34:36 I (93206) [MEM]: speed_heap mode=null sentence=s4 phase=measure run=9 before_free=55176 before_largest=17408 before_min=37652 peak_free=55176 peak_largest=17408 after_free=55288 after_largest=17408 after_min=37652 psram_before_free=8315756 psram_after_free=8315816
+15:34:36 [BENCH] prof_begin sentence=s4 run=9
+15:34:36   stage                      us    share   us/s-audio
+15:34:36   duration                85279     1.4%         4083
+15:34:36   acoustic              1312183    22.0%        62828
+15:34:36   embed+stemLN           502964     8.4%        24082
+15:34:36   trunk dw+LN            329027     5.5%        15754
+15:34:36   trunk pw int8          591066     9.9%        28301
+15:34:36   head LN+quant           35369     0.6%         1693
+15:34:36   head int8+spec par    1354456    22.7%        64852
+15:34:36   ifft                  1114012    18.7%        53339
+15:34:36   ola+emit+dc            630213    10.6%        30175
+15:34:36   TOTAL(profiled)       5954569   100.0%       285108   (frames 1959)
+15:34:36   -- FLOAT GLUE (already counted inside the stages above) --
+15:34:36   primitive                  us    share   us/s-audio        calls    ns/call
+15:34:36   LayerNorm calls         87649     1.5%         4197        12654     6926.6  [CPU-us summed over cores]
+15:34:36   GLUE TOTAL              87649     1.5%         4197   (LayerNorm only; exp/sincos are
+15:34:36                                                   inside the parallel bin range)
+15:34:36 [BENCH] prof_end sentence=s4 run=9
+15:34:36 I (93220) [BENCH]: speed_suite_done mode=null core=1 wifi=on api=on failed=0
+15:34:36 I (93220) [BOOT]: speed_task_done rc=0

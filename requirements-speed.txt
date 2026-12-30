@@ -1,0 +1,3 @@
+# Host-only tokenisation for scripts/generate_speed_fixtures.py (not firmware deps)
+ToJyutping==3.3.0
+cmudict

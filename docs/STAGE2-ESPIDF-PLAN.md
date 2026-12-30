@@ -1,7 +1,8 @@
 # Stage 2 ESP-IDF Plan — Cantonese Local TTS (revised)
 
 日期：2026-12-30
-狀態：**Approved with fixes by Astra follow-up (2026-12-30) — M0 authorized after incorporating checklist; Stage 2 IDF pin v6.1.0**
+狀態：**M0 gate PASS（mean/median compute RTF ~0.29 on real hardware）；Stage 1 speed follow-up 已完成，M1–M5 feature work 暫停等 Wed 決定（2026-12-30）**
+已採用：官方 ESP-IDF v6.1 tag `v6.1` (`fff9895c...`)、GCC 15.2.0、Python 3.14.4、`-O2` + per-TU `SNT_NANO_FAST_MATH=1`、`CONFIG_ESP_TASK_WDT_TIMEOUT_S=30`；Astra follow-up 批准清單已套用。
 前置：Stage 1 friend-test PASS
 相關文件：`GLOSSARY.md`、`docs/adr/0001`–`0005`、`docs/esp32-s3-friend-test-report.md`
 外部審計：`memory-bank/plans/2026-12-30-stage2-espidf/research/`

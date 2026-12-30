@@ -1,0 +1,529 @@
+{
+  "groups": {
+    "null/s1/core1": {
+      "n": 10,
+      "metrics": {
+        "tokens": {
+          "n": 10,
+          "median": 22.0,
+          "min": 22.0,
+          "max": 22.0,
+          "mean": 22.0
+        },
+        "frames": {
+          "n": 10,
+          "median": 142.0,
+          "min": 142.0,
+          "max": 142.0,
+          "mean": 142.0
+        },
+        "samples": {
+          "n": 10,
+          "median": 36096.0,
+          "min": 36096.0,
+          "max": 36096.0,
+          "mean": 36096.0
+        },
+        "audio_s": {
+          "n": 10,
+          "median": 1.504,
+          "min": 1.504,
+          "max": 1.504,
+          "mean": 1.504
+        },
+        "to_synth_us": {
+          "n": 10,
+          "median": 93.5,
+          "min": 89.0,
+          "max": 136.0,
+          "mean": 97.5
+        },
+        "wall_us": {
+          "n": 10,
+          "median": 443655.0,
+          "min": 439385.0,
+          "max": 445990.0,
+          "mean": 443467.4
+        },
+        "internal_us": {
+          "n": 10,
+          "median": 443603.0,
+          "min": 439332.0,
+          "max": 445928.0,
+          "mean": 443417.8
+        },
+        "compute_rtf": {
+          "n": 10,
+          "median": 0.2949,
+          "min": 0.2921,
+          "max": 0.2965,
+          "mean": 0.2949
+        },
+        "first_pcm_us": {
+          "n": 10,
+          "median": 174215.5,
+          "min": 169370.0,
+          "max": 174974.0,
+          "mean": 173791.9
+        },
+        "first_i2s_start_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "first_i2s_end_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "feed_us": {
+          "n": 10,
+          "median": 443749.5,
+          "min": 439478.0,
+          "max": 446126.0,
+          "mean": 443564.9
+        },
+        "playback_finish_us": {
+          "n": 10,
+          "median": 443750.5,
+          "min": 439479.0,
+          "max": 446127.0,
+          "mean": 443565.8
+        },
+        "playback_rtf": {
+          "n": 10,
+          "median": 0.2949,
+          "min": 0.2921,
+          "max": 0.2965,
+          "mean": 0.2949
+        },
+        "arena_peak": {
+          "n": 10,
+          "median": 76528.0,
+          "min": 76528.0,
+          "max": 76528.0,
+          "mean": 76528.0
+        },
+        "macs_simd": {
+          "n": 10,
+          "median": 35310528.0,
+          "min": 35310528.0,
+          "max": 35310528.0,
+          "mean": 35310528.0
+        },
+        "macs_scalar": {
+          "n": 10,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0
+        },
+        "rms": {
+          "n": 10,
+          "median": 0.0385,
+          "min": 0.0385,
+          "max": 0.0385,
+          "mean": 0.0385
+        }
+      }
+    },
+    "null/s2/core1": {
+      "n": 10,
+      "metrics": {
+        "tokens": {
+          "n": 10,
+          "median": 42.0,
+          "min": 42.0,
+          "max": 42.0,
+          "mean": 42.0
+        },
+        "frames": {
+          "n": 10,
+          "median": 265.0,
+          "min": 265.0,
+          "max": 265.0,
+          "mean": 265.0
+        },
+        "samples": {
+          "n": 10,
+          "median": 67584.0,
+          "min": 67584.0,
+          "max": 67584.0,
+          "mean": 67584.0
+        },
+        "audio_s": {
+          "n": 10,
+          "median": 2.816,
+          "min": 2.816,
+          "max": 2.816,
+          "mean": 2.816
+        },
+        "to_synth_us": {
+          "n": 10,
+          "median": 94.0,
+          "min": 91.0,
+          "max": 176.0,
+          "mean": 107.8
+        },
+        "wall_us": {
+          "n": 10,
+          "median": 817055.5,
+          "min": 811100.0,
+          "max": 822801.0,
+          "mean": 817390.1
+        },
+        "internal_us": {
+          "n": 10,
+          "median": 817002.0,
+          "min": 811051.0,
+          "max": 822755.0,
+          "mean": 817274.3
+        },
+        "compute_rtf": {
+          "n": 10,
+          "median": 0.2902,
+          "min": 0.288,
+          "max": 0.2922,
+          "mean": 0.2903
+        },
+        "first_pcm_us": {
+          "n": 10,
+          "median": 184526.5,
+          "min": 179532.0,
+          "max": 184968.0,
+          "mean": 183350.7
+        },
+        "first_i2s_start_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "first_i2s_end_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "feed_us": {
+          "n": 10,
+          "median": 817148.5,
+          "min": 811193.0,
+          "max": 822892.0,
+          "mean": 817497.9
+        },
+        "playback_finish_us": {
+          "n": 10,
+          "median": 817149.0,
+          "min": 811194.0,
+          "max": 822893.0,
+          "mean": 817498.7
+        },
+        "playback_rtf": {
+          "n": 10,
+          "median": 0.2902,
+          "min": 0.288,
+          "max": 0.2922,
+          "mean": 0.2903
+        },
+        "arena_peak": {
+          "n": 10,
+          "median": 84208.0,
+          "min": 84208.0,
+          "max": 84208.0,
+          "mean": 84208.0
+        },
+        "macs_simd": {
+          "n": 10,
+          "median": 67117536.0,
+          "min": 67117536.0,
+          "max": 67117536.0,
+          "mean": 67117536.0
+        },
+        "macs_scalar": {
+          "n": 10,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0
+        },
+        "rms": {
+          "n": 10,
+          "median": 0.0353,
+          "min": 0.0353,
+          "max": 0.0353,
+          "mean": 0.0353
+        }
+      }
+    },
+    "null/s3/core1": {
+      "n": 10,
+      "metrics": {
+        "tokens": {
+          "n": 10,
+          "median": 48.0,
+          "min": 48.0,
+          "max": 48.0,
+          "mean": 48.0
+        },
+        "frames": {
+          "n": 10,
+          "median": 266.0,
+          "min": 266.0,
+          "max": 266.0,
+          "mean": 266.0
+        },
+        "samples": {
+          "n": 10,
+          "median": 67840.0,
+          "min": 67840.0,
+          "max": 67840.0,
+          "mean": 67840.0
+        },
+        "audio_s": {
+          "n": 10,
+          "median": 2.8267,
+          "min": 2.8267,
+          "max": 2.8267,
+          "mean": 2.8267
+        },
+        "to_synth_us": {
+          "n": 10,
+          "median": 94.0,
+          "min": 91.0,
+          "max": 153.0,
+          "mean": 100.6
+        },
+        "wall_us": {
+          "n": 10,
+          "median": 825329.5,
+          "min": 820753.0,
+          "max": 831948.0,
+          "mean": 826677.3
+        },
+        "internal_us": {
+          "n": 10,
+          "median": 825276.5,
+          "min": 820700.0,
+          "max": 831903.0,
+          "mean": 826626.6
+        },
+        "compute_rtf": {
+          "n": 10,
+          "median": 0.292,
+          "min": 0.2904,
+          "max": 0.2943,
+          "mean": 0.2925
+        },
+        "first_pcm_us": {
+          "n": 10,
+          "median": 186783.5,
+          "min": 183334.0,
+          "max": 187890.0,
+          "mean": 186321.3
+        },
+        "first_i2s_start_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "first_i2s_end_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "feed_us": {
+          "n": 10,
+          "median": 825451.5,
+          "min": 820854.0,
+          "max": 832039.0,
+          "mean": 826777.9
+        },
+        "playback_finish_us": {
+          "n": 10,
+          "median": 825452.0,
+          "min": 820855.0,
+          "max": 832040.0,
+          "mean": 826778.8
+        },
+        "playback_rtf": {
+          "n": 10,
+          "median": 0.292,
+          "min": 0.2904,
+          "max": 0.2943,
+          "mean": 0.2925
+        },
+        "arena_peak": {
+          "n": 10,
+          "median": 84208.0,
+          "min": 84208.0,
+          "max": 84208.0,
+          "mean": 84208.0
+        },
+        "macs_simd": {
+          "n": 10,
+          "median": 68054784.0,
+          "min": 68054784.0,
+          "max": 68054784.0,
+          "mean": 68054784.0
+        },
+        "macs_scalar": {
+          "n": 10,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0
+        },
+        "rms": {
+          "n": 10,
+          "median": 0.0336,
+          "min": 0.0336,
+          "max": 0.0336,
+          "mean": 0.0336
+        }
+      }
+    },
+    "null/s4/core1": {
+      "n": 10,
+      "metrics": {
+        "tokens": {
+          "n": 10,
+          "median": 348.0,
+          "min": 348.0,
+          "max": 348.0,
+          "mean": 348.0
+        },
+        "frames": {
+          "n": 10,
+          "median": 1959.0,
+          "min": 1959.0,
+          "max": 1959.0,
+          "mean": 1959.0
+        },
+        "samples": {
+          "n": 10,
+          "median": 501248.0,
+          "min": 501248.0,
+          "max": 501248.0,
+          "mean": 501248.0
+        },
+        "audio_s": {
+          "n": 10,
+          "median": 20.8853,
+          "min": 20.8853,
+          "max": 20.8853,
+          "mean": 20.8853
+        },
+        "to_synth_us": {
+          "n": 10,
+          "median": 94.0,
+          "min": 89.0,
+          "max": 153.0,
+          "mean": 106.2
+        },
+        "wall_us": {
+          "n": 10,
+          "median": 6007022.0,
+          "min": 5975021.0,
+          "max": 6042978.0,
+          "mean": 6011114.9
+        },
+        "internal_us": {
+          "n": 10,
+          "median": 6006964.0,
+          "min": 5974966.0,
+          "max": 6042927.0,
+          "mean": 6011060.8
+        },
+        "compute_rtf": {
+          "n": 10,
+          "median": 0.2876,
+          "min": 0.2861,
+          "max": 0.2893,
+          "mean": 0.2878
+        },
+        "first_pcm_us": {
+          "n": 10,
+          "median": 256029.5,
+          "min": 252956.0,
+          "max": 261633.0,
+          "mean": 256094.8
+        },
+        "first_i2s_start_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "first_i2s_end_us": {
+          "n": 10,
+          "median": -1.0,
+          "min": -1.0,
+          "max": -1.0,
+          "mean": -1.0
+        },
+        "feed_us": {
+          "n": 10,
+          "median": 6007145.0,
+          "min": 5975111.0,
+          "max": 6043093.0,
+          "mean": 6011221.1
+        },
+        "playback_finish_us": {
+          "n": 10,
+          "median": 6007146.0,
+          "min": 5975112.0,
+          "max": 6043094.0,
+          "mean": 6011222.1
+        },
+        "playback_rtf": {
+          "n": 10,
+          "median": 0.2876,
+          "min": 0.2861,
+          "max": 0.2893,
+          "mean": 0.2878
+        },
+        "arena_peak": {
+          "n": 10,
+          "median": 84208.0,
+          "min": 84208.0,
+          "max": 84208.0,
+          "mean": 84208.0
+        },
+        "macs_simd": {
+          "n": 10,
+          "median": 511963680.0,
+          "min": 511963680.0,
+          "max": 511963680.0,
+          "mean": 511963680.0
+        },
+        "macs_scalar": {
+          "n": 10,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "mean": 0.0
+        },
+        "rms": {
+          "n": 10,
+          "median": 0.0344,
+          "min": 0.0344,
+          "max": 0.0344,
+          "mean": 0.0344
+        }
+      }
+    }
+  },
+  "prof": {}
+}

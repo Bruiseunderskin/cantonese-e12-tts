@@ -114,3 +114,68 @@ despite Astra's stricter suggestion; no Stage 2 code started.
   not adjacent-file SPDX assumptions.
 
 **Status:** ✅ Plan revised — **awaiting Wed approval gate** before M0 only.
+
+---
+
+## 2026-12-30 — Stage 2 M0 + Stage 1 response-speed follow-up
+
+**Objective:** After Astra follow-up approval, execute official ESP-IDF v6.1
+Stage 2 M0 (pure compute RTF via ids), then Wed's Stage 1 speed follow-up
+(4 sentences, 10 runs, stage breakdown, WiFi/API, Core0/1, I2S/whole vs
+clause streaming, 2MB projection). No G2P/website/STT feature work.
+
+**Actions:**
+- Verified official ESP-IDF v6.1 tag at `~/.espressif/v6.1/esp-idf`
+  (commit `fff9895c82d744c7237be8847347bdd1b07c6643`, GCC 15.2.0 via
+  `xtensa-esp-elf` esp-15.2.0_20251204, Python 3.14.4); added `esp32s3` to
+  `~/.espressif/idf-env.json` v6.1 targets (backup `.bak-stage2-idf61`) so export
+  exposes Xtensa GCC.
+- Implemented `firmware/` ESP-IDF v6.1 project: model data partition
+  (`model` @0xA20000, header versions/hash validated via PSA SHA-256), native
+  `snt_port_idf.c`, partition table (dual 5 MB OTA apps, 2 MB model, 256 KB dict,
+  64 KB meta, spare), persistent arena pool, M0 golden gate + PROF build.
+- Ran M0: gate PASS corr 0.985955/rms 1.013893, arena_peak 84,208, macs_scalar=0;
+  M0 golden compute RTF median 0.3339 (callback also stream-compared reference
+  PCM). Found WiFi transient heap allocation fragmented block → scalar fallback
+  (~0.85); fixed by persistent arena pool allocated after WiFi before tasks.
+- Built speed follow-up firmware: `speed_bench.c`, `bench_fixtures.c` (host
+  tokenised s1–s4, s4 85 Han chars/91 chars/348 tokens/6 clauses),
+  minimal measurement-only HTTP `/status` on port 80 (not M3 website).
+- Ran modes (1 warm-up + 10 measured each): mode1 Core1 null WiFi+API,
+  mode2 Core0 null WiFi+API, mode3 anchored WiFi/API off, PROF stage build,
+  mode4 I2S whole (volume 0.30 rerun), mode5 I2S clause streaming (volume 0.30).
+  API poller every 200 ms; raw logs + summaries in `docs/evidence/`.
+- Wed asked about PyroArts: web/GitHub search found no public PyroArts TTS/ESP32
+  repo/product; existing Cantonese TTS projects are PC/server-class; no drop-in
+  on-device replacement found.
+- Lowered I2S bench volume to 0.30 during testing after Wed reported loud.
+
+**Verified (real hardware, official ESP-IDF v6.1, -O2, per-TU fast-math):**
+- Pure compute (mode1 Core1 WiFi+API on): s1 0.4437 s RTF 0.2949;
+  s2 0.8171 s RTF 0.2902; s3 0.8253 s RTF 0.2920; s4 6.0070 s RTF 0.2876.
+  First PCM ready 174–256 ms; all 240 measured runs full SIMD (`macs_scalar=0`).
+- PROF: decoder 76.5–77.0% (head int8+spec 22.8%, ifft 18.7%, ola 10.6%),
+  acoustic 21–22%, duration 1.4–1.5%.
+- WiFi/API off (mode3 anchored): RTF 0.2824–0.2871; WiFi+API on costs ~1.8–2.7%,
+  +4.7–5.3 ms first PCM.
+- Core0 vs Core1: compute within ~0.6%, but API poll loss 87.69% vs 3.44%; keep
+  TTS Core1.
+- I2S whole vs clause: s4 first I2S 258.2 ms → 184.9 ms (-73.3 ms); playback
+  finish 23.13 s → 22.53 s; clause audio 22.336 vs 20.885 s (per-clause bos/eos);
+  0 underruns. Playback RTF 1.08–1.10 whole / 1.009–1.122 clause.
+- API poll: mode1 3.44% loss median 40.5 ms; mode4 <1% loss median 28.5 ms;
+  mode5 0.93% loss median 29.6 ms.
+- Memory: mode1 pool 98,704 B, run free 55,400/largest 17,408/min 37,764,
+  PSRAM ~8.319 MB; mode5 ring 12,288 B, free 33,932/largest 15,360.
+- 2 MB projection: linear ~1.60–1.64 RTF (2 MiB ~1.68–1.72); fixed iFFT/OLA
+  ~1.22–1.25; decoder-only to fill 2 MB ~1.65 → all >1.0 fail; budget decoder
+  ≤~0.78 MB / total ≤~0.98 MB for <0.8 projection.
+
+**Decisions:**
+- Stage 2 IDF pin v6.1 tag (D10), compiler/fast-math fixed (D11); M0 PASS;
+  speed follow-up complete; M1–M5 feature work paused until Wed says resume.
+- Recommend proceed with ESP-IDF architecture, don't enlarge decoder to 2 MB;
+  if enlarging, stay within projected budget or optimize decoder/iFFT first.
+
+**Status:** First push `cf1df7b` (Stage 1 + Stage 2 plan + M0 initial) done;
+speed follow-up commit/push pending final mode4 rerun verification.
