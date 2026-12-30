@@ -362,3 +362,20 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
 - M1 training still blocked: no torch/torchaudio or approved runtime; M0 still FAIL
   (gold set 0/300, internal heap fail, kernel block proxy, teacher/Wenet/MDCC licences).
 - `memory-bank/SESSION.md` also records self-use posture + top dataset shortlist.
+
+### Stage 3 M0 follow-up: label audit + on-device CV G2P metric
+
+- Label audit on 10 h CV manifest: 9,566 rows / 94,072 Han chars; ToJyutping
+  missing Han 0; 1,307 unique syllables; 645/9,566 rows have 8k-dict unknown;
+  dict-vs-ToJyutping mismatch 294/8,921 (3.30%); 16 syllables outside device
+  1,891-syllable inventory (`aam1 dan1 hai1 jaa1 kan2 lam3 lan2 leng1 mang1
+  mit1 naai6 nan2 ngap1 nung1 paat6 zek1`).
+- Redacted source CV sentences from mismatch_examples (MDC no-reshare), keeping
+  dict/ToJyutping readings only.
+- On-device POST /api/g2p over all 9,566 manifest sentences: 9,566/9,566 ok,
+  0 errors; device tokens 396,513; 645 unknown rows / 678 unknown chars; wall
+  475.639 s; HTTP round-trip min 19.49 / median 35.78 / p95 126.09 / max 1,181.15
+  / mean 49.51 ms (network+HTTP, not pure CPU).
+- M0 gate remains FAIL (gold set 0/300, internal heap, kernel block proxy,
+  teacher licences); M1 training still blocked by no torch/torchaudio or
+  approved Kaggle runtime.

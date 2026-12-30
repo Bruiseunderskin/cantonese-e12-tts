@@ -1,0 +1,110 @@
+{
+  "schema": "stt-m0-device-g2p-cv10h/1",
+  "date": "2026-12-30",
+  "timestamp_utc": "2026-12-30T10:53:46.558267+00:00",
+  "device_url": "http://192.168.128.120/api/g2p",
+  "manifest": "/Users/wed/data/cantonese-stt/manifests/train10h-v1.tsv",
+  "manifest_rows": 9566,
+  "requests_ok": 9566,
+  "errors": 0,
+  "error_samples": [],
+  "wall_s": 475.639,
+  "request_latency_ms": {
+    "min": 19.49,
+    "median": 35.78,
+    "p95": 126.09,
+    "max": 1181.15,
+    "mean": 49.51
+  },
+  "device_chars": 97928,
+  "device_tokens": 396513,
+  "device_rows_with_unknown": 645,
+  "device_unknown_char_total": 678,
+  "top_unknown_codepoints": [
+    [
+      "U+6652",
+      171
+    ],
+    [
+      "U+556B",
+      103
+    ],
+    [
+      "U+7FA4",
+      34
+    ],
+    [
+      "U+651E",
+      22
+    ],
+    [
+      "U+5569",
+      20
+    ],
+    [
+      "U+64B3",
+      18
+    ],
+    [
+      "U+9938",
+      18
+    ],
+    [
+      "U+5643",
+      12
+    ],
+    [
+      "U+5413",
+      12
+    ],
+    [
+      "U+55F1",
+      10
+    ],
+    [
+      "U+649A",
+      10
+    ],
+    [
+      "U+51C6",
+      10
+    ],
+    [
+      "U+7232",
+      10
+    ],
+    [
+      "U+551E",
+      9
+    ],
+    [
+      "U+564F",
+      8
+    ],
+    [
+      "U+6E38",
+      7
+    ],
+    [
+      "U+56E1",
+      6
+    ],
+    [
+      "U+5625",
+      6
+    ],
+    [
+      "U+004F",
+      5
+    ],
+    [
+      "U+63FC",
+      5
+    ]
+  ],
+  "notes": [
+    "Latency is host->ESP32 HTTP wall-clock including network and JSON; not pure G2P CPU time.",
+    "Device labels use the checked-in 8,000-char/7,000-phrase dict; ToJyutping host coverage was audited separately.",
+    "No audio was sent, recorded, or stored."
+  ]
+}

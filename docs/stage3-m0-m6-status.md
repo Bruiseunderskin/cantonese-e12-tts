@@ -48,6 +48,7 @@
 | Claim | Evidence | Source / date | Status |
 | --- | --- | --- | --- |
 | M1 data preflight | CV `yue` 28.0 downloaded/verified; 10 h leak-free manifest built (9,566 clips, 10.0004 h, 107 speakers, 0 overlap); label audit: ToJyutping missing Han 0, dict unknown rows 645/9,566, dict-vs-ToJyutping mismatch 294/8,921; 16 CV syllables outside device inventory | `stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json`; `stage3-m0-cv-labels-2026-12-30.json` | Measured/parsed |
+| On-device G2P over 10 h manifest | 9,566/9,566 requests ok, 0 errors, 645 unknown rows, device tokens 396,513, HTTP median 35.78 ms / p95 126.09 ms | `stage3-m0-device-g2p-cv10h-2026-12-30.json` | Measured (HTTP wall-clock) |
 | M1 training not started | no torch/torchaudio or approved Kaggle/runtime; M0 gate still FAIL | `stage3-m0-runtime-audit-2026-12-30.txt` | Blocked |
 | 未聲稱 loss/CER/export 結果 | 冇任何 training log/checkpoint | repo 搜尋 | Unknown |
 

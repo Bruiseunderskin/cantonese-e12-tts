@@ -171,6 +171,9 @@
   still FAIL (gold set, heap, kernel block, teacher licences).
   Label audit on 10 h manifest: ToJyutping missing Han=0, 1,307 syllables;
   existing 8k dict unknown 645/9,566 rows; dict-vs-ToJyutping mismatch
-  294/8,921 rows (3.30%).
+  294/8,921 rows (3.30%); 16 CV syllables outside device inventory.
+  On-device G2P eval over 10 h manifest: 9,566/9,566 requests ok, 0 errors,
+  645 unknown rows, 396,513 device tokens, HTTP latency median 35.78 ms /
+  p95 126.09 ms (wall-clock). Evidence: stage3-m0-device-g2p-cv10h-2026-12-30.json.
 
 *Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*

@@ -82,6 +82,14 @@
 - **10 h manifest label audit**（`scripts/stt_m0_cv_labels.py`, ToJyutping 3.3.0）：9,566 rows / 94,072 Han chars；ToJyutping missing Han = **0**；1,307 unique syllables；5 Latin rows；現有 8k dict unknown rows = **645 / 9,566 (6.74%)**；可比 8,921 rows 中 dict vs ToJyutping mismatch = **294 (3.30%)**（phrase/heteronym 差異，非必然錯）。**16 個 CV syllable 唔在 device 1,891-syllable inventory**：`aam1 dan1 hai1 jaa1 kan2 lam3 lan2 leng1 mang1 mit1 naai6 nan2 ngap1 nung1 paat6 zek1`；如果要直接訓練現有 inventory，需先補 inventory 或映射。詳見 `docs/evidence/stage3-m0-cv-labels-2026-12-30.json`（已紅刪原始 CV sentence，只留讀音）。
 - 以上係 measured/parsed from local TSV；未做 acoustic 質量檢查或 model 訓練。
 
+### 1.7 On-device G2P over 10 h CV manifest（new）
+
+- Tool：`scripts/stt_device_eval.py`；真機 `POST http://192.168.128.120/api/g2p` 逐句跑 9,566 句 train10h manifest（冇送音頻、冇儲音頻）。
+- 結果：**9,566 / 9,566 requests ok；0 errors**；`device_chars=97,928`；`device_tokens=396,513`（含 BOS/EOS）；`rows_with_unknown=645`，unknown char total=678（與 host dict unknown 645 rows 一致）。
+- 延遲：wall 475.639 s；per-request HTTP round-trip min 19.49 / median **35.78** / p95 **126.09** / max 1,181.15 / mean 49.51 ms。呢個係 network+HTTP wall time，唔係純 G2P CPU。
+- Device 狀態跑完後 idle；`heap_free=20,100`、`heap_min=16,176`、`psram_free=8,298,916`（真機 live status）。
+- 仍有限制：645 rows 有 unknown（8k dict OOV）；16 CV syllables 唔在 1,891 inventory；CV 只有 5 Latin rows，English code-switch 未覆蓋。詳見 `docs/evidence/stage3-m0-device-g2p-cv10h-2026-12-30.json`。
+
 ## 2. M0 未解 blocker 與 exact unblock
 
 | Blocker | Exact unblock | Owner |
@@ -107,6 +115,7 @@
 | Mic diagnostic：ws=4/sck=5/sd=6, 16 kHz, samples=20480, RMS=2313, peak=29443, read_fail=0 | `docs/evidence/stage3-m0-mic-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (diagnostic; no raw audio stored) |
 | CV `yue` 28.0 downloaded + SHA checked; 10 h leak-free manifest built | `stage3-m0-cv-audit-2026-12-30.json`; `stage3-m0-cv-train10h-2026-12-30.json`; `~/data/cantonese-stt/manifests/train10h-v1.tsv` | 2026-12-30 | Measured/parsed |
 | 10 h CV label audit: 0 ToJyutping missing Han; dict unknown 645/9,566 rows; dict-vs-ToJyutping mismatch 294/8,921 rows; 16 syllables outside device inventory | `docs/evidence/stage3-m0-cv-labels-2026-12-30.json` | `scripts/stt_m0_cv_labels.py`, 2026-12-30 | Measured/parsed |
+| Device G2P on 10 h manifest: 9,566/9,566 ok; 645 unknown rows; HTTP median 35.78 ms, p95 126.09 ms; 0 errors | `docs/evidence/stage3-m0-device-g2p-cv10h-2026-12-30.json` | `scripts/stt_device_eval.py` + live ESP32-S3, 2026-12-30 | Measured |
 | M1–M6 training not started | no torch/torchaudio or approved Kaggle/runtime | import probe; `stage3-m0-data-inventory-2026-12-30.json` | Blocked |
 
 ## 4. 下一個未完成 stage
