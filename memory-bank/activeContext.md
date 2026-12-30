@@ -3,13 +3,15 @@
 ## Workspace
 
 - Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` at `0933651`
-  (local commits `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin, `0933651ae5` session notes; not pushed).
+  (local commits `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin, `0933651ae5` session notes, `5e36db3b3c` hardware fixes; not pushed; R3 model/docs pending commit).
 - Initialized project `RULES.md` and `memory-bank/SESSION-INDEX.md` on 2026-12-30
   (previously absent).
 - Stage 2 TTS remains historical PASS on Mac/ESP32-S3 (not re-verified here).
-- Stage 3 STT: M0 gate **FAIL/BLOCKED** (gold set 0/300, licence ledger, real-device
-  heap/kernel benchmark). Implementation + real-data distillation experimental runs done;
-  no hardware/IDF v6.1/live cloud run on this desktop.
+- Stage 3 STT: **self-use scope approved 2026-12-31**; COM6 hardware smoke done
+  (STT init/mic/listen, no TTS sound; TTS vendor stub), R1/R2/R3 refinements done,
+  R3 selected. Production M0 gold set/kernel/live cloud still deferred; RTF 3.53.
+  Current model: `release/stt-v0/model_stt.bin` R3 1,813,496 B; FLEURS test Han CER
+  0.7162, CV300 0.5792; English CS still 0 recall.
 
 ## Current Stage 3 STT state (2026-12-31)
 

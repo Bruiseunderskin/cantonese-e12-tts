@@ -15,3 +15,4 @@ latest entry on open; use this index to find earlier context.
 | 2026-12-31 | Stage 3 real-data distillation overnight | FLEURS/CV yue 86.5h, Qwen0.6B teacher, v1→v5, soft-tone C/Python decoder, final experimental model | M0 FAIL/BLOCKED; v5 FLEURS test Han CER 0.7425 / CV 0.5995; English CS unsolved; commits 0d79f85a78 + 4997b6ea8f | `SESSION.md` latest |
 
 Note: this file was absent before 2026-12-30; earlier sessions live only in `SESSION.md`.
+| 2026-12-31 | Stage 3 COM6 hardware + R1/R2/R3 refinements | self-use gate approval, COM6 STT smoke, refinements | R3 selected (val308 Han 0.7220, CV300 0.5792); hardware STT init/listen pass, RTF 3.53; English CS fails | `SESSION.md` latest |

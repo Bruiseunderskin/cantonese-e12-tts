@@ -74,3 +74,14 @@ Limitations recorded:
 - Board currently holds the test firmware (TTS stub); restore backup via
   esptool write_flash 0x0 D:/stt-data/board/board-com6-backup-2026-12-31.bin
   if Stage 2 TTS firmware is needed.
+
+R3 model flash + hardware smoke (2026-12-31 ~04:00):
+- release/stt-v0/model_stt.bin replaced with R3 int8 model (1,813,496 B, sha256 in
+  release/stt-v0/model_manifest.json); stt partition flashed at 0xC70000 (hash verified).
+- Boot: [STT] model partition bytes=1813496 sha256_ok=1; stt init ok stack=24576;
+  stt status available=1 state=idle vocab_v=1.
+- Serial text paths: `version` -> fw=stage3-stt idf=v5.5.3 stt_available=1 llm_configured=0;
+  `g2p 你好` -> jyutping=nei5 hou2 ids=1,17,49,88,4,22,62,85,4,2; `stop` -> TTS stop active=0.
+- listen with R3 model (ambient quiet room, no sound output): speech_start db=-20.7;
+  result dur_ms=1565 encode_ms=5520.1 rtf=3.527 decode_us=28 tokens=0 cov=1.0 text="";
+  mic off ring cleared. RTF 3.53 (scalar C; vendor SIMD stub) still too slow for daily use.

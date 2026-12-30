@@ -77,3 +77,21 @@ host selftest + C parity + resume smoke + IDF compile-check re-run (see below).
 | Firmware compile/link after decoder changes | `idf.py -B build_check build` (IDF v5.5.3 + temp gitignored stubs) | `docs/evidence/stage3-m5-idf55-compile-check-2026-12-30.txt` late check: exit 0, app 0xe1160 = 922,976 B; stubs/build removed | PASS (compile-only; NOT v6.1/hardware) |
 | Host selftests after all edits | `python scripts/stt_selftest.py`; `python scripts/stt_decode.py` | `stt_selftest_ok` 11/11; `stt_decode_selftest_ok` | PASS |
 | M0 gate / hardware / live cloud | required gold set 300, licence ledger, device heap/kernel, IDF v6.1 hardware, cloud LLM key | not present | FAIL/BLOCKED (unchanged) |
+
+## 2026-12-31 COM6 hardware + refinements (self-use scope)
+
+- Hardware COM6: ESP32-S3 rev v0.2, 8MB PSRAM, 16MB flash; backup full 16MiB flash
+  `D:/stt-data/board/board-com6-backup-2026-12-31.bin` sha256 60b1a13f...
+- Fixed hardware bugs: log stack 2048->6144; dict/stt SHA to mbedtls streaming;
+  stt_partition mapped size -> hdr->total_size; STT task stack 6144->24576.
+- Verified boot STT model/LM sha256_ok=1, `stt init ok` stack=24576, `stt` status
+  available=1; `version`/`g2p 你好`/`stop` text paths; micprobe rms=257 peak=3590
+  read_fail=0; sttprobe psram 2M+512K alloc ok, sram 64K fail / 16K ok; listen VAD
+  speech_start + encode + mic off (tokens=0 ambient, no sound output; RTF ~3.53).
+- Refinements evidence `docs/evidence/stage3-real-data-refinements-2026-12-31.json`:
+  R3 selected; FLEURS val308 Han CER 0.7220 / toneless 0.3914 / tone 0.6428;
+  test667 0.7162 / 0.3696 / 0.642; CV300 0.5792 / 0.2713 / 0.725; CS test48
+  Han 0.7865 / EN recall 0.0; pure EN still fails. C/Python parity R3 pass.
+- Self-use gate closure: T9 done smoke, T10 live cloud deferred, T8/T12 done; Phase 2
+  gate closed under self-use scope; Phase 3 findings fixed/evidence recorded, criteria
+  narrowed to self-use (production M0 gold set/kernel/live still deferred).

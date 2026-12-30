@@ -584,3 +584,36 @@ heap/kernel); model is experimental and **not good enough for daily HK mixed-lan
 onset+toned-final single CTC head / dilation+lookahead + pitch features, real HK casual CS
 recordings (200-300 utterances), English supervision/MCE licence, Qwen1.7B labels, IDF v6.1
 device test.
+
+## 2026-12-31 COM6 hardware smoke + R1/R2/R3 refinements (self-use)
+
+- User approved all remaining gates for self-use; asked 2-3 more model refinements and
+  local/hardware run with no sound produce; COM6 is the connected E12 board.
+- Hardware: ESP32-S3 rev v0.2 8MB PSRAM/16MB flash; backed up full 16MiB flash
+  (`D:/stt-data/board/board-com6-backup-2026-12-31.bin` sha256 60b1a13f...). Board had
+  Stage 2 IDF v6.1 app; flashed Stage 3 IDF v5.5.3 test app with temporary TTS stub
+  (no sound), Stage 3 partition table, STT model+LM; preserved model/dict/meta.
+- Hardware bugs fixed: CFG_LOG_STACK 2048->6144; dict/stt SHA to mbedtls streaming;
+  stt_partition mapped size -> hdr->total_size; CFG_STT_STACK 6144->24576.
+- Verified COM6: STT model/LM sha256_ok=1, `stt init ok` stack=24576, status available=1;
+  micprobe ws=4 sck=5 sd=6 rms=257 peak=3590 read_fail=0; sttprobe psram 2M+512K ok,
+  sram64K fail/sram16K ok; listen speech_start/VAD/encode/mic off (tokens=0 ambient;
+  RTF 3.53 scalar); `version` fw=stage3-stt stt_available=1; `g2p 你好` -> nei5 hou2;
+  `stop` works. TTS sound not produced (stub).
+- Refinements: R1 fixed English repeat bug, 22.95h subset, dev120 CER 0.4507; R2
+  English-heavy 8x dev CER 0.553 / no EN gain (rejected); **R3 clean low-LR polish
+  dev120 0.4167 (selected)**. R3 final: FLEURS val308 Han CER 0.7220 / toneless 0.3914 /
+  tone 0.6428; test667 Han 0.7162 / toneless 0.3696; CV300 Han 0.5792 / toneless 0.2713 /
+  tone 0.7250; CS test48 Han 0.7865 / EN recall 0.0; pure EN WER 1.0. Int8 model
+  1,813,496 B; C/Python parity pass. R3 model flashed to COM6 -> STT init/listen smoke pass.
+- Verified commands after last edits: `python scripts/stt_selftest.py` ->
+  `stt_selftest_ok`; `stt_decode.py` -> `stt_decode_selftest_ok`; R3 C/Python parity
+  -> tokens/text match; IDF v5.5.3 build -> exit 0 app 0xe11b0; COM6 boot/status/g2p/
+  micprobe/sttprobe/listen -> logged in evidence.
+- Evidence: `docs/evidence/stage3-m5-com6-hardware-2026-12-31.txt`,
+  `docs/evidence/stage3-real-data-refinements-2026-12-31.json`,
+  `docs/evidence/stage3-m4-c-host-parity-r3-2026-12-31.json`.
+- Scope: self-use gates closed (T9 smoke done, T10 live cloud deferred, T8/T12 done);
+  production caveats: gold set 0/300, real vendor kernel benchmark, RTF 3.53, English CS
+  unsolved, IDF v6.1 app not used (app v5.5.3 / bootloader v6.1), WiFi AP not browser-tested.
+- Commits: hardware fixes 5e36db3b3c; R3 model/docs pending local commit.

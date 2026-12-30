@@ -1,0 +1,55 @@
+{
+  "schema": "stage3-m4-c-host-parity-v2/1",
+  "model_bin": "D:/stt-data/runs/stt-r3-polish/model_stt.bin",
+  "model_bytes": 1813496,
+  "wave_f32": "D:/stt-data/runs/stt-v4-58h/parity_wave.f32",
+  "tone_ctc": false,
+  "tone_weight": 0.25,
+  "mel_frames": [
+    796,
+    796
+  ],
+  "mel_max_abs": 5.519390106201172e-05,
+  "logits_frames": [
+    199,
+    199
+  ],
+  "logits_parity": {
+    "main": {
+      "cosine": 1.0,
+      "max_abs": 0.000118255615234375
+    },
+    "onset": {
+      "cosine": 1.0,
+      "max_abs": 8.96453857421875e-05
+    },
+    "final": {
+      "cosine": 1.0,
+      "max_abs": 0.0001010894775390625
+    },
+    "tone": {
+      "cosine": 1.0,
+      "max_abs": 4.9591064453125e-05
+    }
+  },
+  "tokens_c": 27,
+  "tokens_py": 27,
+  "tokens_match": true,
+  "c_text": "詞布個開頭線青球尾個真隊中東正七進行公開邊輪定應聲公色",
+  "py_text": "詞布個開頭線青球尾個真隊中東正七進行公開邊輪定應聲公色",
+  "text_match": true,
+  "host_stdout_tail": [
+    "header magic=0x31545453 params=1775360 mean=-8.8721 std=3.9382",
+    "model_bind rc=0 workspace=31104",
+    "lm_bind rc=0 syllables=1891 phrases=7000 bigrams=8329",
+    "mels=796 enc_frames=199 tokens=27 overflow=0",
+    "decode rc=0 text=\"詞布個開頭線青球尾個真隊中東正七進行公開邊輪定應聲公色\" english=\"\" cov=1.0000 conf=0.7304 unknown=0",
+    "fixed_decode text=\"你好\" cov=1.0000",
+    "fixed_cmd=none",
+    "stop_cmd=stop",
+    "ambig_decode text=\"你好今日天氣好好我地去飲茶\" cov=1.0000 score=27.108770",
+    "long_decode rc=0 text_len=240 syllables=80"
+  ],
+  "wall_seconds": 0.45,
+  "status": "pass"
+}

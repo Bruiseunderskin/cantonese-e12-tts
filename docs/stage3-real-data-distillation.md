@@ -95,3 +95,26 @@ the student emitted almost no usable English (pure-English clips produce mangled
   recall on those 48 rows (77 English tokens).
 - `release/stt-v0/model_stt.bin` (1,813,496 B) is committed as the best experimental weights;
   M0 gate remains FAIL/BLOCKED; no hardware/IDF v6.1 run.
+
+## 2026-12-31 refinements R1/R2/R3 + COM6 hardware smoke
+
+- R1 (`stt-r1-en`): fixed trainer repeat bug (`fleurs_en_train` was repeat=1; now
+  `repeat-fleurs-english`), fine-tuned v5 on 22.95h subset with English 4x, lr2e-4,
+  1 epoch. dev120 unit CER 0.4507; FLEURS test Han CER 0.7318, CV300 0.5947, tone up;
+  English still fails (pure EN WER 1.0, CS recall 0). 
+- R2 (`stt-r2-en`): English 8x from R1, 1 epoch; FLEURS test Han CER 0.7247, CV300 0.5978,
+  val CER 0.553, English recall 0.0003; rejected for Cantonese regression/English failure.
+- R3 (`stt-r3-polish`): clean low-LR (8e-5), no SpecAug/speed, dropout 0.05, 1 epoch from R1
+  best; selected. dev120 unit CER 0.4167. Final evals: val308 Han CER 0.7220/MER 0.7611/
+  toneless 0.3914/tone 0.6428; test667 Han 0.7162/MER 0.7484/toneless 0.3696/tone 0.6420;
+  CV300 Han 0.5792/MER 0.5800/toneless 0.2713/tone 0.7250; CS test48 Han 0.7865/EN recall 0.0;
+  EN val100 WER 1.0. Int8 model bin 1,813,496 B; model-bin val30 Han CER 0.7270; C/Python
+  parity pass (mel/logits cos 1.0, tokens/text match).
+- Hardware COM6: flashed Stage 3 test app (IDF 5.5.3 + TTS stub -> no sound) + Stage 3
+  partition table + R3 int8 model + LM. Fixed log stack 6144, STT stack 24576,
+  mbedtls streaming hashes, stt_partition mapped size. Boot `stt init ok` stack=24576;
+  micprobe rms=257; sttprobe heap; listen VAD/encode works (ambient tokens 0; RTF ~3.53
+  => too slow scalar C); version/g2p/stop text paths pass. Full 16MiB board backup at
+  `D:/stt-data/board/board-com6-backup-2026-12-31.bin` sha256 60b1a13f...
+  Evidence: `docs/evidence/stage3-m5-com6-hardware-2026-12-31.txt`,
+  `docs/evidence/stage3-real-data-refinements-2026-12-31.json`.
