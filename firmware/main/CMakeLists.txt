@@ -19,6 +19,7 @@ set(APP_SRCS
     "tts.c"
     "control.c"
     "bench.c"
+    "m0_stt_probe.c"
     "web.c"
 )
 idf_component_register(

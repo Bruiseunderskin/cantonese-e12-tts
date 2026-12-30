@@ -1,0 +1,4 @@
+{'ref': '今日天氣好好', 'hyp': '今日天氣好好', 'cer': 0.0, 'ser': None, 'ter': None, 'english_recall': 1.0}
+{'ref': '今日天氣好好', 'hyp': '今日天氣好', 'cer': 0.16666666666666666, 'ser': None, 'ter': None, 'english_recall': 1.0}
+{'ref': '多謝咁多位', 'hyp': '多謝晒', 'cer': 0.6, 'ser': None, 'ter': None, 'english_recall': 1.0}
+metrics_selftest_ok

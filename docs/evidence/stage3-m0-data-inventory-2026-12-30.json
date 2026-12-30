@@ -1,0 +1,36 @@
+{
+  "schema": "stt-m0-local-data-inventory/1",
+  "date": "2026-12-30",
+  "repo": "cantonese-e12-tts",
+  "local_audio": {
+    "file_count": 6,
+    "total_seconds": 27.010001,
+    "kind": "TTS output samples only; not an STT corpus",
+    "files": [
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/short-sentence.flac", "seconds": 3.882667},
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/device-cantonese.flac", "seconds": 3.882667},
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/dual-front-code-switch.flac", "seconds": 3.382333},
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/dual-front-single-words.flac", "seconds": 6.636667},
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/vocos-cantonese.flac", "seconds": 3.882667},
+      {"path": "release/cantonese-e12-weighted5k-int8/samples/long-punctuation.flac", "seconds": 5.344000}
+    ]
+  },
+  "stt_corpora": {
+    "common_voice_yue": {"present": false, "status": "blocked-by-terms"},
+    "wenetspeech_yue": {"present": false, "status": "excluded-licence-conflict"},
+    "mdcc": {"present": false, "status": "excluded-licence-gated"},
+    "zh_hk": {"present": false, "status": "not-obtained"},
+    "gold_200_daily_50_commands_50_code_switch": {"present": false, "recorded": 0, "status": "not-recorded"}
+  },
+  "local_runtime": {
+    "checked_pythons": [
+      {"path": "python3", "version": "3.14.4", "numpy": "2.5.4", "torch": null, "torchaudio": null, "kaggle": null},
+      {"path": "/tmp/g2p-venv/bin/python", "version": "3.14.4", "torch": null, "torchaudio": null},
+      {"path": "/Users/wed/.espressif/python_env/idf6.1_py3.14_env/bin/python", "version": "3.14.4", "torch": null, "torchaudio": null}
+    ],
+    "kaggle_credentials_file_exists": true,
+    "esp_dl_or_esp_sr_in_idf_v6_1": false,
+    "local_audio_input_driver": "reserve header only; no i2s_rx init in app_main"
+  },
+  "conclusion": "No legally obtained STT training corpus, gold set, teacher model, or training runtime is present. M1/M2/M3 cannot start without explicit approvals and downloads."
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "stt-m0-partition-arithmetic/1",
+  "date": "2026-12-30",
+  "flash_bytes": 16777216,
+  "flash_mib": 16,
+  "partition_csv": "firmware/partitions.csv",
+  "partitions": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": 36864,
+      "size": 24576,
+      "end": 61440
+    },
+    {
+      "name": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "offset": 61440,
+      "size": 8192,
+      "end": 69632
+    },
+    {
+      "name": "app0",
+      "type": "app",
+      "subtype": "ota_0",
+      "offset": 131072,
+      "size": 5242880,
+      "end": 5373952
+    },
+    {
+      "name": "app1",
+      "type": "app",
+      "subtype": "ota_1",
+      "offset": 5373952,
+      "size": 5242880,
+      "end": 10616832
+    },
+    {
+      "name": "model",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 10616832,
+      "size": 2097152,
+      "end": 12713984
+    },
+    {
+      "name": "dict",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 12713984,
+      "size": 262144,
+      "end": 12976128
+    },
+    {
+      "name": "meta",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 12976128,
+      "size": 65536,
+      "end": 13041664
+    },
+    {
+      "name": "spare",
+      "type": "data",
+      "subtype": "0x40",
+      "offset": 13041664,
+      "size": 3735552,
+      "end": 16777216
+    }
+  ],
+  "gaps": [
+    {
+      "start": 0,
+      "end": 36864,
+      "bytes": 36864
+    },
+    {
+      "start": 69632,
+      "end": 131072,
+      "bytes": 61440
+    }
+  ],
+  "measured_artifacts": {
+    "app_bin_bytes": 942768,
+    "app0_slot_bytes": 5242880,
+    "app0_used_pct": 17.98,
+    "tts_model_blob_bytes": 359008,
+    "dict_bytes": 245180
+  },
+  "stt_options_estimated": {
+    "2M_decimal_bytes": 2000000,
+    "2MiB_partition_bytes": 2097152,
+    "put_2MiB_in_spare_remaining": 1638400,
+    "put_2M_decimal_in_spare_remaining": 1735552,
+    "sacrifice_app1_adds": 5242880,
+    "spare_plus_app1": 8978432
+  },
+  "verdict": {
+    "2MiB_stt_fits_spare_without_ota_sacrifice": true,
+    "caveat": "actual STT blob includes header/scales/embeddings/aux heads; measure before freezing"
+  }
+}

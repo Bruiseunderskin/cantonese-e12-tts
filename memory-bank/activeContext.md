@@ -131,7 +131,28 @@
    `scripts/build_g2p_dict.py` (`/tmp/g2p-venv` or `requirements-g2p.txt`),
    `scripts/sync_wifi_secrets.py`; `~/.espressif/idf-env.json` v6.1 targets had
    `esp32s3` added locally (backup `.bak-stage2-idf61`).
-5. Git: pushes `cf1df7b`, `8c051a4`, `08a0609`, `0780632`; follow-up dinner-sentence/dict fix
-   commit/push after verification. No secrets committed; vendor/build/secrets gitignored.
+5. Git: pushes `cf1df7b`, `8c051a4`, `08a0609`, `0780632`, `06b4ba7`; follow-up
+   dinner-sentence/dict fix committed/pushed. No secrets committed; vendor/build/secrets gitignored.
 
-*Last Updated: 2026-12-30 (Stage 2 M1–M5 complete + dinner-sentence/universal-dict follow-up committed/pushed)*
+## Stage 3 STT (2026-12-30, audit + M0 blocked)
+
+- Read/extracted STT plan zip (`~/Downloads/cantonese-stt-s3-plan-adr.zip`, SHA
+  `a204d68d…`) to `docs/stt-plan/`; wrote `docs/stage3-stt-audit.md` and
+  `docs/stage3-licence-ledger.md`.
+- Audit blockers: English code-switch vs Jyutping-only ADR 0002; existing G2P
+  dict is forward-only (no reverse lexicon/LM); CV terms/no local corpus;
+  ADR 0005 Proposed; spare 3,735,552 B fits 2 MiB STT without OTA sacrifice;
+  no torch/kaggle/ESP-DL in environment.
+- M0 partial: `scripts/stt_m0_label_inventory.py` (1,891 syllables, 644 toneless
+  bases, 20 onsets, 54 finals, 6 tones), `scripts/stt_metrics.py` self-test,
+  `scripts/stt_partition_audit.py` (spare remainder 1,638,400 B).
+- M0 heap probe (firmware `sttprobe`): PSRAM 2,000,000 B + 524,288 B alloc ok;
+  internal 65,536 B and 16,384 B alloc fail; largest internal block 12,288 B.
+  M0 gate FAIL; M1–M6 blocked, no downloads/installs/accounts used.
+- Board still runs TTS firmware + diagnostic command; short `/api/say` regression
+  passed (HTTP 200, idle, underruns 0, heap_free 20,012 B).
+- Artifacts: `docs/stage3-m0-report.md`, `docs/stage3-m0-m6-status.md`,
+  `release/stt-labels-v0/inventory.json`, `docs/evidence/stage3-m0-*`;
+  `AGENTS.md` + `PIPELINE.md` initialized.
+
+*Last Updated: 2026-12-30 (Stage 3 audit + M0 blocked; Stage 2 TTS still PASS)*

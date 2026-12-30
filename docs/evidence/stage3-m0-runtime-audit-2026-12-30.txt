@@ -1,0 +1,22 @@
+date: 2026-12-30T09:25:23Z
+--- IDF v6.1 matching components
+--- local python module probe
+torch MISSING
+torchaudio MISSING
+soundfile MISSING
+librosa MISSING
+transformers MISSING
+datasets MISSING
+kaggle MISSING
+esp_ppq MISSING
+onnx MISSING
+numpy 2.5.4
+--- local audio count
+6
+--- reserved audio_in header
+#pragma once
+/* Reserved Stage 3 mic capture interface; not implemented in Stage 2. */
+#include <stddef.h>
+#include <stdint.h>
+typedef struct audio_in_handle *audio_in_handle_t;
+int audio_in_reserve_only(void);

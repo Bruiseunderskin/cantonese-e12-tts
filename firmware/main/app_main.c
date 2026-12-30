@@ -22,6 +22,7 @@
 #include "freertos/task.h"
 #include "g2p.h"
 #include "log_ring.h"
+#include "m0_stt_probe.h"
 #include "model_format.h"
 #include "model_partition.h"
 #include "secrets_wifi.h"
@@ -110,12 +111,15 @@ static void serial_handle(char *line) {
     char *arg = strchr(line, ' ');
     if (arg) { *arg++ = 0; while (*arg == ' ') arg++; }
     if (!strcmp(line, "help")) {
-        printf("commands: help status mem say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
+        printf("commands: help status mem sttprobe say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
     } else if (!strcmp(line, "status")) {
         control_log_status(); control_tick();
         printf("[BOOT] status_check wifi=%s ip=%s heap=%u psram=%u queue=%lu\n", wifi_ctrl_mode(), wifi_ctrl_ip(),
                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
                (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned long)control_queue_len());
+    } else if (!strcmp(line, "sttprobe")) {
+        if (control_is_busy()) printf("[STTPROBE] busy: stop playback/bench first\n");
+        else m0_stt_probe_run();
     } else if (!strcmp(line, "mem")) {
         control_log_mem();
         size_t ab = 0, ap = 0; tts_get_arena(&ab, &ap);

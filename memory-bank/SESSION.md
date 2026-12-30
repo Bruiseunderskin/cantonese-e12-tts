@@ -272,3 +272,28 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
   0.2762/0.2888/0.2875/0.2863/0.2870; 25/25 scalar=0; 25 runs+5 summaries.
 - Evidence refreshed: `stage2-m3-user-sentence-*`, API tests, boot/serial, meta write/match,
   M2 parity, M5 bench; report/README/ADR/memory updated.
+
+---
+
+## 2026-12-30 — Stage 3 STT Audit + M0 (blocked)
+
+- Initialized `AGENTS.md` and `PIPELINE.md` in repo root.
+- Extracted/read attached `cantonese-stt-s3-plan-adr.zip` (17 files, SHA `a204d68d…`),
+  copied to `docs/stt-plan/`; wrote `docs/stage3-stt-audit.md`,
+  `docs/stage3-licence-ledger.md`.
+- Audit findings: ADR 0002 Jyutping-only vs V1 English code-switch requirement;
+  existing G2P dict has no reverse Han lexicon/LM; CV download terms block data;
+  ADR 0005 Proposed; spare flash fits 2 MiB STT leaving 1,638,400 B; no local
+  torch/kaggle/ESP-DL; no gold set; mic driver reserve-only.
+- M0 artifacts: `scripts/stt_m0_label_inventory.py` (1,891 syllables / 644 bases /
+  20 onsets / 54 finals / 6 tones), `scripts/stt_metrics.py` self-test,
+  `scripts/stt_partition_audit.py` (exact 16,777,216 B; spare remainder 1,638,400 B).
+- Added `m0_stt_probe.c` + serial `sttprobe`, built/flashed; measured on real S3:
+  PSRAM 2,000,000 B + 524,288 B alloc ok; internal 64 KB/16 KB alloc fail;
+  largest internal 12,288 B; heap restored 20,256 B. M0 gate FAIL.
+- Wrote `docs/stage3-m0-report.md`, `docs/stage3-m0-m6-status.md`, evidence
+  `docs/evidence/stage3-m0-*`; no downloads/accounts/installs/purchases/publishing.
+- TTS regression after diagnostic build: `/api/say 你好` 200, idle, underruns 0.
+- Next unblock: ADR decisions (English code-switch, reverse LM, partition/arena),
+  approved legal data/runtime, 300-sentence gold set + mic verification, ESP-DL/PIE
+  operator audit, then rerun M0 kill tests before M1.
