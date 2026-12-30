@@ -496,3 +496,18 @@ review before any hardware flash.
 **Status:** Commits on `stage3-stt-handoff`: `5bdea28878` (implementation), `732e991b91`
 (LM blob), `c4a54c697d` (reviewer fixes) + docs follow-up; not pushed. M0 gate remains
 FAIL/BLOCKED; next unblock = real CV data/gold set/licences + Mac IDF v6.1 hardware run.
+
+### Stage 3 follow-up — VAD + dialogue parser host tests (2026-12-30)
+
+- Added pure-C `firmware/main/dialogue/dialogue_parse.{h,c}` (JSON escape/extract, SSE line
+  parse, sentence splitter); refactored `dialogue.c` to use it; non-stream fallback now
+  accumulates whole 4096 B body across lines; SSE lines >2047 B ignored with warning
+  instead of silent truncation.
+- Added `scripts/dialogue_parse_selftest.c` (12 checks pass) and `scripts/vad_selftest.c`
+  (600 ms endpoint at frame 29, 12 s max at frame 600, 0 low-noise starts).
+- Re-ran IDF v5.5.3 compile-only check with temporary gitignored vendor stubs: exit 0,
+  app 0xe0ce0 = 920,800 B; stubs/build removed after check.
+- Evidence: `docs/evidence/stage3-m6-dialogue-parse-selftest-2026-12-30.json`,
+  `docs/evidence/stage3-m5-vad-selftest-2026-12-30.json`,
+  updated `stage3-m5-idf55-compile-check-2026-12-30.txt`, report/verification/activeContext.
+- M0 gate still FAIL/BLOCKED; hardware/live-cloud rows still BLOCKED.

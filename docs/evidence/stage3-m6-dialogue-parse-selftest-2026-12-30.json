@@ -1,0 +1,18 @@
+{
+  "schema": "stage3-m6-dialogue-parse-host-selftest/1",
+  "date": "2026-12-30",
+  "test": "scripts/dialogue_parse_selftest.c compiled with MSYS2 gcc 15.2.0 (host x86_64)",
+  "command": "gcc -O2 -std=c11 -Ifirmware/main/dialogue scripts/dialogue_parse_selftest.c firmware/main/dialogue/dialogue_parse.c -lm",
+  "checks": 12,
+  "output": "dialogue_parse_selftest_ok checks=12 sentences=6 overflow_chunks=6",
+  "covered": [
+    "JSON escape/unescape roundtrip (quote, backslash, newline, tab)",
+    "SSE data line extraction of UTF-8 \\uXXXX + surrogate pair + newline/quote",
+    "SSE [DONE], keepalive and role-only chunk ignored",
+    "sentence split on UTF-8 。！ and ASCII .; no premature split",
+    "buffer-overflow flush without dropping content",
+    "empty flush"
+  ],
+  "status": "pass",
+  "note": "Pure parser host test only; live HTTP/SSE transport remains unverified (no endpoint/key/hardware)."
+}

@@ -18,6 +18,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
+#include "dialogue_parse.h"
 #include "log_ring.h"
 #include "stt_decode.h"
 
@@ -65,92 +66,6 @@ const char *dialogue_state_name(void) {
 }
 
 static void set_state(dialogue_state_t st) { __atomic_store_n(&s_state, st, __ATOMIC_RELEASE); }
-
-static size_t json_escape_into(char *dst, size_t cap, const char *src) {
-    size_t o = 0;
-    if (!cap) return 0;
-    for (const unsigned char *p = (const unsigned char *)src; p && *p; p++) {
-        unsigned char c = *p;
-        if (c == '"' || c == '\\') { if (o + 2 >= cap) break; dst[o++] = '\\'; dst[o++] = (char)c; }
-        else if (c == '\n') { if (o + 2 >= cap) break; dst[o++] = '\\'; dst[o++] = 'n'; }
-        else if (c == '\r') { if (o + 2 >= cap) break; dst[o++] = '\\'; dst[o++] = 'r'; }
-        else if (c == '\t') { if (o + 2 >= cap) break; dst[o++] = '\\'; dst[o++] = 't'; }
-        else if (c < 0x20) { int w = snprintf(dst + o, cap - o, "\\u%04x", c); if (w < 0 || o + (size_t)w >= cap) break; o += (size_t)w; }
-        else { if (o + 1 >= cap) break; dst[o++] = (char)c; }
-    }
-    dst[o] = 0;
-    return o;
-}
-
-static int hex4(const char *p) {
-    int v = 0;
-    for (int i = 0; i < 4; i++) {
-        char c = p[i];
-        int d;
-        if (c >= '0' && c <= '9') d = c - '0';
-        else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
-        else if (c >= 'A' && c <= 'F') d = c - 'A' + 10;
-        else return -1;
-        v = (v << 4) | d;
-    }
-    return v;
-}
-
-static int utf8_put(char *out, size_t cap, size_t *o, uint32_t cp) {
-    if (*o + 5 >= cap) return -1;
-    if (cp < 0x80) out[(*o)++] = (char)cp;
-    else if (cp < 0x800) { out[(*o)++] = (char)(0xC0 | (cp >> 6)); out[(*o)++] = (char)(0x80 | (cp & 0x3F)); }
-    else if (cp < 0x10000) {
-        out[(*o)++] = (char)(0xE0 | (cp >> 12)); out[(*o)++] = (char)(0x80 | ((cp >> 6) & 0x3F));
-        out[(*o)++] = (char)(0x80 | (cp & 0x3F));
-    } else {
-        out[(*o)++] = (char)(0xF0 | (cp >> 18)); out[(*o)++] = (char)(0x80 | ((cp >> 12) & 0x3F));
-        out[(*o)++] = (char)(0x80 | ((cp >> 6) & 0x3F)); out[(*o)++] = (char)(0x80 | (cp & 0x3F));
-    }
-    return 0;
-}
-
-/* Extract a JSON string value for a given key (last/first occurrence). */
-static int json_extract_string(const char *json, const char *key, char *out, size_t cap) {
-    char pat[48];
-    snprintf(pat, sizeof(pat), "\"%s\"", key);
-    const char *p = strstr(json, pat);
-    if (!p) return -1;
-    p += strlen(pat);
-    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
-    if (*p != ':') return -1;
-    p++;
-    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
-    if (*p != '"') return -1;
-    p++;
-    size_t o = 0;
-    while (*p && *p != '"') {
-        if (*p == '\\') {
-            p++;
-            char c = *p;
-            if (!c) break;
-            if (c == 'n') { if (o + 2 >= cap) break; out[o++] = '\n'; p++; }
-            else if (c == 'r') { if (o + 2 >= cap) break; out[o++] = '\r'; p++; }
-            else if (c == 't') { if (o + 2 >= cap) break; out[o++] = '\t'; p++; }
-            else if (c == 'u') {
-                if (strlen(p + 1) < 4) break;
-                int cp = hex4(p + 1);
-                if (cp < 0) { p++; continue; }
-                p += 5;
-                if (cp >= 0xD800 && cp <= 0xDBFF && p[0] == '\\' && p[1] == 'u') {
-                    int lo = hex4(p + 2);
-                    if (lo >= 0xDC00 && lo <= 0xDFFF) { cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00); p += 6; }
-                }
-                if (utf8_put(out, cap, &o, (uint32_t)cp) != 0) break;
-            } else { if (o + 2 >= cap) break; out[o++] = c; p++; }
-        } else {
-            if (o + 1 >= cap) break;
-            out[o++] = *p++;
-        }
-    }
-    out[o] = 0;
-    return (int)o;
-}
 
 static void queue_clear(void) {
     portENTER_CRITICAL(&s_mux);
@@ -210,71 +125,23 @@ static void append_last_reply(const char *delta) {
 static char s_sent_buf[CFG_DLG_SENTENCE_MAX];
 static size_t s_sent_len;
 
-static void stream_sentence(char *buf, size_t *len, int flush) {
-    /* Split on 。！？；!?;.\n (UTF-8 '。' = E3 80 82, '！' = EF BC 81, '？' = EF BC 9F, '；' = EF BC 9B) */
-    size_t start = 0;
-    for (size_t i = 0; i < *len; i++) {
-        unsigned char c = (unsigned char)buf[i];
-        int brk = (c == '!' || c == '?' || c == ';' || c == '\n' || c == '.');
-        if (c == 0xE3 && i + 2 < *len && (unsigned char)buf[i + 1] == 0x80 && (unsigned char)buf[i + 2] == 0x82) { i += 2; brk = 1; }
-        else if (c == 0xEF && i + 2 < *len && (unsigned char)buf[i + 1] == 0xBC &&
-                 ((unsigned char)buf[i + 2] == 0x81 || (unsigned char)buf[i + 2] == 0x9F || (unsigned char)buf[i + 2] == 0x9B)) { i += 2; brk = 1; }
-        if (brk) {
-            size_t end = i + 1;
-            size_t n = end - start;
-            while (n > 0 && (buf[start] == ' ' || buf[start] == '\t')) { start++; n--; }
-            if (n > 0) {
-                char tmp[CFG_DLG_SENTENCE_MAX];
-                size_t tn = n < sizeof(tmp) - 1 ? n : sizeof(tmp) - 1;
-                memcpy(tmp, buf + start, tn); tmp[tn] = 0;
-                queue_push(tmp);
-            }
-            start = end;
-        }
-    }
-    if (flush) {
-        size_t n = *len - start;
-        while (n > 0 && (buf[start] == ' ' || buf[start] == '\t' || buf[start] == '\r' || buf[start] == '\n')) { start++; n--; }
-        if (n > 0) {
-            char tmp[CFG_DLG_SENTENCE_MAX];
-            size_t tn = n < sizeof(tmp) - 1 ? n : sizeof(tmp) - 1;
-            memcpy(tmp, buf + start, tn); tmp[tn] = 0;
-            queue_push(tmp);
-        }
-        *len = 0;
-        return;
-    }
-    if (start > 0) {
-        memmove(buf, buf + start, *len - start);
-        *len -= start;
-    }
+static void on_sentence(const char *sentence, void *user) {
+    (void)user;
+    queue_push(sentence);
 }
 
 static void dialogue_process_content(const char *delta, uint32_t gen) {
     if (!delta || !*delta || s_gen != gen) return;
     append_last_reply(delta);
-    if (s_sent_len == 0) s_sent_buf[0] = 0;
-    size_t add = strlen(delta);
-    if (s_sent_len + add >= sizeof(s_sent_buf) - 1) stream_sentence(s_sent_buf, &s_sent_len, 1);
-    size_t room = sizeof(s_sent_buf) - 1 - s_sent_len;
-    if (add > room) add = room;
-    memcpy(s_sent_buf + s_sent_len, delta, add);
-    s_sent_len += add;
-    s_sent_buf[s_sent_len] = 0;
-    stream_sentence(s_sent_buf, &s_sent_len, 0);
-    if (s_gen == gen && dialogue_state() == DLG_WAITING_LLM && (s_sent_len > 0 || s_sent_count > 0)) set_state(DLG_SPEAKING);
+    int emitted = dlg_sentence_feed(s_sent_buf, &s_sent_len, sizeof(s_sent_buf), delta, on_sentence, NULL);
+    if (s_gen == gen && dialogue_state() == DLG_WAITING_LLM &&
+        (emitted > 0 || s_sent_len > 0 || s_sent_count > 0)) set_state(DLG_SPEAKING);
 }
 
 static void dialogue_finish_stream(uint32_t gen) {
-    if (s_gen == gen && s_sent_len > 0 && s_sent_buf[0]) {
-        char tmp[CFG_DLG_SENTENCE_MAX];
-        size_t n = s_sent_len < sizeof(tmp) - 1 ? s_sent_len : sizeof(tmp) - 1;
-        while (n > 0 && (s_sent_buf[0] == ' ' || s_sent_buf[0] == '\t' || s_sent_buf[0] == '\r' || s_sent_buf[0] == '\n')) {
-            memmove(s_sent_buf, s_sent_buf + 1, s_sent_len - 1); s_sent_len--; n--;
-        }
-        if (n > 0) { memcpy(tmp, s_sent_buf, n); tmp[n] = 0; queue_push(tmp); }
-    }
-    s_sent_len = 0; s_sent_buf[0] = 0;
+    if (s_gen == gen && s_sent_len > 0) dlg_sentence_flush(s_sent_buf, &s_sent_len, on_sentence, NULL);
+    s_sent_len = 0;
+    s_sent_buf[0] = 0;
     if (s_gen == gen) {
         s_stream_done = true;
         dialogue_state_t st = dialogue_state();
@@ -287,7 +154,8 @@ static void dialogue_task(void *arg) {
     char *body = heap_caps_malloc(4096, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     char *line = heap_caps_malloc(2048, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     char *rbuf = heap_caps_malloc(1024, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (!body || !line || !rbuf) {
+    char *body_resp = heap_caps_malloc(4096, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!body || !line || !rbuf || !body_resp) {
         log_emit(TAG_ERR, LOG_ERROR, "llm buffers alloc failed");
         vTaskDelete(NULL);
         return;
@@ -301,8 +169,8 @@ static void dialogue_task(void *arg) {
         strncpy(user, s_pending, sizeof(user) - 1); user[sizeof(user) - 1] = 0;
         portEXIT_CRITICAL(&s_mux);
         char esc_sys[512], esc_user[1024];
-        json_escape_into(esc_sys, sizeof(esc_sys), STT_LLM_SYSTEM);
-        json_escape_into(esc_user, sizeof(esc_user), user);
+        dlg_json_escape(esc_sys, sizeof(esc_sys), STT_LLM_SYSTEM);
+        dlg_json_escape(esc_user, sizeof(esc_user), user);
         int body_len = snprintf(body, 4096,
             "{\"model\":\"%s\",\"stream\":true,\"messages\":[{\"role\":\"system\",\"content\":\"%s\"},{\"role\":\"user\",\"content\":\"%s\"}]}",
             STT_LLM_MODEL, esc_sys, esc_user);
@@ -338,39 +206,51 @@ static void dialogue_task(void *arg) {
         }
         log_emit(TAG, LOG_INFO, "llm request gen=%lu status=%d ok=%d user_len=%u", (unsigned long)gen, status, ok ? 1 : 0, (unsigned)strlen(user));
         if (ok) {
-            size_t line_len = 0;
-            bool saw_sse = false, done = false;
+            size_t line_len = 0, resp_len = 0;
+            bool saw_sse = false, done = false, line_over = false;
             while (!done && !s_cancel && s_gen == gen) {
                 int r = esp_http_client_read(client, rbuf, 1024);
                 if (r <= 0) break;
-                for (int i = 0; i < r && !done; i++) {
+                for (int i = 0; i < r; i++) {
                     char c = rbuf[i];
+                    if (resp_len + 1 < 4096) body_resp[resp_len++] = c;
                     if (c == '\r') continue;
                     if (c != '\n') {
                         if (line_len + 1 < 2048) line[line_len++] = c;
+                        else line_over = true;
                         continue;
                     }
-                    line[line_len] = 0; line_len = 0;
-                    const char *p = line;
-                    while (*p == ' ' || *p == '\t') p++;
-                    if (!strncmp(p, "data:", 5)) {
-                        saw_sse = true;
-                        p += 5; while (*p == ' ') p++;
-                        if (!strcmp(p, "[DONE]")) { done = true; break; }
-                        char delta[CFG_DLG_SENTENCE_MAX];
-                        if (json_extract_string(p, "content", delta, sizeof(delta)) > 0) dialogue_process_content(delta, gen);
+                    line[line_len] = 0;
+                    if (line_over) log_emit(TAG_ERR, LOG_WARN, "sse line >2047 bytes truncated; line ignored");
+                    else {
+                        const char *p = line;
+                        while (*p == ' ' || *p == '\t') p++;
+                        if (!strncmp(p, "data:", 5)) {
+                            saw_sse = true;
+                            int is_done = 0;
+                            char delta[CFG_DLG_SENTENCE_MAX];
+                            int pr = dlg_sse_line(p, delta, sizeof(delta), &is_done);
+                            if (is_done || pr == 2) { done = true; break; }
+                            if (pr == 1) dialogue_process_content(delta, gen);
+                        }
                     }
+                    line_len = 0;
+                    line_over = false;
                 }
             }
             if (!saw_sse && s_gen == gen && !s_cancel) {
-                /* Non-streaming JSON fallback: extract message content from line buffer. */
-                line[line_len] = 0;
+                /* Non-streaming JSON fallback over the whole response body (multi-line safe). */
+                body_resp[resp_len] = 0;
                 char reply[CFG_DLG_REPLY_MAX];
-                if (json_extract_string(line, "content", reply, sizeof(reply)) > 0) {
+                if (dlg_json_extract_string(body_resp, "content", reply, sizeof(reply)) > 0) {
                     dialogue_process_content(reply, gen);
+                } else {
+                    snprintf(s_error, sizeof(s_error), "empty_or_unparsed_reply");
+                    log_emit(TAG_ERR, LOG_WARN, "non-stream reply lacked content (bytes=%u)", (unsigned)resp_len);
+                    set_state(DLG_ERROR);
                 }
             }
-            if (s_gen == gen && !s_cancel) dialogue_finish_stream(gen);
+            if (s_gen == gen && !s_cancel && dialogue_state() != DLG_ERROR) dialogue_finish_stream(gen);
         } else {
             if (status != 0) snprintf(s_error, sizeof(s_error), "http_%d", status);
             else snprintf(s_error, sizeof(s_error), "network_error");
@@ -517,7 +397,7 @@ void dialogue_request_cancel(void) {
 
 void dialogue_status_json(char *buf, size_t n) {
     char esc_err[192];
-    json_escape_into(esc_err, sizeof(esc_err), s_error);
+    dlg_json_escape(esc_err, sizeof(esc_err), s_error);
     size_t reply_len;
     portENTER_CRITICAL(&s_mux);
     reply_len = strlen(s_last_reply);

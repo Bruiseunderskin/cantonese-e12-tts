@@ -12,8 +12,9 @@ NOT an ESP-IDF v6.1 build and NOT hardware verification.
 - Secrets: temporary gitignored firmware/main/secrets_wifi.h copied from the example
   (placeholder values); no real credentials used.
 - Result: exit 0, "Project build complete."
-  app binary after reviewer fixes: cantonese-e12-s3.bin = 0xe0cc0 bytes (920,768 B); app0 0x500000; 82% free.
-  (First build before reviewer fixes was 0xe0c80 = 920,704 B.)
+  app binary after reviewer fixes + dialogue_parse refactor: cantonese-e12-s3.bin = 0xe0ce0 bytes (920,800 B); app0 0x500000; 82% free.
+  (Earlier builds: 0xe0c80 = 920,704 B before reviewer fixes; 0xe0cc0 = 920,768 B after reviewer fixes.)
+  dialogue/dialogue_parse.c added and linked in this final check.
 - New modules compiled and linked: stt_partition.c, stt/stt_features.c, stt/stt_model.c,
   stt/stt_decode.c, stt/stt.c, audio_in/audio_in.c, vad/vad.c, dialogue/dialogue.c;
   modified: app_main.c, control.c, web.c, CMakeLists.txt, partitions.csv, config.h.

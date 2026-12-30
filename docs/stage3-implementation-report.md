@@ -83,6 +83,8 @@ Voice/manifests are not present on this desktop and M0 gate is not PASS.
 | Decoder fixed + English + commands | selftest | `你好`, `ok`, stop/volume/replay/none PASS |
 | Export parity | `stt_export.py` + `stt_eval.py --fixture synthetic --checkpoint --model-bin` | export 1,813,496 B; main cosine min 0.999998; unit CER 0.0 both ckpt & int8 ref |
 | Partition audit | `python scripts/stt_partition_audit.py` | exact 16 MiB; stt 2 MiB; stt_lm 1 MiB; LM fits (margin 556,540 B); dual OTA preserved |
+| Dialogue parser host test | `scripts/dialogue_parse_selftest.c` (MSYS2 gcc) | PASS: 12 checks — JSON escape/roundtrip, SSE UTF-8/\uXXXX/surrogate `[DONE]`/role-only/keepalive, 。！/. sentence split, overflow flush without drop (`stage3-m6-dialogue-parse-selftest-2026-12-30.json`) |
+| VAD/endpointing host test | `scripts/vad_selftest.c` (MSYS2 gcc) | PASS: silence 10 frames no event; start at speech frame 1; endpoint after 600 ms (29th silence frame); max 12 s endpoint at frame 600; low-noise false starts 0 (`stage3-m5-vad-selftest-2026-12-30.json`) |
 
 ### Reviewer follow-ups fixed after fresh-context review
 
@@ -97,13 +99,18 @@ Voice/manifests are not present on this desktop and M0 gate is not PASS.
 - `stt_decode.c/.h`: beam width 8 for Python/C parity; `STT_MAX_SYLLABLES = STT_MAX_TOKENS`
   (96) so an 80-syllable run is not silently truncated; ambiguous + long-run host parity
   added to evidence. Workspace grows to 207,968 B PSRAM (documented in ADR 0010).
+- Added pure-C `dialogue_parse.{h,c}` + host test; `dialogue.c` now uses it, accumulates the
+  whole response body for multi-line non-stream JSON fallback, and ignores >2047-byte SSE
+  lines with a warning instead of silent truncation.
+- Added VAD/endpointing host test (`scripts/vad_selftest.c`): 600 ms silence endpoint,
+  12 s max utterance, low-noise false starts 0.
 - Remaining reviewer gaps recorded in `verification.md` (device timeout/half-duplex tests
-  are hardware-blocked; SSE line truncation/multi-line fallback limits documented).
+  are hardware-blocked; SSE line >2047 cap documented).
 
 ## 5. Firmware compile/link check (compile-only, caveated)
 
 - `idf.py -B build_check build` under **ESP-IDF v5.5.3** + xtensa-esp-elf GCC 14.2.0 on
-  Windows: **exit 0**, `cantonese-e12-s3.bin` = **0xe0cc0 B (920,768 B)** after reviewer fixes (first build 0xe0c80 = 920,704 B), app0 0x500000
+  Windows: **exit 0**, `cantonese-e12-s3.bin` = **0xe0ce0 B (920,800 B)** after reviewer fixes + dialogue parser refactor (earlier 0xe0cc0 / 0xe0c80), app0 0x500000
   (82% free). All new/changed modules compile and link; no warnings in new STT/dialogue
   files after fixes.
 - **Caveats (do not skip)**: v6.1 is not installed on this desktop; `firmware/vendor/sanotts/`

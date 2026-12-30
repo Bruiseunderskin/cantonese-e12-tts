@@ -17,7 +17,9 @@ never presented as automated proof.
 | Real-data M1/M2 training (10 h CV / full) | requires CV data + manifests on RTX 4060 | not present on this desktop | BLOCKED (no data) |
 | Host eval CLI (CER/syllable/tone/commands/English slices) | `stt_eval.py --fixture synthetic`; `stt_decode.py` selftest; `stt_metrics.py` selftest | selftest + eval JSON | PASS (harness only; no real data) |
 | C feature/model/decode parity with Python | host C test (`scripts/stt_host_selftest.c` compiled with MSYS2 gcc); beam 8 both; ambiguous + 80-syllable run | `docs/evidence/stage3-m4-c-host-parity-2026-12-30.json` (mel max 9.63e-5; cos ≈1.0; tokens/text match; 你好; ambiguous 13-syl text/score match; 80-syl rc=0 len=240; 停→stop) | PASS (host) |
-| Firmware modules compile/link + integration | `idf.py -B build_check build` (IDF v5.5.3 + vendor compile stubs) | `stage3-m5-idf55-compile-check-2026-12-30.txt` (exit 0; app 0xe0cc0 B after reviewer fixes) | PASS (compile-only; NOT v6.1 / NOT hardware) |
+| Dialogue parser/SSE/sentence split host test | MSYS2 gcc `dialogue_parse_selftest` | `docs/evidence/stage3-m6-dialogue-parse-selftest-2026-12-30.json` (12 checks pass) | PASS (host) |
+| VAD/endpointing host test | MSYS2 gcc `vad_selftest` | `docs/evidence/stage3-m5-vad-selftest-2026-12-30.json` (600 ms / 12 s / 0 false starts) | PASS (host synthetic) |
+| Firmware modules compile/link + integration | `idf.py -B build_check build` (IDF v5.5.3 + vendor compile stubs) | `stage3-m5-idf55-compile-check-2026-12-30.txt` (exit 0; app 0xe0ce0 B after parser refactor) | PASS (compile-only; NOT v6.1 / NOT hardware) |
 | TTS/G2P regression on real hardware | required before flashing STT build | not run here (no board, stubs) | BLOCKED |
 | M0 gold set 300 utterances + consent | recording + manifest | 0/300 | FAIL/BLOCKED |
 | M0 heap reserve | real-device alloc probe + overlap heap min | prior probe FAIL (internal 16 KB/64 KB fail); new PSRAM design needs device re-measure | BLOCKED (redesigned, unmeasured) |
@@ -44,7 +46,7 @@ never presented as automated proof.
 | 6 | P3 | Invalid manifest rows silently dropped in training | FIXED counts/logged/summary `dropped_rows` |
 | 7 | P3 | `torch.load` without `weights_only=True` | FIXED in train/eval/export; resume/export/eval tested |
 | G1 | gap | No device test for timeout / half-duplex dialogue rejection | Recorded as hardware-blocked manual checks in §0/§7; device test steps in report |
-| G2 | gap | SSE line truncation >2047 / multi-line non-stream JSON fallback | Documented limitation in report §6; streaming SSE path is primary; compact single-line fallback kept |
+| G2 | gap | SSE line truncation >2047 / multi-line non-stream JSON fallback | FIXED: non-stream body accumulated (4096 B) and parsed across lines; SSE line >2047 ignored with warning (documented cap); `dialogue_parse` host test 12 checks |
 
 Reviewer verdict before fixes: overall correctness incorrect (P1/P2 findings). After fixes:
 host selftest + C parity + resume smoke + IDF compile-check re-run (see below).
@@ -57,4 +59,6 @@ host selftest + C parity + resume smoke + IDF compile-check re-run (see below).
 - Resume smoke: 8-step checkpoint + resume -> step 16, input_mean/std 0/1 restored,
   `dropped_rows` present (`$TEMP/stt-resume`, host-only not committed).
 - IDF v5.5.3 + compile stubs build -> exit 0 after C edits (see compile evidence note).
+- Added VAD + dialogue_parse host tests (see rows above); IDF v5.5.3 compile-check after
+  dialogue_parse refactor -> exit 0, app 0xe0ce0.
 - Hardware timeout/half-duplex and live cloud rows remain BLOCKED (not claimed).

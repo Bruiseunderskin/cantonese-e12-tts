@@ -1,0 +1,19 @@
+{
+  "schema": "stage3-m5-vad-host-selftest/1",
+  "date": "2026-12-30",
+  "test": "scripts/vad_selftest.c compiled with MSYS2 gcc 15.2.0 (host x86_64)",
+  "command": "gcc -O2 -std=c11 -Ifirmware/main/vad scripts/vad_selftest.c firmware/main/vad/vad.c -lm",
+  "output": "vad_selftest_ok fails=0 first_start=1 first_speech=2 end_at=29 long_end_at=600 noise_starts=0",
+  "measured_on_host_frames": {
+    "silence_frames_no_event": 10,
+    "speech_start_frame_index": 1,
+    "first_speech_frame_index": 2,
+    "silence_endpoint_index_after_speech_frames": 29,
+    "silence_endpoint_ms": 600,
+    "max_utterance_endpoint_frame": 600,
+    "max_utterance_ms": 12000,
+    "low_noise_false_starts": 0
+  },
+  "status": "pass",
+  "note": "Host synthetic frames only; real INMP441 acoustic thresholds/SNR and VAD tuning remain hardware-blocked."
+}

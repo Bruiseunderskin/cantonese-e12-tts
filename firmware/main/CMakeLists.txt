@@ -29,6 +29,7 @@ set(APP_SRCS
     "audio_in/audio_in.c"
     "vad/vad.c"
     "dialogue/dialogue.c"
+    "dialogue/dialogue_parse.c"
 )
 idf_component_register(
     SRCS ${APP_SRCS} ${VENDOR_SRCS}
