@@ -21,12 +21,12 @@
 | Milestone | Gate 要求 | 狀態 | 已有 artifact / evidence | 未過原因 / 下一步 |
 | --- | --- | --- | --- | --- |
 | Audit | 讀完 plan/ADR/prior art/things-needed/pre-mortem；列矛盾、缺證、licence、flash/heap；分 measured/author/estimated/unknown | **COMPLETE** | `docs/stage3-stt-audit.md`；`docs/stt-plan/` | — |
-| M0 | Data/label/metrics + 5 kill tests | **FAIL / BLOCKED** | `docs/stage3-m0-report.md`；`release/stt-labels-v0/inventory.json`；`docs/evidence/stage3-m0-*` | gold set 0/300；internal heap 16 KB/64 KB alloc fail；kernel block 未跑；licence ledger 未清 |
+| M0 | Data/label/metrics + 5 kill tests | **FAIL / BLOCKED** | `docs/stage3-m0-report.md`；`release/stt-labels-v0/inventory.json`；`docs/evidence/stage3-m0-*` | gold set 0/300；internal heap 16 KB/64 KB alloc fail；kernel block 只有 proxy、未跑 STT block；licence ledger 未清 |
 | M1 | 10 h legally obtained subset smoke train；loss/CER 改善；export shapes 可行；projection ≤25 GPU h | **BLOCKED** | 無 | 冇合法數據、冇 torch/torchaudio、冇批准下載/安裝；依賴 M0 PASS |
 | M2 | Kaggle full train 2M；每 epoch checkpoint；≤25 GPU h | **BLOCKED** | 無 | 依賴 M1；冇數據、冇 Kaggle 使用批准、冇 training runtime |
 | M3 | Host eval CER ≤30% clear-short；syllable/tone/code-switch/noise slices | **BLOCKED** | metrics harness `scripts/stt_metrics.py`（只驗 metric 実作，非 model 結果） | 冇 STT model/gold set；冇 baseline CER |
-| M4 | int8 QAT quality gate；ESP-DL/PIE operator audit；partition/arena fit | **BLOCKED** | 只有 partition arithmetic（partial）；冇 model/operator | 冇 quantized model；IDF v6.1 冇 esp-dl/esp-nn/esp-sr；quantization runtime 未安裝 |
-| M5 | S3 half-duplex integration；真機 RTF <0.8、latency、heap、arena | **BLOCKED** | 只有 baseline TTS/PSRAM/internal heap probe；`audio_in` 仍 reserve-only | 冇 STT model/audio capture driver/半雙工 state machine |
+| M4 | int8 QAT quality gate；ESP-DL/PIE operator audit；partition/arena fit | **BLOCKED** | partition arithmetic + PIE/scalar matvec proxy（非 model/operator audit） | 冇 quantized model；IDF v6.1 冇 esp-dl/esp-nn/esp-sr；quantization runtime 未安裝 |
+| M5 | S3 half-duplex integration；真機 RTF <0.8、latency、heap、arena | **BLOCKED** | baseline TTS/PSRAM/internal heap probe；INMP441 `micprobe` ws=4/sck=5/sd=6，RMS 2313；production `audio_in` 仍 reserve-only | 冇 STT model/production audio_in driver/半雙工 state machine |
 | M6 | STT text → cloud LLM text only → on-device G2P/TTS；raw audio 留 device | **BLOCKED** | ADR 0007 boundary；現有 TTS/G2P 可播文字 | 冇 STT 文字輸出、冇 cloud LLM endpoint/TLS/key/私隱決定 |
 
 ## 2. Proof of Evidence（逐 milestone）
@@ -37,9 +37,11 @@
 | M0 gate 未 pass | Kill tests 1/3/4/5 fail/blocked | `docs/stage3-m0-report.md` §0 | Verified |
 | Partition arithmetic：2 MiB 可放 spare，剩 1,638,400 B | `stage3-m0-partition-arithmetic-2026-12-30.json` | script + partitions.csv, 2026-12-30 | Measured/calculated |
 | PSRAM 2,000,000 B + 524,288 B alloc ok；internal 64 KB/16 KB fail；largest internal 12,288 B | `stage3-m0-heap-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured |
+| Kernel proxy（非 STT block）：PIE 958.0M MACs/s vs PSRAM scalar 29.6M MACs/s | `stage3-m0-heap-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (proxy only) |
 | Label inventory：1,891 syllables, 644 toneless bases, 20 onsets, 54 finals, 6 tones | `stage3-m0-label-inventory-2026-12-30.json` | `scripts/stt_m0_label_inventory.py` | Measured/parsed |
 | Metrics harness self-test pass | `stage3-m0-metrics-selftest-2026-12-30.log` | `scripts/stt_metrics.py` | Verified |
 | No local STT corpus/gold set/runtime | `stage3-m0-data-inventory-2026-12-30.json` | search + import probe | Measured |
+| Mic diagnostic ws=4/sck=5/sd=6：20,480 samples, RMS 2313, peak 29443, read_fail=0 | `stage3-m0-mic-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (diagnostic; no raw audio stored) |
 | Licence ledger has blockers | `docs/stage3-licence-ledger.md` | plan/terms audit | Blocked |
 
 ### M1
@@ -69,7 +71,7 @@
 ### M5
 | Claim | Evidence | Source / date | Status |
 | --- | --- | --- | --- |
-| M5 未開始 | `audio_in` reserve-only；冇 mic driver、STT model、半雙工 state machine | `firmware/main/audio_in/audio_in.h`; `app_main.c` | Blocked |
+| M5 未開始 | production `audio_in` reserve-only；mic diagnostic 已有 I2S RX 讀數；冇 STT model、production driver、半雙工 state machine | `firmware/main/audio_in/audio_in.h`; `stage3-m0-mic-probe-2026-12-30.log` | Blocked |
 | 現有 TTS baseline 仍運作 | TTS 短句 `/api/say` 200；idle status；heap free 20,012 B | live curl, 2026-12-30 | Measured |
 
 ### M6
@@ -83,7 +85,7 @@
 - 文件：`AGENTS.md`、`PIPELINE.md`、`docs/stage3-stt-audit.md`、`docs/stage3-m0-report.md`、`docs/stage3-m0-m6-report.md`、`docs/stage3-licence-ledger.md`、`docs/stt-plan/`（原附件 13 個 md）。
 - Scripts：`scripts/stt_m0_label_inventory.py`、`scripts/stt_metrics.py`、`scripts/stt_partition_audit.py`。
 - Evidence：`docs/evidence/stage3-m0-*.json/log/txt`。
-- Firmware diagnostic：`firmware/main/m0_stt_probe.{c,h}` + `app_main.c` 的 `sttprobe` serial command（M0 heap probe；已 build/flash 並跑，TTS 迴歸短句成功）。
+- Firmware diagnostic：`firmware/main/m0_stt_probe.{c,h}` + `app_main.c` 的 `sttprobe` / `micprobe` serial commands（heap/kernel proxy/mic probe；已 build/flash 並跑，TTS 迴歸短句成功）。
 - Label inventory output：`release/stt-labels-v0/inventory.json`。
 
 ## 4. 驗證執行紀錄（本 session）
@@ -92,7 +94,8 @@
 - `python3 scripts/stt_metrics.py` → `metrics_selftest_ok`。
 - `python3 scripts/stt_partition_audit.py` → `end_used=16777216`, `remaining=1638400`。
 - `idf.py -B build_full build` → `Project build complete`；flash → hash verified。
-- 真機 `sttprobe` 與 `mem` → PSRAM allocation ok；internal 64K/16K fail；heap restored。
+- 真機 `sttprobe` 與 `mem` → PSRAM allocation ok；internal 64K/16K fail；kernel proxy：PIE 958.0M MACs/s、PSRAM scalar 29.6M MACs/s；heap restored。
+- 真機 `micprobe` → ws=4/sck=5/sd=6、16 kHz/32-bit、20,480 samples、RMS 2313、peak 29443、read_fail=0（冇存 raw audio）。
 - TTS regression `/api/say 你好` → HTTP 200；state idle；underruns 0；`heap_free=20012`。
 - 所有未經授權的 download/account/install/purchase/publish：**未執行**。
 

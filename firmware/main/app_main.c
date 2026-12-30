@@ -111,7 +111,7 @@ static void serial_handle(char *line) {
     char *arg = strchr(line, ' ');
     if (arg) { *arg++ = 0; while (*arg == ' ') arg++; }
     if (!strcmp(line, "help")) {
-        printf("commands: help status mem sttprobe say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
+        printf("commands: help status mem sttprobe micprobe say <text> g2p <text> ids <id,id,...> stop volume [0-100] bench reset version model log level <error|warn|info|debug|none> wifi status|off\n");
     } else if (!strcmp(line, "status")) {
         control_log_status(); control_tick();
         printf("[BOOT] status_check wifi=%s ip=%s heap=%u psram=%u queue=%lu\n", wifi_ctrl_mode(), wifi_ctrl_ip(),
@@ -120,6 +120,9 @@ static void serial_handle(char *line) {
     } else if (!strcmp(line, "sttprobe")) {
         if (control_is_busy()) printf("[STTPROBE] busy: stop playback/bench first\n");
         else m0_stt_probe_run();
+    } else if (!strcmp(line, "micprobe")) {
+        if (control_is_busy()) printf("[MICPROBE] busy: stop playback/bench first\n");
+        else m0_mic_probe_run();
     } else if (!strcmp(line, "mem")) {
         control_log_mem();
         size_t ab = 0, ap = 0; tts_get_arena(&ab, &ap);

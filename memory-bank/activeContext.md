@@ -151,6 +151,10 @@
   M0 gate FAIL; M1–M6 blocked, no downloads/installs/accounts used.
 - Board still runs TTS firmware + diagnostic command; short `/api/say` regression
   passed (HTTP 200, idle, underruns 0, heap_free 20,012 B).
+- M0 kernel proxy (not an STT block): existing `snt_matvec_s8` 32x256 internal
+  PIE 958.0M MACs/s vs PSRAM scalar fallback 29.6M MACs/s (32.4x); partial only.
+  Linear-only 2M x 25 fps estimate: PIE upper-bound RTF ~0.052, scalar ~1.69;
+  excludes attention/nonlinear/staging, not a gate.
 - Artifacts: `docs/stage3-m0-report.md`, `docs/stage3-m0-m6-status.md`,
   `release/stt-labels-v0/inventory.json`, `docs/evidence/stage3-m0-*`;
   `AGENTS.md` + `PIPELINE.md` initialized.

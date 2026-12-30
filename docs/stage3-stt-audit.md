@@ -13,7 +13,7 @@
 3. **「用現有 G2P 字典 reverse lookup」不可直接成立**：現有 `dict_v1.bin` 是 Han→Jyutping 的 forward dictionary（8,000 chars / 7,000 phrase exceptions）；未有 Jyutping→Han 詞典或 phrase/n-gram LM。需要新增 reverse lexicon/LM 及相應 licence 審計。
 4. **Flash 算術顯示唔一定需要犧牲 OTA slot**：目前 `spare` 有 3,735,552 B，2 MB STT model（2,097,152 B）可放入，仍有 1,638,400 B；犧牲 OTA 係可選，不是 flash 上唯一解。實際 STT model 大小、align/header/scales 未定，所以呢個係 *estimated*，不是 measured。
 5. **Heap/arena 未安全**：現有 TTS boot free 22,968 B，idle `/api/status` free 20,124 B / min 19,304 B；M5 bench 期間 free 11,844 B / min 11,268 B（歷史 evidence）。M0 dummy STT arena 真機 probe：PSRAM 2,000,000 B + 524,288 B 可 alloc；**internal 65,536 B 同 16,384 B 都 alloc fail**，largest internal free 只有 12,288 B。Heap reserve gate FAIL。
-6. **M0 五個 kill tests**：partition arithmetic **partial PASS**（2 MiB 可放 `spare`，剩 1,638,400 B；actual STT blob 未知）；gold set 0/300、heap reserve FAIL、kernel block benchmark blocked、licence ledger blocked。M1–M6 沒有合法數據、模型、訓練 runtime、ESP-DL/PIE operator audit、INMP441 firmware 或 cloud dialogue endpoint，不能聲稱 PASS。
+6. **M0 五個 kill tests**：partition arithmetic **partial PASS**（2 MiB 可放 `spare`，剩 1,638,400 B；actual STT blob 未知）；gold set 0/300、heap reserve FAIL、licence ledger blocked；kernel block benchmark **partial proxy only**（現有 `snt_matvec_s8` 32×256：internal PIE 958.0M MACs/s，PSRAM scalar 29.6M MACs/s），未有 STT encoder block/ESP-DL operator audit。M1–M6 沒有合法數據、模型、訓練 runtime、INMP441 firmware 或 cloud dialogue endpoint，不能聲稱 PASS。
 
 ## 1. 附件文件盤點
 
@@ -49,7 +49,7 @@
 | TTS app image | `cantonese-e12-s3.bin` 約 943 KB (boot log / build artifact; exact size from build) | `firmware/build_full/cantonese-e12-s3.bin` | 2026-12-30 |
 | Local STT plan archive | SHA-256 `a204d68d…`; 17 files; 13,418 B uncompressed | `unzip -l`; `sha256sum` | 2026-12-30 |
 | Host Python | numpy 2.5.4 available; no torch/torchaudio/soundfile/librosa/transformers/datasets/kaggle/esp_ppq in checked Pythons | `python3` import probe | 2026-12-30 |
-| Local mics / mic driver | `firmware/main/audio_in/audio_in.h` is reserve-only; no `i2s_rx` init | `firmware/main/audio_in/audio_in.h`; `firmware/main/app_main.c` | 2026-12-30 |
+| Local mics / mic driver | Production `audio_in` is reserve-only, but diagnostic `micprobe` captured 20,480 samples at 16 kHz/32-bit on ws=4 sck=5 sd=6: mean -17, RMS 2313, peak 29443, read_fail=0 (no raw audio stored) | `firmware/main/audio_in/audio_in.h`; `docs/evidence/stage3-m0-mic-probe-2026-12-30.log` | 2026-12-30 |
 
 ### 2.2 Author-reported（附件/prior art 陳述，未在本機重現）
 
@@ -106,7 +106,7 @@
 | A8 | Runtime 未驗 | IDF v6.1 components 未見 esp-dl/esp-nn/esp-sr；本機冇 esp_ppq；operator coverage/PIE kernels 未 audit | `ls ~/.espressif/v6.1/esp-idf/components`; import probe | M4 gate 未開始；generic C fallback RTF unknown；要先 operator audit 或提供 ESP-DL component（需要批准下載/安裝） |
 | A9 | 訓練環境未驗 | 本機 checked Python 冇 torch/torchaudio/kaggle；ADR 0004 未有實際 GPU/時間；Kaggle 帳號 credentials 存在但使用帳號需批准 | import probe; `~/.kaggle/credentials.json` existence | M1/M2 blocked；需批准安裝/使用帳號、凍結版本；M2 未花 GPU |
 | A10 | 評測缺基準 | Gold set 200 日常 + 50 commands + 50 code-switch 未錄；CV test 未取得；無 baseline CER | `pre-mortem.md` kill test 1; 本機搜尋 | M0 kill test 1 FAIL；M3 無從計算 CER/syllable/tone；不能知 20–30% 是否達標 |
-| A11 | Mic 未驗 | `audio_in` header reserve-only；未 init I2S RX；INMP441 是否接、pins 未量 | `firmware/main/audio_in/audio_in.h`; `app_main.c` | M5 收音/半雙工未可做；M0 錄音亦需先驗 mic；reserved `CFG_MIC_WS=4/SCK=5/SD=6` 要對實物 |
+| A11 | Mic 只做 diagnostic probe | `audio_in` production header 仍 reserve-only；`micprobe` 在 ws=4/sck=5/sd=6 量到 RMS 2313、peak 29443、read_fail=0（1.28 s，未存 raw audio） | `docs/evidence/stage3-m0-mic-probe-2026-12-30.log`; `audio_in.h` | 物理 mic/pins 可用（measured diagnostic），但未有 production audio_in ring/VAD；M5 仍未可做；M0 gold set 仍要真人錄音 |
 | A12 | Dialogue 未定 | ADR 0007 要求 cloud 只收文字；但 cloud LLM endpoint、TLS、API key、回覆串流、錯誤處理未定義/未實作 | ADR 0007; repo 搜尋冇 dialogue implementation | M6 未可做；亦要 privacy/consent 決定 |
 | A13 | ADR namespace 衝突 | 附件有 `docs/adr/0001..0007`；repo 已有 TTS `docs/adr/0001-on-device-g2p.md` … `0005-phase-scope.md`；直接複製會覆蓋/混淆 | repo `docs/adr/`; 已複製到 `docs/stt-plan/adr/` | 未改現有 ADR；需命名空間/合併決策（例如 STT ADR 0006–0012 或 `docs/stt-plan/adr`），不能靜默改 accepted TTS ADR |
 | A14 | ADR 0005 狀態 | ADR 0005 係 `Proposed`，不是 `Accepted`；但 prompt 把 ADR 0001–0007 當作計畫一部分 | `docs/stt-plan/adr/0005...` | 要先 accept 或明確 supersede；目前 partition/arena 未定案 |
@@ -160,7 +160,7 @@ Check: `0x390000` = 3,735,552 B; `0x200000` = 2,097,152 B; remainder = `0x190000
 | 1. Gold test set | 200 self-recorded HK daily short sentences + 50 commands + 50 code-switch; consent | Searching repo/Downloads found no such corpus; no recordings; no mic driver | **BLOCKED / FAIL** |
 | 2. Partition arithmetic | 16 MB line-by-line; OTA decision | Partition table + arithmetic above; `spare` fits 2 MB; actual model size unknown | **PASS (arithmetic)**; model fit still estimated |
 | 3. Heap reserve test | Dummy STT arena in existing firmware; measure heap min | `stage3-m0-heap-probe-2026-12-30.log`：PSRAM 2M+512K ok；internal 64K/16K fail；largest internal 12,288 B | **FAIL** |
-| 4. Kernel block benchmark | Representative encoder block on real S3; project RTF | No ESP-DL/PIE components; no STT model block; no benchmark run | **BLOCKED / NOT RUN** |
+| 4. Kernel block benchmark | Representative encoder block on real S3; project RTF | No ESP-DL/PIE components/STT block; proxy `snt_matvec_s8` 32×256: PIE 958.0M MACs/s, PSRAM scalar 29.6M MACs/s (`stage3-m0-heap-probe-2026-12-30.log`) | **BLOCKED (partial proxy only)** |
 | 5. Licence ledger | Every data/teacher/code/synthetic row clear or excluded | CV gates + Wenet/MDCC conflicts + teacher output/consent unverified; ToJyutping BSD-2 seen | **BLOCKED / FAIL** |
 
 ## 6. Proof of Evidence 表
@@ -198,7 +198,7 @@ Check: `0x390000` = 3,735,552 B; `0x200000` = 2,097,152 B; remainder = `0x190000
    - 開設/使用合資格 Common Voice 帳號，接受條款，下載 `yue` validated corpus（不可 rehost）。記錄 licence/日期；寫 `docs/stage3-licence-ledger.md`。
    - 安裝凍結版 torch/torchaudio（或批准使用已存在環境）及 Kaggle CLI；先跑 M1 smoke，再決定 M2。
 3. 錄 300 句 gold set（需 mic 先驗）；同 consent/manifest；做 speaker/command/code-switch splits。
-4. 實作 `audio_in` I2S RX + INMP441 驗證；做 dummy STT arena heap test 和 encoder-block microbenchmark（需要 ESP-DL/PIE 或 approved equivalent）。
+4. 實作 production `audio_in` I2S RX ring + VAD（INMP441 diagnostic probe 已量到 ws=4/sck=5/sd=6 有信號：RMS 2313）；做 encoder-block microbenchmark（需要 ESP-DL/PIE 或 approved equivalent）。
 5. 只有 M0 五個 kill tests 全部 PASS 後才進入 M1。任何 gate fail 立即停該路徑，報告 partial evidence。
 
 ## 9. 目前里程碑狀態
@@ -206,10 +206,10 @@ Check: `0x390000` = 3,735,552 B; `0x200000` = 2,097,152 B; remainder = `0x190000
 | Milestone | 狀態 | 已產出 | 未過 gate / 原因 |
 | --- | --- | --- | --- |
 | Audit | **完成** | 本文件、`docs/stt-plan/`、AGENTS.md、PIPELINE.md | — |
-| M0 | **BLOCKED / partial** | partition arithmetic、label inventory、metrics harness、heap probe | gold set 0/300、heap internal alloc fail、kernel bench 未跑、licence ledger 未清 |
+| M0 | **BLOCKED / partial** | partition arithmetic、label inventory、metrics harness、heap probe、kernel proxy、mic probe | gold set 0/300、heap internal alloc fail、STT kernel block 未跑、licence ledger 未清 |
 | M1 | **BLOCKED** | — | 無合法 10 h subset、無 training runtime/批准 |
 | M2 | **BLOCKED** | — | 依賴 M1；無 Kaggle 批准/數據 |
 | M3 | **BLOCKED** | — | 無 STT model/gold set；CER 等未量 |
 | M4 | **BLOCKED** | — | 無 model；ESP-DL/PIE operator 未 audit |
-| M5 | **BLOCKED** | — | 無 STT model/audio_in；half-duplex 未實作 |
+| M5 | **BLOCKED** | mic diagnostic（ws=4/5/6 RMS 2313） | 無 STT model；production audio_in/VAD/half-duplex 未實作 |
 | M6 | **BLOCKED** | — | 無 STT/cloud LLM endpoint；privacy/TLS 未實作 |

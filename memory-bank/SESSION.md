@@ -297,3 +297,22 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
 - Next unblock: ADR decisions (English code-switch, reverse LM, partition/arena),
   approved legal data/runtime, 300-sentence gold set + mic verification, ESP-DL/PIE
   operator audit, then rerun M0 kill tests before M1.
+
+### Stage 3 M0 follow-up: kernel proxy
+
+- Extended `m0_stt_probe` with existing `snt_matvec_s8` 32x256 int8 proxy; rebuilt/flashed.
+- Measured: internal SRAM PIE 958.0M MACs/s (`simd_delta` only); PSRAM scalar fallback
+  29.6M MACs/s (32.4x slower); internal alloc 16 KB/64 KB still fail.
+- Linear-only estimate 2M params x 25 fps: PIE ~0.052 RTF, scalar ~1.69; not an STT
+  encoder block / not a gate pass. TTS `/api/say 你好` regression 200, underruns 0.
+- M0 gate remains FAIL/BLOCKED; no downloads/accounts/installs used.
+
+### Stage 3 M0 follow-up: INMP441 diagnostic
+
+- Added `m0_mic_probe_run` + `micprobe` serial command (I2S RX ws=4/sck=5/sd=6,
+  16 kHz, 32-bit, no raw audio stored); built/flashed.
+- Real S3 result: 20,480 samples (1.28 s), mean=-17, RMS=2313, peak=29443,
+  read_fail=0; `i2s_platform` warning controller 0 occupied but capture worked.
+  Evidence: `docs/evidence/stage3-m0-mic-probe-2026-12-30.log`.
+- Production `audio_in` still reserve-only; M0 gate remains FAIL/BLOCKED; no
+  downloads/accounts/installs/purchases/publishing.

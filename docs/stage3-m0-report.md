@@ -12,7 +12,7 @@
 | 1. Gold test set 200 daily + 50 commands + 50 code-switch | **FAIL / BLOCKED**（0/300；冇錄音、冇 consent） | `docs/evidence/stage3-m0-data-inventory-2026-12-30.json` |
 | 2. 16 MB partition arithmetic | **PARTIAL PASS**（2 MiB STT 可放 `spare`，剩 1,638,400 B；actual STT blob 未知） | `docs/evidence/stage3-m0-partition-arithmetic-2026-12-30.json` |
 | 3. Dummy STT arena / heap reserve | **FAIL**（internal 16 KB 及 64 KB 都 alloc fail；largest internal 12,288 B；PSRAM 2M+512K 可 alloc） | `docs/evidence/stage3-m0-heap-probe-2026-12-30.log` |
-| 4. Representative encoder block on S3 | **BLOCKED / NOT RUN**（冇 STT block/operator；IDF v6.1 無 esp-dl/esp-nn/esp-sr） | `docs/evidence/stage3-m0-runtime-audit-2026-12-30.txt` |
+| 4. Representative encoder block on S3 | **BLOCKED (partial proxy)**：冇 STT block/operator；IDF v6.1 無 esp-dl/esp-nn/esp-sr；只量到現有 vendor `snt_matvec_s8` 32×256 proxy | `docs/evidence/stage3-m0-runtime-audit-2026-12-30.txt`; `stage3-m0-heap-probe-2026-12-30.log` |
 | 5. Licence ledger | **FAIL / BLOCKED**（CV terms、teacher rights、Wenet/MDCC licence 未清） | `docs/stage3-licence-ledger.md` |
 
 **Gate 判定：M0 FAIL（blocked）。** 依規則停止 M1/M2/M3/M4/M5/M6；唔會聲稱 PASS。
@@ -54,9 +54,12 @@
 | Internal SRAM 65,536 B | **fail** | heap_free 20,256 B; largest 12,288 B |
 | Internal SRAM 16,384 B | **fail** | heap_free 20,256 B; largest 12,288 B |
 | After free | restored | heap_free 20,256 B; heap_min 19,696 B; psram_free 8,300,488 B |
+| Kernel proxy：internal SRAM 32×256 int8 matvec | PIE path | 191,897,600 MACs / 200,307 µs = **958.0M MACs/s**; `simd_delta=208,281,600`, `scalar_delta=0` |
+| Kernel proxy：PSRAM 32×256 int8 matvec | scalar fallback | 16,449,536 MACs / 556,402 µs = **29.6M MACs/s**; `simd_delta=0`, `scalar_delta=16,449,536` |
 
 - Boot: `heap_free=22,968`, `heap_min=22,968`, PSRAM free 8,300,900 B.
 - 結論：現有 idle firmware 無法 allocate 16 KB contiguous internal SRAM；任何 internal STT arena/task stack/audio ring 都要先釋放或搬去 PSRAM，並重新量測。**Heap reserve gate 未通過。**
+- Kernel proxy（只係現有 TTS 用嘅 int8 matvec，不是 STT encoder block）：internal PIE 比 PSRAM scalar fallback 快 **32.4×**。若用 2M params × 25 frames/s = 50M MACs/audio-s 做 linear-only 粗估，PIE upper-bound RTF ~0.052；PSRAM scalar ~1.69（一定 >1）。呢個只係 estimate，未計 attention/softmax/LayerNorm/memory staging，唔可當 M4 gate 或 M0 kernel gate PASS。
 
 ### 1.5 Runtime / data inventory
 
@@ -65,7 +68,7 @@
   - Common Voice yue、WenetSpeech-Yue、MDCC、zh-HK、gold set：全部唔在 repo。
   - 三個 checked Python 都冇 torch/torchaudio/kaggle/transformers/datasets/esp_ppq；只有 numpy 2.5.4。
   - IDF v6.1 component 搜尋冇 esp-dl/esp-nn/esp-sr/esp-dsp。
-  - `audio_in` 只係 reserve header；`app_main` 冇 I2S RX init。
+  - `audio_in` production 只係 reserve header；但 diagnostic `micprobe` 已用 I2S RX (ws=4, sck=5, sd=6; 16 kHz/32-bit) 量到 20,480 samples（1.28 s）：mean=-17, rms=2313, peak=29443, read_fail=0；冇存 raw audio。證據：`docs/evidence/stage3-m0-mic-probe-2026-12-30.log`。
 
 ## 2. M0 未解 blocker 與 exact unblock
 
@@ -88,6 +91,8 @@
 | 2 MB PSRAM alloc works; 16 KB internal alloc fails | `docs/evidence/stage3-m0-heap-probe-2026-12-30.log` | real ESP32-S3 serial, 2026-12-30 | Measured |
 | No local STT corpus/model/runtime | `docs/evidence/stage3-m0-data-inventory-2026-12-30.json`, runtime audit | file search + import probe, 2026-12-30 | Measured |
 | Metrics harness verified | `docs/evidence/stage3-m0-metrics-selftest-2026-12-30.log` | script output, 2026-12-30 | Verified |
+| Kernel proxy：PIE 958M MACs/s vs PSRAM scalar 29.6M MACs/s | `docs/evidence/stage3-m0-heap-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (proxy only) |
+| Mic diagnostic：ws=4/sck=5/sd=6, 16 kHz, samples=20480, RMS=2313, peak=29443, read_fail=0 | `docs/evidence/stage3-m0-mic-probe-2026-12-30.log` | real S3 serial, 2026-12-30 | Measured (diagnostic; no raw audio stored) |
 | M1–M6 not started | no data/model/GPU/approval | audit §0, §7 | Blocked |
 
 ## 4. 下一個未完成 stage
