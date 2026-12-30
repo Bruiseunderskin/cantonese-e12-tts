@@ -511,3 +511,76 @@ FAIL/BLOCKED; next unblock = real CV data/gold set/licences + Mac IDF v6.1 hardw
   `docs/evidence/stage3-m5-vad-selftest-2026-12-30.json`,
   updated `stage3-m5-idf55-compile-check-2026-12-30.txt`, report/verification/activeContext.
 - M0 gate still FAIL/BLOCKED; hardware/live-cloud rows still BLOCKED.
+
+---
+
+## 2026-12-31 — Stage 3 real-data distillation + model improvement (Windows RTX 4060)
+
+**Objective (Wed):** find open permissive Cantonese datasets/teachers and actually distil a
+better STT for daily Hong Kong Cantonese + English code-switching; use Poe/Muse for advice;
+work overnight.
+
+**Advisors:** 3 rounds with Gemini-4-Neon (Poe on Brave) + Muse AI "阿福"; consensus in
+`docs/stage3-model-improvement-advisors.md`: drop noisy frame-KD, expand unique speaker-diverse
+data, augmentation/dropout/cosine/EMA, soft-tone decoder, separate tone CTC/peak alignment,
+honest code-switch reporting (MCE quarantined). Poe worked after user login; Muse used as
+fallback.
+
+**Data/teachers:**
+- Adopted google/fleurs yue_hant_hk (CC-BY-4.0, teacher Qwen3-ASR-0.6B-Cantonese-HK
+  Apache-2.0 pseudo-labels 1,935/7.24h), FLEURS en_us (CC-BY-4.0, 1,425/3.95h),
+  Common Voice yue via JackyHoCL/common_voice_22_yue mirror (original CC0; 66,862/75.29h,
+  human colloquial transcripts) = **70,222 clips / 86.48h unique v5 mix**. Raw data outside git.
+- Rejected wordshk_cantonese_speech (synthetic hiujin TTS provenance), MCE (no license),
+  johnyy212 jyutping CTC teacher (measured SER 74.8%), hon9kon9ize jyutping (401 gated).
+- ctl/wav2vec2-large-xlsr-cantonese (Apache-2.0) used for frame-level soft targets in
+  v1/v4; measured SER 23.8% on 5 FLEURS clips.
+
+**Training/eval iterations (details `docs/stage3-real-data-distillation.md`):**
+- v1 baseline: external FLEURS dev toneless SER 0.853, Han CER 0.931; best epoch9 0.760.
+- v2 from scratch (no KD): blank plateau, unit CER ~1.0; aborted; diagnosed.
+- v3 fine-tune 25.7h: external unit CER 0.695→0.485 (ep7); soft-tone Han CER 0.831 vs 0.906.
+- v4 58.5h + tone CTC: ep2 EMA 0.4895, tone acc 0.53, deletions up; stopped.
+- v5 86.48h from v4 best + peak-aligned aux CE (no tone CTC): ep1 0.4550, **ep2 0.4201
+  (best, step 8778, raw)**, ep3 worse; selected ep2 and exported
+  `release/stt-v0/model_stt.bin` 1,813,496 B (fits 2 MiB; sha256 `2f2aeba3…`).
+
+**Final eval (v5 best, soft-tone alpha=0.25):**
+- FLEURS validation_units n=308: Han CER 0.7400, MER 0.7448, toneless SER 0.4106, toned
+  0.6600, tone acc 0.5964, length ratio 0.968.
+- FLEURS test_units n=667: Han CER 0.7425, MER 0.7485, toneless SER 0.3899, tone acc 0.6018.
+- CV test300 n=296: Han CER **0.5995**, MER 0.5993, toneless SER **0.3023**, tone acc 0.7027.
+- Hard decoder first 100 FLEURS val: Han CER 0.7917 (soft 0.74 improves).
+- English code-switch **not solved**: FLEURS CS smoke (18/48 Latin rows) English recall 0.0;
+  pure FLEURS en validation WER 1.0 / recall 0.0 (mangled graphemes). Teacher reference:
+  FLEURS 200 Han CER 0.0429/MER 0.0448; CV 100 Han CER 0.0558; CS 48 Han CER 0.0706/EN recall 0.307.
+- Int8 model bin val30: Han CER 0.7427 / toneless SER 0.3831.
+
+**Decoder/runtime:**
+- Python `decode_logits_soft` / `decode_tokens_soft` + `stt_eval_v2.py` (MER/EN WER/ins/del/sub).
+- C `stt_decode.c/.h`: tone probabilities in tokens, soft-tone candidate beam
+  (`STT_TONE_WEIGHT 0.25`), tone-CTC finalize; `stt.c` calls `stt_ctc_finalize`.
+- C vs Python parity on final model + FLEURS val clip: **pass** (mel max 5.519e-5, logits
+  cos 1.0, tokens/text identical; v4 tone-CTC parity also pass).
+- IDF v5.5.3 compile-only check (temp gitignored stubs) after decoder changes: exit 0,
+  app 0xe1160 = 922,976 B; stubs removed. NOT v6.1/hardware.
+
+**Verified commands (after last edits):**
+- `python scripts/stt_selftest.py` → `stt_selftest_ok` (11/11).
+- `python scripts/stt_decode.py` → `stt_decode_selftest_ok`.
+- `python scripts/stt_host_parity.py ... --model-bin release/stt-v0/model_stt.bin` → pass.
+- `python scripts/stt_eval_v2.py ...` (val/test/CS/CV/model-bin/FLEURS-en) → numbers above.
+- `python scripts/teacher_eval.py ...` → reference numbers above.
+- IDF v5.5.3 `idf.py -B build_check build` with temp stubs → exit 0, app 0xe1160.
+- `python scripts/stt_eval.py` quant parity real manifest didn't emit parity (manifest mode
+  has no quant_parity key); int8 consistency verified via model-bin eval + C parity.
+
+**Commits (local, not pushed):** `0d79f85a78` (code/docs/evidence/release manifest),
+`4997b6ea8f` (model_stt.bin), plus docs follow-up. `main` fast-forwarded to include.
+
+**Status:** M0 gate still **FAIL/BLOCKED** (gold set 0/300, licence ledger, device
+heap/kernel); model is experimental and **not good enough for daily HK mixed-language yet**
+(target ~20-30% CER; currently CV Han CER 60%, FLEURS 74%, English CS fails). Next high-ROI:
+onset+toned-final single CTC head / dilation+lookahead + pitch features, real HK casual CS
+recordings (200-300 utterances), English supervision/MCE licence, Qwen1.7B labels, IDF v6.1
+device test.
