@@ -1,0 +1,15 @@
+{
+  "schema": "stt-m0-cv-label-manifest/1",
+  "date": "2026-12-30",
+  "source_manifest": "/Users/wed/data/cantonese-stt/manifests/train10h-v1.tsv",
+  "source_manifest_sha256": "8f7c82759b4f7f2f1c7b6cb60f5ca10a900210df1ff0b373ab70775491c008c8",
+  "output_labels": "/Users/wed/data/cantonese-stt/manifests/train10h-v1.jyutping.jsonl",
+  "output_sha256": "43ec9831d2f262f21b56250d7064eded94942633e1159909c4f33b803939b224",
+  "rows": 9566,
+  "total_syllables": 94072,
+  "unique_syllables": 1307,
+  "missing_han": 0,
+  "rows_with_missing_han": 0,
+  "latin_rows": 5,
+  "note": "Labels contain Jyutping only; CV transcript sentences stay outside git in ~/data. English code-switch policy still unresolved (ADR A1)."
+}
