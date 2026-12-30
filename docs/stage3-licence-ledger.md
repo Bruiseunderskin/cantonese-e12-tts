@@ -1,7 +1,7 @@
 # Stage 3 STT Licence Ledger
 
 日期：2026-12-30  
-來源：`~/Downloads/cantonese-stt-s3-plan-adr.zip`（已複製到 `docs/stt-plan/`）、repo 現有 licence 檔、本機檢查。  
+來源：`~/Downloads/cantonese-stt-s3-plan-adr.zip`（已複製到 `docs/stt-plan/`）、repo 現有 licence 檔、本機檢查；新增候選 dataset 見 `docs/stage3-dataset-options.md`。  
 狀態規則：**clear** = licence evidence present; **review** = needs licence text/legal check; **excluded** = not used until resolved; **blocked** = cannot obtain/use under current rules.
 
 | Item | Intended use | Licence / terms (source) | Evidence in repo | Status | Unblock / action |
