@@ -62,12 +62,9 @@ def manifest_summary(rows, clips_dir: Path, decode_n: int = 5):
     labels = set()
     missing = 0
     total_ms = 0
-    latin = 0
     for r in rows:
         total_ms += int(r.get("duration_ms", 0))
         labels.update(r["jyutping"])
-        if any(ord(c) < 128 for c in r.get("sentence", "")):
-            latin += 1
         if not (clips_dir / r["path"]).exists():
             missing += 1
     decoded = []
@@ -82,7 +79,6 @@ def manifest_summary(rows, clips_dir: Path, decode_n: int = 5):
         "hours": round(total_ms / 3600000, 4),
         "unique_syllables": len(labels),
         "missing_clips": missing,
-        "latin_rows": latin,
         "decode_sample": decoded,
         "decode_sample_wall_s": round(time.time() - t0, 3),
         "complete": missing == 0 and len(rows) > 0,
