@@ -379,3 +379,17 @@ and STT/VAD/audio_in/dialogue remain out of scope/limits.
 - M0 gate remains FAIL (gold set 0/300, internal heap, kernel block proxy,
   teacher licences); M1 training still blocked by no torch/torchaudio or
   approved Kaggle runtime.
+
+### Stage 3 Kaggle probes (2026-12-30)
+
+- Kaggle CLI authenticated (`wedsamuel1230`); quota GPU 30 h / TPU 20 h.
+- Private GPU probe `wedsamuel1230/cantonese-stt-environment-probe` pushed;
+  still QUEUED (no GPU consumed at last check).
+- Existing private notebook `wedsamuel1230/stt-test` pulled/inspected and pushed
+  with a CPU probe: COMPLETE; Python 3.13.18, torch 2.11.0+cpu, CUDA False,
+  internet HTTP 200, `/kaggle/input` empty.
+- `UserSecretsClient().get_secret("MDC_API_KEY")` in CLI-pushed `stt-test` failed
+  with ConnectionError; Kaggle CLI metadata has no secrets field, so UI-secret or
+  time-limited presigned URL route is required.
+- CV tarball not uploaded to Kaggle (MDC no-rehost); M0 gate still FAIL and no
+  training started.
