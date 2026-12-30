@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-30",
+  "machine": "Apple M2 arm64, macOS 26.6.2, 16 GB RAM",
+  "interpreter": "Python 3.14.4 (/usr/local/bin/python3.14)",
+  "venv": "~/.venvs/stt (empty; created, no packages installed)",
+  "command": "uv pip install --dry-run --python ~/.venvs/stt/bin/python torch soundfile",
+  "result": "Resolved 14 packages in 489ms; would download 8 packages; would install 14 packages",
+  "resolved": [
+    "cffi==2.1.1",
+    "filelock==4.7.0",
+    "fsspec==2026.9.0",
+    "jinja2==3.1.6",
+    "markupsafe==3.0.4",
+    "mpmath==1.3.0",
+    "networkx==3.7",
+    "numpy==2.6.0",
+    "pycparser==3.12",
+    "setuptools==84.2.1",
+    "soundfile==0.14.0",
+    "sympy==1.14.0",
+    "torch==2.16.0",
+    "typing-extensions==4.16.0"
+  ],
+  "install_performed": false,
+  "approval_required": true,
+  "note": "Dry-run proves cp314 macOS-arm64 wheel resolution for torch/soundfile; no actual install or training yet."
+}
