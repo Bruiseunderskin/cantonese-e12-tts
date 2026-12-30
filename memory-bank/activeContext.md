@@ -57,7 +57,7 @@
   - `docs/evidence/stage3-m4-c-host-parity-2026-12-30.json` — C vs Python: mel max
     9.63e-5, logits cos≈1.0, tokens 17/17, text match, `nei5 hou2`→`你好`, `停`→stop
   - `docs/evidence/stage3-m5-idf55-compile-check-2026-12-30.txt` — IDF v5.5.3 + gitignored
-    vendor compile stubs; exit 0, app 0xe0c80 B; compile-only caveat (NOT v6.1/hardware)
+    vendor compile stubs; exit 0; app 0xe0cc0 B after reviewer fixes; compile-only caveat (NOT v6.1/hardware)
   - `docs/evidence/stage3-m0-partition-arithmetic-2026-12-30.json` — exact 16 MiB updated
     for stt/stt_lm/spare.
 

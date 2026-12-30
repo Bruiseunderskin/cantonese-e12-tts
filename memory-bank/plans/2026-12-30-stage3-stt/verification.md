@@ -16,8 +16,8 @@ never presented as automated proof.
 | Factorized CTC training loop + checkpoints + budget | `stt_train.py --fixture synthetic --device cuda --epochs 20 --steps 160` | `stage3-m1-synthetic-smoke-2026-12-30.json` (loss 10.99→0.009, 5.82 s) | PASS (synthetic smoke only; NOT M1 gate) |
 | Real-data M1/M2 training (10 h CV / full) | requires CV data + manifests on RTX 4060 | not present on this desktop | BLOCKED (no data) |
 | Host eval CLI (CER/syllable/tone/commands/English slices) | `stt_eval.py --fixture synthetic`; `stt_decode.py` selftest; `stt_metrics.py` selftest | selftest + eval JSON | PASS (harness only; no real data) |
-| C feature/model/decode parity with Python | host C test (`scripts/stt_host_selftest.c` compiled with MSYS2 gcc) | `docs/evidence/stage3-m4-c-host-parity-2026-12-30.json` (mel max 9.63e-5; cos ≈1.0; tokens/text match; 你好; 停→stop) | PASS (host) |
-| Firmware modules compile/link + integration | `idf.py -B build_check build` (IDF v5.5.3 + vendor compile stubs) | `stage3-m5-idf55-compile-check-2026-12-30.txt` (exit 0; app 0xe0c80 B) | PASS (compile-only; NOT v6.1 / NOT hardware) |
+| C feature/model/decode parity with Python | host C test (`scripts/stt_host_selftest.c` compiled with MSYS2 gcc); beam 8 both; ambiguous + 80-syllable run | `docs/evidence/stage3-m4-c-host-parity-2026-12-30.json` (mel max 9.63e-5; cos ≈1.0; tokens/text match; 你好; ambiguous 13-syl text/score match; 80-syl rc=0 len=240; 停→stop) | PASS (host) |
+| Firmware modules compile/link + integration | `idf.py -B build_check build` (IDF v5.5.3 + vendor compile stubs) | `stage3-m5-idf55-compile-check-2026-12-30.txt` (exit 0; app 0xe0cc0 B after reviewer fixes) | PASS (compile-only; NOT v6.1 / NOT hardware) |
 | TTS/G2P regression on real hardware | required before flashing STT build | not run here (no board, stubs) | BLOCKED |
 | M0 gold set 300 utterances + consent | recording + manifest | 0/300 | FAIL/BLOCKED |
 | M0 heap reserve | real-device alloc probe + overlap heap min | prior probe FAIL (internal 16 KB/64 KB fail); new PSRAM design needs device re-measure | BLOCKED (redesigned, unmeasured) |
@@ -32,5 +32,29 @@ never presented as automated proof.
 - Hardware/manual checks must be re-run on the Mac with IDF v6.1, real vendor
   `sanotts`, real INMP441 and board; compile stub results are not hardware evidence.
 
-## Fresh-context reviewer findings
-(pending; filled after reviewer run)
+## Fresh-context reviewer findings (Stage3Review, reviewer agent, against 732e991b91)
+
+| # | Severity | Finding | Resolution |
+| --- | --- | --- | --- |
+| 1 | P1 | No-speech listen timeout only in `n<=0` branch -> mic stays hot / blocks TTS | FIXED `stt.c` timeout checked every loop; `timed_out` exits loop |
+| 2 | P2 | `stt_start_listen` ignored dialogue WAITING_LLM/SPEAKING -> self-transcription echo / half-duplex gap | FIXED rejects any dialogue state except IDLE/ERROR |
+| 3 | P2 | `--resume` did not restore checkpoint input_mean/std -> normalization mismatch | FIXED restores before feature extraction; synthetic 8+8 step resume verified (step 8->16, input 0/1 restored) |
+| 4 | P2 | ADR/report claimed beam 8 parity but C used beam 4 | FIXED C `STT_LM_BEAM 8`; ambiguous & long-run parity evidence added; workspace 207,968 B documented |
+| 5 | P3 | Syllable runs >64 silently dropped without overflow flag | FIXED `STT_MAX_SYLLABLES=STT_MAX_TOKENS(96)`; 80-syllable C/Python test passes len=240 |
+| 6 | P3 | Invalid manifest rows silently dropped in training | FIXED counts/logged/summary `dropped_rows` |
+| 7 | P3 | `torch.load` without `weights_only=True` | FIXED in train/eval/export; resume/export/eval tested |
+| G1 | gap | No device test for timeout / half-duplex dialogue rejection | Recorded as hardware-blocked manual checks in §0/§7; device test steps in report |
+| G2 | gap | SSE line truncation >2047 / multi-line non-stream JSON fallback | Documented limitation in report §6; streaming SSE path is primary; compact single-line fallback kept |
+
+Reviewer verdict before fixes: overall correctness incorrect (P1/P2 findings). After fixes:
+host selftest + C parity + resume smoke + IDF compile-check re-run (see below).
+
+## Post-fix re-verification (run after reviewer fixes)
+
+- `python scripts/stt_selftest.py` -> `stt_selftest_ok` (10/10 checks).
+- C host parity (recompiled after beam=8 / MAX_SYLLABLES=96) -> status pass
+  (`stage3-m4-c-host-parity-2026-12-30.json`, includes ambiguous + 80-syllable rows).
+- Resume smoke: 8-step checkpoint + resume -> step 16, input_mean/std 0/1 restored,
+  `dropped_rows` present (`$TEMP/stt-resume`, host-only not committed).
+- IDF v5.5.3 + compile stubs build -> exit 0 after C edits (see compile evidence note).
+- Hardware timeout/half-duplex and live cloud rows remain BLOCKED (not claimed).

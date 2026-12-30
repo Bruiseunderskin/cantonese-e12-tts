@@ -103,6 +103,31 @@ int main(int argc, char **argv) {
     const char *cmd2 = stt_match_local_command("停");
     printf("stop_cmd=%s\n", cmd2 ? cmd2 : "none");
 
+    /* Ambiguous multi-syllable lexical decode parity (beam width 8 in both). */
+    const char *amb[] = {"nei5","hou2","gam1","jat6","tin1","hei3","hou2","hou2",
+                         "ngo5","dei6","heoi3","jam2","caa4"};
+    int namb = (int)(sizeof(amb) / sizeof(amb[0]));
+    stt_token_t ambig[16]; memset(ambig, 0, sizeof(ambig));
+    for (int i = 0; i < namb; i++) {
+        ambig[i].type = STT_TOKEN_SYLLABLE;
+        strncpy(ambig[i].value, amb[i], sizeof(ambig[i].value) - 1);
+        ambig[i].conf = 1.0f;
+    }
+    stt_decode_result_t ares; memset(&ares, 0, sizeof(ares));
+    stt_decode_tokens(&lm, ambig, namb, dws_buf, &ares);
+    printf("ambig_decode text=\"%s\" cov=%.4f score=%.6f\n", ares.text, ares.lexical_coverage, ares.score);
+
+    /* Long run (80 syllables) exercises STT_MAX_SYLLABLES=96 (no silent drop). */
+    stt_token_t longt[80]; memset(longt, 0, sizeof(longt));
+    for (int i = 0; i < 80; i++) {
+        longt[i].type = STT_TOKEN_SYLLABLE;
+        strcpy(longt[i].value, "ai3");
+        longt[i].conf = 1.0f;
+    }
+    stt_decode_result_t lres; memset(&lres, 0, sizeof(lres));
+    rc = stt_decode_tokens(&lm, longt, 80, dws_buf, &lres);
+    printf("long_decode rc=%d text_len=%zu syllables=%d\n", rc, strlen(lres.text), lres.n_syllables);
+
     free(dws_buf); free(mels); free(feat); free(ws); free(wave); free(model_blob); free(lm_blob);
     return 0;
 }

@@ -11,7 +11,7 @@ Status: Accepted for implementation (supersedes Proposed ADR 0005 on layout; har
   int8 per-output-channel weights, float32 LayerNorm/activations. Synthetic-smoke export
   measured 1,813,496 B (< 2,097,152 B with 283,656 B margin; real trained blob TBD).
 - Memory: weights/scales/LN and LM are memory-mapped from flash partitions; all STT
-  working buffers (model state 31,104 B, decode beam ~69.7 KB, features ~9.8 KB,
+  working buffers (model state 31,104 B, decode beam 207,968 B (97 layers x 8 beam x 268 B), features ~9.8 KB,
   mic ring 32 KB, pre-roll 6.4 KB, task stacks 6 KB each) come from PSRAM heaps. No
   internal SRAM arena is added; TTS 88,000 B arena and heap reserve remain untouched.
 - Core assignment: STT task Core1 priority 5 (staggered with half-duplex TTS; TTS/I2S

@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-#define STT_LM_BEAM 4
+#define STT_LM_BEAM 8
 
 typedef struct {
     char text[STT_TEXT_MAX];

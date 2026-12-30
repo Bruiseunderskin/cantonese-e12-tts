@@ -1,6 +1,6 @@
 {
   "schema": "stage3-m4-c-host-parity/1",
-  "note": "Host C modules (features/model/decode) vs Python reference on synthetic-smoke int8 model; NOT a hardware benchmark.",
+  "note": "Host C modules (features/model/decode) vs Python reference on synthetic-smoke int8 model; beam width 8 both; NOT a hardware benchmark.",
   "model_bytes": 1813496,
   "vocab_sha256": "9e8d143f3ce6ae7b4cd53175ffe646120edee90250f657d224e5bdff420db26a",
   "c_stdout": [
@@ -11,7 +11,9 @@
     "decode rc=0 text=\"㙪㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘㙪隘\" english=\"\" cov=1.0000 conf=0.4778 unknown=0",
     "fixed_decode text=\"你好\" cov=1.0000",
     "fixed_cmd=none",
-    "stop_cmd=stop"
+    "stop_cmd=stop",
+    "ambig_decode text=\"你好今日天氣好好我地去飲茶\" cov=1.0000 score=27.108770",
+    "long_decode rc=0 text_len=240 syllables=80"
   ],
   "mel_frames": [
     128,
@@ -51,5 +53,25 @@
   "decode_text_match": true,
   "fixed_decode_ok": true,
   "stop_cmd_ok": true,
+  "ambiguous_parity": {
+    "python_text": "你好今日天氣好好我地去飲茶",
+    "python_score": 27.108771,
+    "c_line": [
+      "ambig_decode text=\"你好今日天氣好好我地去飲茶\" cov=1.0000 score=27.108770"
+    ],
+    "match": true,
+    "note": "13-syllable homophone/phrase run, beam width 8 both",
+    "python_coverage": 1.0,
+    "tolerance": "text exact; coverage 1e-4; score 1e-3 (float32 vs float64)"
+  },
+  "long_run_decode": {
+    "syllables": 80,
+    "python_text_len": 240,
+    "c_line": [
+      "long_decode rc=0 text_len=240 syllables=80"
+    ],
+    "match": true,
+    "note": "80-syllable run exercises STT_MAX_SYLLABLES=96 with no silent drop (text_len=240 B <= 256 B)"
+  },
   "status": "pass"
 }

@@ -376,13 +376,24 @@ def main() -> int:
         print("CUDA requested but not available; using cpu", flush=True)
     vocab = load_vocab()
     cfg = config_from_vocab(vocab)
-    input_mean, input_std = (cfg.input_mean, cfg.input_std) if args.input_mean is None else (args.input_mean, cfg.input_std)
+    resume_ck = None
+    input_mean, input_std = cfg.input_mean, cfg.input_std
+    have_resume_stats = False
+    if args.resume:
+        resume_ck = torch.load(args.resume, map_location="cpu", weights_only=True)
+        if "input_mean" in resume_ck and "input_std" in resume_ck:
+            input_mean = float(resume_ck["input_mean"])
+            input_std = float(resume_ck["input_std"])
+            have_resume_stats = True
+    if args.input_mean is not None:
+        input_mean = float(args.input_mean)
     if args.input_std is not None:
-        input_std = args.input_std
+        input_std = float(args.input_std)
     out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
 
     all_examples = []
     subset_hours = None
+    dropped_rows = {"bad_labels": 0, "missing_audio": 0, "decode_failed": 0, "empty_features": 0}
     if args.fixture == "synthetic":
         fx = SyntheticFixture(vocab)
         train_ex, val_ex = fx.split()
@@ -396,8 +407,9 @@ def main() -> int:
             rows = rows[: args.max_clips]
         clips = Path(args.clips).expanduser() if args.clips else None
         wanted = [r for r in rows]
-        # Compute normalization stats from a bounded audio sample before featurizing.
-        if args.input_mean is None or args.input_std is None:
+        # Compute normalization stats from a bounded audio sample before featurizing,
+        # unless resumed weights already define the normalization contract.
+        if not have_resume_stats and (args.input_mean is None or args.input_std is None):
             srng = random.Random(args.seed)
             sample_rows = srng.sample(wanted, min(24, len(wanted)))
             waves = []
@@ -415,21 +427,28 @@ def main() -> int:
         for idx, r in enumerate(wanted):
             e = make_example(r, vocab, clips)
             if e is None:
+                dropped_rows["bad_labels"] += 1
                 continue
-            if args.max_clips:
-                pass
+            p_audio = Path(e["path"])
+            if not p_audio.exists():
+                dropped_rows["missing_audio"] += 1
+                continue
             try:
-                w = decode_audio(Path(e["path"]))
+                w = decode_audio(p_audio)
             except Exception as exc:
-                if idx == 0:
+                if dropped_rows["decode_failed"] == 0:
                     print(f"audio decode failed: {exc}", flush=True)
+                dropped_rows["decode_failed"] += 1
                 continue
             feats = log_mel(w, input_mean, input_std)
             if feats.shape[0] == 0:
+                dropped_rows["empty_features"] += 1
                 continue
             e["feats"] = feats
             e.pop("path", None)
             all_examples.append(e)
+        if any(dropped_rows.values()):
+            print(f"dropped rows: {dropped_rows}", flush=True)
         if not all_examples:
             raise SystemExit("no usable audio examples (check --clips/--manifest and ffmpeg/soundfile)")
         rng = random.Random(args.seed); rng.shuffle(all_examples)
@@ -444,14 +463,14 @@ def main() -> int:
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     start_step = 0
     history = []
-    if args.resume:
-        ck = torch.load(args.resume, map_location=device)
+    if resume_ck is not None:
+        ck = resume_ck
         model.load_state_dict(ck["state_dict"])
         if "optimizer" in ck:
             opt.load_state_dict(ck["optimizer"])
         start_step = int(ck.get("step", 0))
         history = ck.get("history", [])
-        print(f"resumed {args.resume} step={start_step}", flush=True)
+        print(f"resumed {args.resume} step={start_step} input_mean={input_mean:.4f} input_std={input_std:.4f}", flush=True)
 
     use_amp = (device == "cuda" and not args.no_amp)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
@@ -528,6 +547,7 @@ def main() -> int:
         "steps_executed": step,
         "train_seconds": round(elapsed, 3),
         "input_mean": input_mean, "input_std": input_std,
+        "dropped_rows": dropped_rows,
         "train_items": len(train_ex), "val_items": len(val_ex),
         "loss_first": epoch_losses[0] if epoch_losses else None,
         "loss_last": epoch_losses[-1] if epoch_losses else None,

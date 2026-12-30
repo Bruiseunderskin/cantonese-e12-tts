@@ -34,7 +34,7 @@ def main() -> int:
     args = ap.parse_args()
     import torch
     vocab = load_vocab()
-    ck = torch.load(args.checkpoint, map_location=args.device)
+    ck = torch.load(args.checkpoint, map_location=args.device, weights_only=True)
     if ck.get("vocab_sha256") and ck["vocab_sha256"] != vocab["vocab_sha256"]:
         raise SystemExit(f"checkpoint vocab {ck['vocab_sha256']} != current vocab {vocab['vocab_sha256']}")
     cfg = STTConfig(**{k: v for k, v in ck["config"].items() if k in STTConfig.__dataclass_fields__})

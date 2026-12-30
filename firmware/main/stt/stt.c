@@ -203,12 +203,11 @@ static void stt_task(void *arg) {
         while (!s_cancel && !finished) {
             int16_t chunk[VAD_FRAME_SAMPLES];
             int n = audio_in_read(chunk, VAD_FRAME_SAMPLES, 50);
-            if (n <= 0) {
-                if (!had_speech && (esp_timer_get_time() - listen_t0) / 1000 > CFG_STT_LISTEN_TIMEOUT_MS) {
-                    timed_out = true; break;
-                }
-                continue;
+            if (!had_speech && (esp_timer_get_time() - listen_t0) / 1000 > CFG_STT_LISTEN_TIMEOUT_MS) {
+                timed_out = true;
+                break;
             }
+            if (n <= 0) continue;
             float db = 0.0f;
             vad_event_t ev = vad_push(&s_vad, chunk, n, &db);
             s_vad_db_x10 = (uint32_t)((db + 100.0f) * 10.0f);
@@ -300,6 +299,10 @@ bool stt_init(void) {
 bool stt_start_listen(void) {
     if (!s_available) { log_emit(TAG, LOG_WARN, "listen rejected: stt unavailable"); return false; }
     if (stt_is_active()) { log_emit(TAG, LOG_WARN, "listen rejected: already active state=%s", stt_state_name()); return false; }
+    if (dialogue_state() != DLG_IDLE && dialogue_state() != DLG_ERROR) {
+        log_emit(TAG, LOG_WARN, "listen rejected: dialogue %s", dialogue_state_name());
+        return false;
+    }
     if (control_is_busy() || !audio_out_is_idle()) { log_emit(TAG, LOG_WARN, "listen rejected: half-duplex busy"); return false; }
     if (!audio_in_init()) { log_emit(TAG_ERR, LOG_ERROR, "listen rejected: mic init failed"); return false; }
     if (!audio_in_start()) { log_emit(TAG_ERR, LOG_ERROR, "listen rejected: mic start failed"); return false; }

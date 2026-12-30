@@ -13,6 +13,7 @@
     "model_export_ok": true,
     "decode_fixed_ok": true,
     "decode_english_ok": true,
+    "decode_ambiguous_ok": true,
     "local_commands_ok": true,
     "metrics_ok": true,
     "partition_ok": true
@@ -79,6 +80,12 @@
     },
     "decode_english": {
       "text": "ok",
+      "ok": true
+    },
+    "decode_ambiguous": {
+      "text": "你好今日天氣好好我地去飲茶",
+      "coverage": 1.0,
+      "score": 27.108771,
       "ok": true
     },
     "local_commands": {

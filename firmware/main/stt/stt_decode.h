@@ -8,7 +8,7 @@
 #include "stt_model.h"
 
 #define STT_MAX_TOKENS 96
-#define STT_MAX_SYLLABLES 64
+#define STT_MAX_SYLLABLES STT_MAX_TOKENS
 #define STT_TEXT_MAX 256
 
 typedef enum { STT_TOKEN_SYLLABLE = 0, STT_TOKEN_ENGLISH = 1 } stt_token_type_t;

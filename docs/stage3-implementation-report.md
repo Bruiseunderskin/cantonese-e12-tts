@@ -78,16 +78,32 @@ Voice/manifests are not present on this desktop and M0 gate is not PASS.
 | Check | Command | Result |
 | --- | --- | --- |
 | Host selftest suite | `python scripts/stt_selftest.py` | PASS (10/10 bool checks; evidence `stage3-m3-host-selftest.json`) |
-| C host parity (compiled with MSYS2 gcc 15.2.0) | `stt_host_selftest` vs Python on synthetic int8 model | PASS: mel max_abs 9.63e-5; logits cosine ≈1.0 / max_abs 1e-5; 17/17 greedy tokens match; decoded text match; fixed `nei5 hou2` → `你好`; `停` → stop (`stage3-m4-c-host-parity-2026-12-30.json`) |
+| C host parity (compiled with MSYS2 gcc 15.2.0) | `stt_host_selftest` vs Python on synthetic int8 model; beam width 8 both | PASS: mel max_abs 9.63e-5; logits cosine ≈1.0 / max_abs 1e-5; 17/17 greedy tokens match; decoded text match; fixed `nei5 hou2` → `你好`; ambiguous 13-syllable run matches (`你好今日天氣好好我地去飲茶`); 80-syllable run rc=0 text_len=240; `停` → stop (`stage3-m4-c-host-parity-2026-12-30.json`) |
 | Features streaming parity | `python scripts/stt_features.py` | PASS max_abs 4.8e-7 |
 | Decoder fixed + English + commands | selftest | `你好`, `ok`, stop/volume/replay/none PASS |
 | Export parity | `stt_export.py` + `stt_eval.py --fixture synthetic --checkpoint --model-bin` | export 1,813,496 B; main cosine min 0.999998; unit CER 0.0 both ckpt & int8 ref |
 | Partition audit | `python scripts/stt_partition_audit.py` | exact 16 MiB; stt 2 MiB; stt_lm 1 MiB; LM fits (margin 556,540 B); dual OTA preserved |
 
+### Reviewer follow-ups fixed after fresh-context review
+
+- `stt.c`: no-speech listen timeout now checked on every loop iteration (was unreachable
+  while the mic returned silent frames; mic stayed hot and blocked TTS); `stt_start_listen`
+  rejects any non-idle/error dialogue state (prevents transcribing own TTS in inter-sentence
+  gaps / echo loop).
+- `stt_train.py`: `--resume` restores checkpoint `input_mean`/`input_std` before feature
+  extraction (verified by 8-step + resume 8-step synthetic run); dropped rows are counted
+  and printed/recorded in summary JSON; checkpoints loaded with `weights_only=True` in
+  train/eval/export.
+- `stt_decode.c/.h`: beam width 8 for Python/C parity; `STT_MAX_SYLLABLES = STT_MAX_TOKENS`
+  (96) so an 80-syllable run is not silently truncated; ambiguous + long-run host parity
+  added to evidence. Workspace grows to 207,968 B PSRAM (documented in ADR 0010).
+- Remaining reviewer gaps recorded in `verification.md` (device timeout/half-duplex tests
+  are hardware-blocked; SSE line truncation/multi-line fallback limits documented).
+
 ## 5. Firmware compile/link check (compile-only, caveated)
 
 - `idf.py -B build_check build` under **ESP-IDF v5.5.3** + xtensa-esp-elf GCC 14.2.0 on
-  Windows: **exit 0**, `cantonese-e12-s3.bin` = **0xe0c80 B (920,704 B)**, app0 0x500000
+  Windows: **exit 0**, `cantonese-e12-s3.bin` = **0xe0cc0 B (920,768 B)** after reviewer fixes (first build 0xe0c80 = 920,704 B), app0 0x500000
   (82% free). All new/changed modules compile and link; no warnings in new STT/dialogue
   files after fixes.
 - **Caveats (do not skip)**: v6.1 is not installed on this desktop; `firmware/vendor/sanotts/`

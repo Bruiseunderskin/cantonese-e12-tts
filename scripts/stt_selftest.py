@@ -126,6 +126,13 @@ def main() -> int:
         other[k][:, 0] = 10.0
     dec2 = decode_logits({"main": main2, **other}, vocab, lm)
     checks["decode_english"] = {"text": dec2["text"], "ok": dec2["text"] == "ok"}
+    amb_syls = ["nei5", "hou2", "gam1", "jat6", "tin1", "hei3", "hou2", "hou2",
+                "ngo5", "dei6", "heoi3", "jam2", "caa4"]
+    from stt_decode import decode_lm_syllables
+    amb_text, amb_cov, amb_score = decode_lm_syllables(lm, amb_syls, beam=8)
+    checks["decode_ambiguous"] = {"text": amb_text, "coverage": round(amb_cov, 4),
+                                  "score": round(amb_score, 6),
+                                  "ok": amb_text == "你好今日天氣好好我地去飲茶" and amb_cov == 1.0}
     checks["local_commands"] = {
         "stop_zh": match_local_command("停止") == "stop",
         "stop_en": match_local_command("stop now") == "stop",
@@ -165,6 +172,7 @@ def main() -> int:
                             and checks["model"]["params"] == 1775360,
         "decode_fixed_ok": checks["decode_fixed"]["ok"],
         "decode_english_ok": checks["decode_english"]["ok"],
+        "decode_ambiguous_ok": checks["decode_ambiguous"]["ok"],
         "local_commands_ok": all(checks["local_commands"].values()),
         "metrics_ok": checks["metrics"]["ok"],
         "partition_ok": checks["partition"]["exact_16mib"] and checks["partition"]["stt_2mib"]

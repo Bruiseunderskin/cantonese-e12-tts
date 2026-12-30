@@ -33,7 +33,7 @@ from stt_vocab import labels_from_row, load_vocab  # noqa: E402
 
 def load_torch_model(checkpoint: str, vocab: dict, device: str):
     import torch
-    ck = torch.load(checkpoint, map_location=device)
+    ck = torch.load(checkpoint, map_location=device, weights_only=True)
     cfg = STTConfig(**{k: v for k, v in ck["config"].items() if k in STTConfig.__dataclass_fields__})
     model = build_torch_model(cfg).to(device)
     model.load_state_dict(ck["state_dict"])
