@@ -129,8 +129,11 @@ void control_stop(void) {
 }
 
 void control_tick(void) {
-    if (++s_ticks % 5 == 0) {
-        if (s_active_id && audio_out_request_done() && !tts_is_processing()) {
+    if (++s_ticks % 5 == 0 && s_active_id && !tts_is_processing()) {
+        if (audio_out_request_failed()) {
+            log_emit(TAG, LOG_ERROR, "failed id=%lu synth error", (unsigned long)s_active_id);
+            s_active_id = 0; s_errors++;
+        } else if (audio_out_request_done()) {
             uint32_t played = 0, under = 0, first = 0, done = 0;
             audio_out_snapshot(&played, &under, &first, &done);
             s_last_first_audio_ms = first / 1000; s_last_playback_ms = done / 1000;
@@ -140,6 +143,10 @@ void control_tick(void) {
                      (unsigned long)s_active_id, s_last_audio_s, (unsigned)s_last_playback_ms,
                      (unsigned)s_last_first_audio_ms, s_last_rtf, (unsigned long)under);
             s_active_id = 0; s_completed++;
+        } else if (audio_out_is_idle()) {
+            /* Synthesis aborted before playback began; clear the request instead of sticking busy. */
+            log_emit(TAG, LOG_ERROR, "failed id=%lu no audio", (unsigned long)s_active_id);
+            s_active_id = 0; s_errors++;
         }
     }
 }

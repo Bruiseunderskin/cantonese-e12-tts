@@ -1,0 +1,48 @@
+--- boot buffer (tail) ---
+
+>>> version
+> [BOOT] fw=stage3-stt idf=v6.1 model_v=1 token_v=1 dict_fmt=1 dict_bytes=245180 stt_available=1 stt_vocab_v=1 llm_configured=0
+<<< end
+>>> status
+>    17998 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=13872 heap_min=13312 psram_free=6152904 req=0 done=0 cancel=0 underruns=0 last_rtf=0.0000 first_audio_ms=0
+[BOOT] status_check wifi=sta ip=192.168.128.120 heap=13872 psram=6152904 queue=0
+<<< end
+>>> g2p 你好
+> [G2P] chars=2 tokens=10 syllables=2 unknown=0
+[G2P] jyutping=nei5 hou2
+[G2P] ids=1,17,49,88,4,22,62,85,4,2
+<<< end
+>>> say 多謝咁多位
+>    20059 [G2P] clause=0 chars=5 tokens=22 unknown=0 jyutping=do1 ze6 gam3 do1 wai6
+   20060 [TTS] input source=serial text="多謝咁多位"
+   20060 [TTS] enqueue id=1 clauses=1 tokens=22 unknown=0 g2p_us=473
+[TTS] accepted id=1 clauses=1 tokens=22 unknown=0
+>    21286 [TTS] clause id=1 1/1 tokens=22 frames=142 samples=36096 synth_us=1225258 first_pcm_ms=196.4 simd=35310528 scalar=0
+   21785 [I2S] done id=1 first_audio_us=196893 playback_us=1724710 played=36096 underruns=0
+   21840 [TTS] done id=1 audio_s=1.5040 playback_ms=1780 first_audio_ms=196 playback_rtf=1.1837 underruns=0
+<<< end
+>>> status
+   25659 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=13872 heap_min=13312 psram_free=6152904 req=1 done=1 cancel=0 underruns=0 last_rtf=1.1837 first_audio_ms=196
+[BOOT] status_check wifi=sta ip=192.168.128.120 heap=13872 psram=6152904 queue=0
+<<< end
+>>> say 你好
+>    26684 [G2P] clause=0 chars=2 tokens=10 unknown=0 jyutping=nei5 hou2
+   26684 [TTS] input source=serial text="你好"
+   26684 [TTS] enqueue id=2 clauses=1 tokens=10 unknown=0 g2p_us=336
+[TTS] accepted id=2 clauses=1 tokens=10 unknown=0
+>    27076 [TTS] clause id=2 1/1 tokens=10 frames=73 samples=18432 synth_us=390775 first_pcm_ms=103.4 simd=15877920 scalar=0
+   27576 [I2S] done id=2 first_audio_us=104383 playback_us=891206 played=18432 underruns=0
+   27585 [TTS] done id=2 audio_s=0.7680 playback_ms=900 first_audio_ms=104 playback_rtf=1.1728 underruns=0
+<<< end
+>>> status
+   29714 [BOOT] status state=idle active=0 queue=0 ring=0 vol=30 wifi=sta ip=192.168.128.120 heap_free=13872 heap_min=13312 psram_free=6152904 req=2 done=2 cancel=0 underruns=0 last_rtf=1.1728 first_audio_ms=104
+[BOOT] status_check wifi=sta ip=192.168.128.120 heap=13872 psram=6152904 queue=0
+<<< end
+>>> stt
+>    30756 [STT] status available=1 state=idle mic=0 partial_len=0 text_len=0 conf=0.0000 rtf=0.0000 utterances=0 psram=6152904
+[STT] {"ok":true,"available":true,"state":"idle","mic":false,"listening":false,"model_version":1,"token_version":1,"vocab_v":1,"partial":"","text":"","confidence":0.0000,"frame_confidence":0.0000,"lexical_coverage":0.0000,"tokens":0,"unknown":0,"overflow":false,"duration_ms":0.0,"compute_us":0,"rtf":0.0000,"first_partial_ms":-1,"final_ms":-1,"total_ms":-1,"utterances":0,"enc_frames":0,"mic_overruns":0,"command":"","error":"","dialogue":"idle"}
+<<< end
+>>> mem
+>    31783 [MEM] heap_free=13872 heap_min=13312 heap_largest=7680 psram_free=6152904 psram_largest=6029312 arena_bytes=88000 arena_peak=76528 stack_main=4768
+[MEM] heap_free=13872 heap_min=13312 psram_free=6152904 arena=88000 peak=76528
+<<< end

@@ -1,6 +1,24 @@
 # Active Context
 
-## Workspace
+## Latest: 2026-12-31 Mac TTS restore (verified)
+
+- Repo `/Users/wed/Documents/project/GitHub/cantonese-e12-tts`, branch
+  `stage3-stt-handoff` (HEAD `6502d02` + working changes); board same MAC
+  `10:20:ba:6f:12:80` on `/dev/cu.usbmodem1101`.
+- Board now runs full **IDF v6.1 TTS+STT app with real `firmware/vendor/sanotts`**
+  (998,800 B app, flashed app-only at `0x20000`); `model`/`dict`/`stt`/`stt_lm`
+  partitions untouched and hash-verified. Boot: `arena_pool bytes=88000 internal=1`,
+  `meta match=1`, all `sha256_ok=1`, `boot complete heap_free=16472`.
+- TTS real vendor works: `say 多謝咁多位` and `say 你好` synthesized (SIMD, `scalar=0`),
+  I2S `underruns=0`; **Wed confirmed audible 2026-12-31**. G2P `你好` parity OK.
+- STT: `POST /api/stt/pcm` 3 s CV clip → 8 tokens, `rtf=0.8066`, `conf=0.8271`;
+  `POST /api/stt/reload` → `{"ok":true,"reloaded":true}`. RTF 0.8066 marginally >0.8 M5 target.
+- Open: live Listen user-speech (open-fix 2), failed-synth cleanup not hardware-triggered
+  (real vendor succeeds), model quality/English CS, M0 production gates/live cloud.
+- Report `docs/stage3-v61-tts-restore-report.md`; evidence
+  `docs/evidence/stage3-v61-tts-restore-*`.
+
+## Workspace (Windows desktop history)
 
 - Repo: `D:/Github/cantonese-e12-tts` (Windows desktop, RTX 4060 8 GiB), branch `main` (COM6 AP 192.168.4.1 page live; latest debug commit adds warmup/VAD fix, `/api/stt/reload`, `/api/stt/pcm`).
 - Recent local commits (not pushed): `0d79f85a78` code/docs/evidence, `4997b6ea8f` model bin,
@@ -62,9 +80,10 @@
    recordings (200-300 utterance eval); stronger English supervision / MCE only if licensed;
    consider Qwen3-ASR-1.7B labels; more CV shards available (~86h train used; CV validated
    mirror has ~32 shards).
-3. Hardware: Mac with IDF v6.1 + real vendor `sanotts`, flash app + `stt`/`stt_lm` images
-   from `scripts/build_stt_partition.py` (defaults to `release/stt-v0/model_stt.bin`),
-   verify TTS regression + mic/VAD/half-duplex/RTF/heap and C parity on device.
+3. Hardware: **DONE 2026-12-31 (Mac)** — IDF v6.1 + real vendor `sanotts` app flashed
+   app-only; TTS regression verified audible by Wed, boot/heap/arena/STT PCM+reload
+   verified (`docs/stage3-v61-tts-restore-report.md`). Remaining: live mic Listen
+   user-speech verify; STT RTF 0.8066 vs <0.8 target.
 4. M6 live cloud LLM: needs gitignored `firmware/main/secrets_stt.h` endpoint/key; only
    text is sent; untested live here.
 5. Commit/push: local commits only; no push without Wed's confirmation.

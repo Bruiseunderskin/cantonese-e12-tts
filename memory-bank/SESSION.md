@@ -648,3 +648,52 @@ Decision / Rejected / Why:
 - Build IDF v5.5.3 + temporary vendor stub: exit 0, app `0xe4200`, routes=12; flashed app
   only at 0x20000; evidence `docs/evidence/stage3-debug-listen-vad-pcm-reload-2026-12-31.md`.
 - Todo debug plan: 5/5; working tree clean after commit.
+
+## 2026-12-31 — Mac IDF v6.1 full app restore (real TTS vendor + STT)
+
+**Objective:** After reading `docs/stage3-handover-2026-12-31.md`, restore speaker
+sound on the Stage 3 STT board using real `firmware/vendor/sanotts` + IDF v6.1 and
+fix failed-synthesis busy cleanup, preserving model/dict/stt partitions.
+
+**Actions:**
+- Build fixes for IDF v6.1: `dict.c`/`stt_partition.c` SHA-256 moved from
+  mbedtls legacy (removed in mbedtls 4) to PSA `psa_hash_compute`; `dialogue.c`
+  `strncpy` → `snprintf` to satisfy GCC 15 `-Werror=stringop-truncation`.
+- TTS failure cleanup: `audio_out.c/.h` add `s_failed` / `audio_out_request_failed()`;
+  `control_tick()` clears active request as error on fail/aborted idle.
+- Memory fix: first IDF v6.1 flash boot failed `arena too small largest=98304`;
+  moved `s_ctc` (stt.c), `s_sent`/`s_last_reply` (dialogue.c) to PSRAM heap; static
+  DRAM now 121,395 B vs Stage 2 119,681 B (+1,714 B).
+- Preflight: verified board partition table identical to build (sha
+  `f67d3654…`), dict/stt/stt_lm partitions matched release blobs; backed up pre-change
+  app0 to `~/data/cantonese-stt/board/pre-tts-app0-2026-12-31.bin` (sha `70f1607b…`).
+- Flashed app-only at `0x20000` (`Wrote 998800 bytes`, hash verified), captured boot
+  log, ran serial `version/status/g2p/say/stt/mem`, HTTP `/api/stt/pcm` + reload.
+- Wed rewired board; replayed `say 多謝咁多位` / `say 你好` and Wed confirmed audible.
+
+**Verified (after last edit):**
+- IDF v6.1 + real vendor build exit 0; app `0xf3d90` 998,800 B (81% free of 5 MiB).
+- Boot: `idf=v6.1`, model `sha256_ok=1`, dict `sha256_ok=1`, `meta match=1`,
+  `arena_pool bytes=88000 internal=1`, STT model/LM `sha256_ok=1`,
+  `boot complete heap_free=16472`, idle `heap_free=13872`.
+- G2P: `好你` no — `g2p 你好` → `nei5 hou2` 10 tokens unknown=0.
+- TTS: `多謝咁多位` 22 tokens frames=142 samples=36096 if synth_us=1225258 first_pcm_ms=196.4
+  `simd=35310528 scalar=0`; `你好` 10 tokens frames=73 samples=18432 synth_us=390775
+  first_pcm_ms=103.4 `simd=15877920 scalar=0`; both `underruns=0`; replay id=3/4 same.
+- STT: `POST /api/stt/pcm` 3 s CV clip → `samples=48000`, decode `tokens=8 rtf=0.8066
+  conf=0.8271 text="過都好好奇件解你"`, `mic_overruns=0`; reload `{"ok":true,"reloaded":true}`.
+- Evidence: `docs/evidence/stage3-v61-tts-restore-{boot,serial}-2026-12-31.log`,
+  `stage3-v61-tts-restore-stt-{final,pcm,reload}-2026-12-31.json`;
+  report `docs/stage3-v61-tts-restore-report.md`.
+- Todo: hardware/verify done; report + local commit this session.
+
+**Decisions / lessons:**
+- Keep `CFG_ARENA_RESERVE 16000` and arena cap 88,000; reclaim static DRAM to PSRAM
+  instead of shrinking reserve.
+- `firmware/sdkconfig` is generated/gitignored and wins over `sdkconfig.defaults`.
+- STT RTF 0.8066 is marginally above M5 <0.8; record honestly, not M5 PASS; model
+  accuracy/English CS unchanged.
+
+**Status:** TTS sound restored (Wed confirmed audible), STT intact; open: live Listen
+user speech, M5 RTF marginal miss, M0 production gates/live cloud. Local commit
+pending (no push).

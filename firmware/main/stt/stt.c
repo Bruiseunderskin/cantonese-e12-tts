@@ -35,7 +35,7 @@ static stt_lm_t s_lm;
 static void *s_model_ws, *s_decode_ws;
 static stt_features_t *s_feat;
 static int16_t *s_preroll;
-static stt_ctc_state_t s_ctc;
+static stt_ctc_state_t *s_ctc;
 static vad_t s_vad;
 static TaskHandle_t s_task;
 static volatile stt_state_t s_state = STT_STATE_IDLE;
@@ -93,7 +93,7 @@ const char *stt_state_name(void) {
 static void reset_engine(void) {
     stt_features_reset(s_feat);
     stt_model_reset(s_model);
-    stt_ctc_reset(&s_ctc);
+    stt_ctc_reset(s_ctc);
     s_text[0] = 0; s_partial[0] = 0; s_command[0] = 0;
     s_conf = s_frame_conf = s_coverage = s_rtf = s_duration_ms = 0.0f;
     s_tokens = s_unknown = 0; s_overflow = false;
@@ -104,14 +104,14 @@ static void reset_engine(void) {
 }
 
 static void update_partial(void) {
-    stt_ctc_finalize(&s_ctc);
+    stt_ctc_finalize(s_ctc);
     stt_decode_result_t res;
-    if (stt_decode_tokens(&s_lm, s_ctc.toks, s_ctc.n, s_decode_ws, &res) != 0) return;
+    if (stt_decode_tokens(&s_lm, s_ctc->toks, s_ctc->n, s_decode_ws, &res) != 0) return;
     snprintf(s_partial, sizeof(s_partial), "%s", res.text);
     if (s_first_partial_us == 0 && s_partial[0] && s_speech_start_us) {
         s_first_partial_us = esp_timer_get_time();
         s_first_partial_ms = (int32_t)((s_first_partial_us - s_speech_start_us) / 1000);
-        log_emit(TAG, LOG_INFO, "first_partial_ms=%ld tokens=%d", (long)s_first_partial_ms, s_ctc.n);
+        log_emit(TAG, LOG_INFO, "first_partial_ms=%ld tokens=%d", (long)s_first_partial_ms, s_ctc->n);
     }
 }
 
@@ -126,7 +126,7 @@ static void feed_float(const float *f, int n) {
         for (int g = 0; g < got; g++) {
             stt_logits_t lg;
             if (stt_model_push_mel(s_model, mels + (size_t)g * STT_FEAT_MELS, &lg)) {
-                stt_ctc_push_frame(&s_ctc, &lg);
+                stt_ctc_push_frame(s_ctc, &lg);
                 s_enc_frames++;
             }
         }
@@ -134,8 +134,8 @@ static void feed_float(const float *f, int n) {
         s_samples_fed += (uint32_t)take;
         pos += take;
     }
-    if (s_ctc.n > s_last_partial_tokens) {
-        s_last_partial_tokens = s_ctc.n;
+    if (s_ctc->n > s_last_partial_tokens) {
+        s_last_partial_tokens = s_ctc->n;
         update_partial();
     }
 }
@@ -173,12 +173,12 @@ static void finalize_result(void) {
     if (s_model) {
         stt_logits_t lg;
         while (stt_model_flush(s_model, &lg)) {
-            stt_ctc_push_frame(&s_ctc, &lg);
+            stt_ctc_push_frame(s_ctc, &lg);
             s_enc_frames++;
         }
     }
-    stt_ctc_finalize(&s_ctc);
-    int rc = stt_decode_tokens(&s_lm, s_ctc.toks, s_ctc.n, s_decode_ws, &res);
+    stt_ctc_finalize(s_ctc);
+    int rc = stt_decode_tokens(&s_lm, s_ctc->toks, s_ctc->n, s_decode_ws, &res);
     uint32_t dec_us = (uint32_t)(esp_timer_get_time() - t0);
     if (rc == 0) {
         snprintf(s_text, sizeof(s_text), "%s", res.text);
@@ -187,8 +187,8 @@ static void finalize_result(void) {
     } else {
         s_text[0] = 0; s_conf = 0.0f; s_coverage = 0.0f;
     }
-    s_tokens = s_ctc.n; s_overflow = s_ctc.overflow != 0;
-    s_frame_conf = s_ctc.conf_n ? s_ctc.conf_sum / (float)s_ctc.conf_n : 0.0f;
+    s_tokens = s_ctc->n; s_overflow = s_ctc->overflow != 0;
+    s_frame_conf = s_ctc->conf_n ? s_ctc->conf_sum / (float)s_ctc->conf_n : 0.0f;
     s_duration_ms = (float)s_samples_fed * 1000.0f / (float)CFG_STT_SAMPLE_RATE;
     s_rtf = s_duration_ms > 0.0f ? ((float)s_compute_us / 1000.0f) / s_duration_ms : 0.0f;
     s_final_ms = s_speech_end_us ? (int32_t)((esp_timer_get_time() - s_speech_end_us) / 1000) : -1;
@@ -349,7 +349,8 @@ bool stt_init(void) {
     s_decode_ws = heap_caps_aligned_alloc(16, stt_decode_workspace_bytes(), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     s_feat = heap_caps_aligned_alloc(16, sizeof(stt_features_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     s_preroll = heap_caps_aligned_alloc(16, CFG_STT_PREROLL_SAMPLES * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (!s_model_ws || !s_decode_ws || !s_feat || !s_preroll) {
+    s_ctc = heap_caps_calloc(1, sizeof(*s_ctc), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!s_model_ws || !s_decode_ws || !s_feat || !s_preroll || !s_ctc) {
         log_emit(TAG_ERR, LOG_ERROR, "stt psram alloc failed (model_ws=%u decode_ws=%u feat=%u preroll=%u)",
                  (unsigned)stt_model_workspace_bytes(), (unsigned)stt_decode_workspace_bytes(),
                  (unsigned)sizeof(stt_features_t), (unsigned)(CFG_STT_PREROLL_SAMPLES * 2));

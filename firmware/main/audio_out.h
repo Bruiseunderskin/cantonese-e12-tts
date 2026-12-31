@@ -12,4 +12,5 @@ void audio_out_stop(void);
 void audio_out_fail(void);
 bool audio_out_is_idle(void);
 bool audio_out_request_done(void);
+bool audio_out_request_failed(void);
 void audio_out_snapshot(uint32_t *played, uint32_t *underruns, uint32_t *first_us, uint32_t *done);

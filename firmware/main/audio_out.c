@@ -12,7 +12,7 @@
 
 static i2s_chan_handle_t s_tx;
 static SemaphoreHandle_t s_mtx;
-static volatile bool s_active, s_end, s_stop, s_begun;
+static volatile bool s_active, s_end, s_stop, s_begun, s_failed;
 static volatile uint32_t s_req_id;
 static volatile int64_t s_t_req, s_t_first_write;
 static volatile uint32_t s_played, s_total, s_underruns;
@@ -114,12 +114,14 @@ void audio_out_begin(uint32_t req_id) {
     pcm_ring_clear();
     s_req_id = req_id; s_t_req = esp_timer_get_time(); s_t_first_write = 0;
     s_played = 0; s_total = 0; s_underruns = 0; s_stop = false; s_end = false; s_begun = true;
+    __atomic_store_n(&s_failed, false, __ATOMIC_RELEASE);
     __atomic_store_n(&s_active, true, __ATOMIC_RELEASE);
 }
 void audio_out_end_stream(void) { __atomic_store_n(&s_end, true, __ATOMIC_RELEASE); }
 void audio_out_note_pcm(uint32_t n) { __atomic_add_fetch(&s_total, n, __ATOMIC_RELAXED); }
 void audio_out_fail(void) {
     __atomic_store_n(&s_stop, true, __ATOMIC_RELEASE);
+    __atomic_store_n(&s_failed, true, __ATOMIC_RELEASE);
     __atomic_store_n(&s_active, false, __ATOMIC_RELEASE);
     __atomic_store_n(&s_end, false, __ATOMIC_RELEASE);
     pcm_ring_clear();
@@ -130,11 +132,16 @@ void audio_out_stop(void) {
     if (s_mtx) xSemaphoreTake(s_mtx, portMAX_DELAY);
     if (s_tx) { i2s_channel_disable(s_tx); i2s_channel_enable(s_tx); }
     if (s_mtx) xSemaphoreGive(s_mtx);
+    __atomic_store_n(&s_failed, false, __ATOMIC_RELEASE);
     __atomic_store_n(&s_active, false, __ATOMIC_RELEASE);
     __atomic_store_n(&s_end, false, __ATOMIC_RELEASE);
 }
 bool audio_out_is_idle(void) { return !__atomic_load_n(&s_active, __ATOMIC_ACQUIRE) && pcm_ring_level() == 0; }
-bool audio_out_request_done(void) { return s_begun && !__atomic_load_n(&s_active, __ATOMIC_ACQUIRE); }
+bool audio_out_request_done(void) {
+    return s_begun && !__atomic_load_n(&s_active, __ATOMIC_ACQUIRE) &&
+           !__atomic_load_n(&s_failed, __ATOMIC_ACQUIRE);
+}
+bool audio_out_request_failed(void) { return __atomic_load_n(&s_failed, __ATOMIC_ACQUIRE); }
 void audio_out_snapshot(uint32_t *played, uint32_t *underruns, uint32_t *first_us, uint32_t *done) {
     if (played) *played = s_played;
     if (underruns) *underruns = s_underruns;

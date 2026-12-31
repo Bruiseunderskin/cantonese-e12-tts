@@ -44,12 +44,12 @@ static const char *TAG_ERR = "[ERROR]";
 static volatile dialogue_state_t s_state = DLG_IDLE;
 static char s_error[96];
 static char s_pending[512];
-static char s_last_reply[CFG_DLG_REPLY_MAX];
+static char *s_last_reply;
 static volatile bool s_cancel, s_stream_done;
 static volatile uint32_t s_gen;
 static TaskHandle_t s_task;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
-static char s_sent[CFG_DLG_MAX_SENTENCES][CFG_DLG_SENTENCE_MAX];
+static char (*s_sent)[CFG_DLG_SENTENCE_MAX];
 static int s_sent_head, s_sent_count;
 
 bool dialogue_llm_configured(void) { return STT_LLM_URL[0] != 0; }
@@ -78,8 +78,7 @@ static int queue_push(const char *sentence) {
     portENTER_CRITICAL(&s_mux);
     if (s_sent_count < CFG_DLG_MAX_SENTENCES) {
         int idx = (s_sent_head + s_sent_count) % CFG_DLG_MAX_SENTENCES;
-        strncpy(s_sent[idx], sentence, CFG_DLG_SENTENCE_MAX - 1);
-        s_sent[idx][CFG_DLG_SENTENCE_MAX - 1] = 0;
+        snprintf(s_sent[idx], CFG_DLG_SENTENCE_MAX, "%s", sentence);
         s_sent_count++;
         ok = 1;
     }
@@ -91,8 +90,7 @@ static int queue_pop(char *out, size_t cap) {
     int ok = 0;
     portENTER_CRITICAL(&s_mux);
     if (s_sent_count > 0) {
-        strncpy(out, s_sent[s_sent_head], cap - 1);
-        out[cap - 1] = 0;
+        snprintf(out, cap, "%s", s_sent[s_sent_head]);
         s_sent_head = (s_sent_head + 1) % CFG_DLG_MAX_SENTENCES;
         s_sent_count--;
         ok = 1;
@@ -105,8 +103,7 @@ static void queue_push_front(const char *sentence) {
     portENTER_CRITICAL(&s_mux);
     if (s_sent_count < CFG_DLG_MAX_SENTENCES) {
         s_sent_head = (s_sent_head + CFG_DLG_MAX_SENTENCES - 1) % CFG_DLG_MAX_SENTENCES;
-        strncpy(s_sent[s_sent_head], sentence, CFG_DLG_SENTENCE_MAX - 1);
-        s_sent[s_sent_head][CFG_DLG_SENTENCE_MAX - 1] = 0;
+        snprintf(s_sent[s_sent_head], CFG_DLG_SENTENCE_MAX, "%s", sentence);
         s_sent_count++;
     }
     portEXIT_CRITICAL(&s_mux);
@@ -116,7 +113,7 @@ static void append_last_reply(const char *delta) {
     portENTER_CRITICAL(&s_mux);
     size_t have = strlen(s_last_reply);
     size_t add = strlen(delta);
-    if (have + add >= sizeof(s_last_reply)) add = sizeof(s_last_reply) - 1 - have;
+    if (have + add >= CFG_DLG_REPLY_MAX) add = CFG_DLG_REPLY_MAX - 1 - have;
     memcpy(s_last_reply + have, delta, add);
     s_last_reply[have + add] = 0;
     portEXIT_CRITICAL(&s_mux);
@@ -166,7 +163,7 @@ static void dialogue_task(void *arg) {
         uint32_t gen = s_gen;
         char user[512];
         portENTER_CRITICAL(&s_mux);
-        strncpy(user, s_pending, sizeof(user) - 1); user[sizeof(user) - 1] = 0;
+        snprintf(user, sizeof(user), "%s", s_pending);
         portEXIT_CRITICAL(&s_mux);
         char esc_sys[512], esc_user[1024];
         dlg_json_escape(esc_sys, sizeof(esc_sys), STT_LLM_SYSTEM);
@@ -272,7 +269,13 @@ static void dialogue_task(void *arg) {
 
 bool dialogue_init(void) {
     if (s_task) return true;
-    memset(s_last_reply, 0, sizeof(s_last_reply));
+    if (!s_sent) s_sent = heap_caps_calloc(CFG_DLG_MAX_SENTENCES, CFG_DLG_SENTENCE_MAX, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!s_last_reply) s_last_reply = heap_caps_calloc(1, CFG_DLG_REPLY_MAX, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!s_sent || !s_last_reply) {
+        log_emit(TAG_ERR, LOG_ERROR, "dialogue psram alloc failed");
+        return false;
+    }
+    memset(s_last_reply, 0, CFG_DLG_REPLY_MAX);
     if (xTaskCreatePinnedToCoreWithCaps(dialogue_task, "dialogue", CFG_DLG_TASK_STACK, NULL, CFG_DLG_TASK_PRIO, &s_task,
                                         CFG_DLG_TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
         log_emit(TAG_ERR, LOG_ERROR, "dialogue task create failed");
@@ -310,7 +313,7 @@ void dialogue_handle_local_command(const char *cmd) {
     } else if (!strcmp(cmd, "replay")) {
         char reply[CFG_DLG_REPLY_MAX];
         portENTER_CRITICAL(&s_mux);
-        strncpy(reply, s_last_reply, sizeof(reply) - 1); reply[sizeof(reply) - 1] = 0;
+        snprintf(reply, sizeof(reply), "%s", s_last_reply);
         portEXIT_CRITICAL(&s_mux);
         if (reply[0] && !control_is_busy() && audio_out_is_idle()) {
             uint32_t rid = 0; int cl = 0, tk = 0, uk = 0;
@@ -347,7 +350,7 @@ void dialogue_on_transcript(const char *text, float confidence) {
     s_sent_len = 0; s_sent_buf[0] = 0;
     queue_clear();
     portENTER_CRITICAL(&s_mux);
-    strncpy(s_pending, text, sizeof(s_pending) - 1); s_pending[sizeof(s_pending) - 1] = 0;
+    snprintf(s_pending, sizeof(s_pending), "%s", text);
     portEXIT_CRITICAL(&s_mux);
     s_error[0] = 0;
     set_state(DLG_WAITING_LLM);

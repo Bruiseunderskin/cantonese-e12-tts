@@ -3,20 +3,17 @@
 #include <string.h>
 #include "esp_timer.h"
 #include "log_ring.h"
-#include "mbedtls/sha256.h"
+#include "psa/crypto.h"
 #include "stt_format.h"
 
 static const char *TAG = "[STT]";
 static const char *TAG_ERR = "[ERROR]";
 
 static esp_err_t sha256(const uint8_t *data, size_t len, uint8_t out[32]) {
-    mbedtls_sha256_context sha;
-    mbedtls_sha256_init(&sha);
-    int rc = mbedtls_sha256_starts(&sha, 0);
-    if (rc == 0) rc = mbedtls_sha256_update(&sha, data, len);
-    if (rc == 0) rc = mbedtls_sha256_finish(&sha, out);
-    mbedtls_sha256_free(&sha);
-    return rc == 0 ? ESP_OK : ESP_FAIL;
+    size_t hash_len = 0;
+    if (psa_crypto_init() != PSA_SUCCESS) return ESP_FAIL;
+    if (psa_hash_compute(PSA_ALG_SHA_256, data, len, out, 32, &hash_len) != PSA_SUCCESS) return ESP_FAIL;
+    return hash_len == 32 ? ESP_OK : ESP_FAIL;
 }
 
 esp_err_t stt_partition_load_model(stt_mapped_t *out) {

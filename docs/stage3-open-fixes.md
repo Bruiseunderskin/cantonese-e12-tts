@@ -23,23 +23,32 @@ Full original flash backup (Stage 2 TTS): `D:/stt-data/board/board-com6-backup-2
   8 s -> `tokens=27 conf=0.7304 rtf=0.8108`. Pipeline works; model accuracy is still low.
 - Speed: hardware RTF ~0.81 (was 3.53); model copied flash->PSRAM, batch-4 weight reuse,
   ESP32-S3 PIE int8 dot kernel; C/Python parity passes.
+- **2026-12-31 Mac restore**: full TTS+STT app built with ESP-IDF v6.1 + real
+  `firmware/vendor/sanotts` and flashed app-only at `0x20000` (998,800 B). Boot:
+  `arena_pool bytes=88000 internal=1`, dict/meta/model/stt/lm integrity OK;
+  `say 多謝咁多位` / `say 你好` synthesized via SIMD (`scalar=0`) and played with
+  `underruns=0`; STT `POST /api/stt/pcm` 3 s → 8 tokens `rtf=0.8066` and
+  `POST /api/stt/reload` OK. Report:
+  `docs/stage3-v61-tts-restore-report.md`; evidence
+  `docs/evidence/stage3-v61-tts-restore-*`.
 
 ## Still needs fixing (known open issues)
 
-1. **Speaker silent (TTS)** — Stage 3 test firmware was linked with temporary gitignored
-   vendor stubs (`snt_nano_synthesize` returns -1). Pressing Speak produces no sound, and a
-   failed synthesis can leave status `state=synth busy=true` until Stop. Need either real
-   `firmware/vendor/sanotts` + IDF v6.1 build on Mac (keeps STT), or restore Stage 2 app from
-   backup (TTS works, loses STT webpage). Current app is not a TTS-capable build.
+1. **Speaker silent (TTS)** — **FIXED 2026-12-31 (Mac)**: replaced the Windows stub build
+   with the IDF v6.1 + real vendor app; boot + synthesis + I2S playback verified
+   (`underruns=0`); Wed confirmed audible 2026-12-31. (Historical: the
+   v5.5.3 Windows test app linked stub `snt_nano_synthesize` returning -1; not TTS-capable.)
 2. **Live voice Listen empty result** — user test produced `tokens=0 conf=0.000 rtf~0.81
    final 36-43 ms` with `mic_overruns=67` and no speech text. Ambient test had 0 overruns;
-   PCM/VAD test produces tokens. Need capture serial `[STT] mic warmup.../speech_start db=...`
-   from an actual user voice test, tune `noise_db`/start/end threshold and onset frames,
-   verify user speech crosses `noise_db+9dB` (or lower clamp), and check Core1 contention
-   (TTS/i2s/STT) during live speech; `TTS` stuck busy may block/contend half-duplex.
-3. **TTS failure state cleanup** — when synthesis fails (`rc != 0`), ensure request is marked
-   failed/done and `control_is_busy()` clears immediately; current status can remain `synth`
-   busy until `/api/stop`.
+   PCM/VAD test produces tokens (3 s CV clip -> 8 tokens `rtf=0.8066` on the new build).
+   Need capture serial `[STT] mic warmup.../speech_start db=...` from an actual user voice
+   test, tune `noise_db`/start/end threshold and onset frames, verify user speech crosses
+   `noise_db+9dB` (or lower clamp), and check Core1 contention (TTS/i2s/STT) during live
+   speech; `TTS` stuck busy may block/contend half-duplex.
+3. **TTS failure state cleanup** — **FIXED in code 2026-12-31**: `audio_out_fail()` marks
+   `s_failed`; `audio_out_request_done()` excludes failed; `control_tick()` clears the
+   active request as an error on failure (and if a request goes idle without audio).
+   Real vendor succeeds so the failure branch was not triggered on hardware.
 4. **Recognition quality** — R3 experimental model: FLEURS test Han CER 0.7162 / CV300
    0.5792 / English CS recall 0.0 (pure English WER 1.0). Daily HK Cantonese-English
    code-switch target is **not met**. Needs architecture/data work (e.g. 50 fps or word
@@ -47,8 +56,10 @@ Full original flash backup (Stage 2 TTS): `D:/stt-data/board/board-com6-backup-2
 5. **Hot-swap semantics** — `/api/stt/reload` reloads the current flash partition only; it
    does not accept an uploaded model file. If "dynamic model loading" means web upload/select
    model at runtime, that endpoint/UI is not implemented yet.
-6. **Hardware/production gates** — gold set 0/300, real vendor kernel benchmark, IDF v6.1
-   full app on board, browser/AP production validation, live cloud LLM T10 still deferred.
+6. **Hardware/production gates** — IDF v6.1 full TTS+STT app is now on the board; still
+  deferred: gold set 0/300, real vendor kernel benchmark, live Listen user-speech verify,
+  browser/AP production validation, live cloud LLM T10; STT RTF 0.8066 marginally above
+  the <0.8 M5 target on the 3 s CV clip.
 
 ## Restore TTS-only firmware quickly
 
