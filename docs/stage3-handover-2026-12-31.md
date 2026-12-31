@@ -1,5 +1,8 @@
 # Stage 3 STT / COM6 Handover — 2026-12-31
 
+> **Current handoff:** `docs/stage3-mac-handoff-2026-12-31.md` (Mac, IDF v6.1, latest runtime
+> fixes and next steps). The snapshot below is the earlier Windows-built test-app state.
+>
 > **Update 2026-12-31 (Mac):** the board now runs the full IDF v6.1 TTS+STT app with
 > real `firmware/vendor/sanotts` (speaker path restored, app-only flash at `0x20000`);
 > `stt`/`stt_lm`/`dict`/`model` partitions unchanged. See
