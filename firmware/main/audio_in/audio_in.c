@@ -18,6 +18,8 @@ static volatile uint32_t s_wr, s_rd, s_overruns, s_total;
 static volatile bool s_running;
 static TaskHandle_t s_task;
 static bool s_inited;
+static float s_hpf_x1, s_hpf_y1;
+static const float MIC_HPF_R = 0.9764f; /* ~60 Hz one-pole high-pass at 16 kHz; removes INMP441 DC */
 
 static void mic_task(void *arg) {
     (void)arg;
@@ -41,7 +43,11 @@ static void mic_task(void *arg) {
                 __atomic_add_fetch(&s_overruns, 1, __ATOMIC_RELAXED);
                 break;
             }
-            int32_t v = raw[i] >> 16; /* INMP441 24-bit left-aligned in 32-bit slot */
+            float x = (float)(raw[i] >> 16); /* INMP441 24-bit left-aligned in 32-bit slot */
+            float y = x - s_hpf_x1 + MIC_HPF_R * s_hpf_y1;
+            s_hpf_x1 = x;
+            s_hpf_y1 = y;
+            int32_t v = (int32_t)y;
             if (v > 32767) v = 32767; else if (v < -32768) v = -32768;
             s_ring[wr % AUDIO_IN_RING_SAMPLES] = (int16_t)v;
             wr++;
@@ -94,6 +100,7 @@ bool audio_in_start(void) {
     __atomic_store_n(&s_wr, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&s_rd, 0, __ATOMIC_RELEASE);
     s_overruns = 0; s_total = 0;
+    s_hpf_x1 = 0.0f; s_hpf_y1 = 0.0f;
     esp_err_t err = i2s_channel_enable(s_rx);
     if (err != ESP_OK) { log_emit(TAG_ERR, LOG_ERROR, "mic enable %s", esp_err_to_name(err)); return false; }
     __atomic_store_n(&s_running, true, __ATOMIC_RELEASE);

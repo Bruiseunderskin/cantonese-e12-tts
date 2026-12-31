@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define AUDIO_IN_RING_SAMPLES 16384u /* ~1.02 s @ 16 kHz, 32 KiB PSRAM */
+#define AUDIO_IN_RING_SAMPLES 131072u /* ~8.2 s @ 16 kHz, 256 KiB PSRAM; inference can lag speech */
 
 bool audio_in_init(void);
 bool audio_in_start(void);

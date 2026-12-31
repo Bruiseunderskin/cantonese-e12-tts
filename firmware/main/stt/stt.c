@@ -57,6 +57,7 @@ static volatile bool s_test_pending;
 static int s_last_partial_tokens;
 static int s_preroll_len;
 static int64_t s_speech_start_us, s_speech_end_us, s_first_partial_us;
+static int64_t s_last_partial_decode_us;
 static uint32_t s_vad_db_x10;
 
 static void json_escape(char *dst, size_t cap, const char *src) {
@@ -101,6 +102,7 @@ static void reset_engine(void) {
     s_first_partial_ms = -1; s_final_ms = -1; s_total_ms = -1;
     s_last_partial_tokens = 0;
     s_first_partial_us = 0;
+    s_last_partial_decode_us = 0;
 }
 
 static void update_partial(void) {
@@ -135,8 +137,14 @@ static void feed_float(const float *f, int n) {
         pos += take;
     }
     if (s_ctc->n > s_last_partial_tokens) {
-        s_last_partial_tokens = s_ctc->n;
-        update_partial();
+        int64_t now = esp_timer_get_time();
+        /* A full soft-tone beam decode on every new token starves the mic ring;
+         * refresh partials at most ~3x/s while streaming. */
+        if (s_last_partial_decode_us == 0 || now - s_last_partial_decode_us >= 320000) {
+            s_last_partial_tokens = s_ctc->n;
+            s_last_partial_decode_us = now;
+            update_partial();
+        }
     }
 }
 

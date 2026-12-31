@@ -17,14 +17,14 @@ extern int64_t g_snt_macs_scalar;
 void m0_mic_probe_run(void) {
     i2s_chan_handle_t rx = NULL;
     i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_AUTO, I2S_ROLE_MASTER);
-    cc.dma_desc_num = 4; cc.dma_frame_num = 240; cc.auto_clear = true;
+    cc.dma_desc_num = 2; cc.dma_frame_num = 120; cc.auto_clear = true;
     esp_err_t err = i2s_new_channel(&cc, NULL, &rx);
     if (err != ESP_OK) {
         printf("[MICPROBE] i2s_new_channel failed: %s\n", esp_err_to_name(err));
         fflush(stdout); return;
     }
     i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(16000);
-    i2s_std_slot_config_t slot = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO);
+    i2s_std_slot_config_t slot = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
     i2s_std_gpio_config_t gpio = {
         .mclk = I2S_GPIO_UNUSED, .bclk = CFG_MIC_SCK, .ws = CFG_MIC_WS,
         .dout = I2S_GPIO_UNUSED, .din = CFG_MIC_SD,
@@ -37,28 +37,34 @@ void m0_mic_probe_run(void) {
                CFG_MIC_WS, CFG_MIC_SCK, CFG_MIC_SD);
         fflush(stdout); i2s_del_channel(rx); return;
     }
-    int32_t buf[256];
-    int64_t sum = 0, sum_sq = 0;
-    int32_t peak = 0; uint32_t n = 0; int read_fail = 0;
+    int32_t buf[512];
+    int64_t sum[2] = {0, 0}, sum_sq[2] = {0, 0};
+    int32_t peak[2] = {0, 0}; uint32_t n[2] = {0, 0}; int read_fail = 0;
     for (int k = 0; k < 80; k++) {
         size_t got = 0;
         err = i2s_channel_read(rx, buf, sizeof(buf), &got, 100);
         if (err != ESP_OK) { read_fail++; continue; }
         int count = (int)(got / sizeof(int32_t));
-        for (int i = 0; i < count; i++) {
-            int32_t v = buf[i] >> 16; /* INMP441 24-bit in 32-bit slot; use high 16 bits */
-            int32_t av = v < 0 ? -v : v;
-            if (av > peak) peak = av;
-            sum += v;
-            sum_sq += (int64_t)v * v;
-            n++;
+        for (int i = 0; i + 1 < count; i += 2) {
+            for (int ch = 0; ch < 2; ch++) {
+                int32_t v = buf[i + ch] >> 16; /* INMP441 24-bit in 32-bit slot; use high 16 bits */
+                int32_t av = v < 0 ? -v : v;
+                if (av > peak[ch]) peak[ch] = av;
+                sum[ch] += v;
+                sum_sq[ch] += (int64_t)v * v;
+                n[ch]++;
+            }
         }
     }
-    int64_t mean = n ? sum / (int64_t)n : 0;
-    int64_t rms = n ? (int64_t)__builtin_sqrt((double)sum_sq / (double)n) : 0;
-    printf("[MICPROBE] ws=%d sck=%d sd=%d rate=16000 bits=32 samples=%lu mean=%lld rms=%lld peak=%ld read_fail=%d\n",
-           CFG_MIC_WS, CFG_MIC_SCK, CFG_MIC_SD, (unsigned long)n, (long long)mean,
-           (long long)rms, (long)peak, read_fail);
+    int64_t mean[2], rms[2];
+    for (int ch = 0; ch < 2; ch++) {
+        mean[ch] = n[ch] ? sum[ch] / (int64_t)n[ch] : 0;
+        rms[ch] = n[ch] ? (int64_t)__builtin_sqrt((double)sum_sq[ch] / (double)n[ch]) : 0;
+    }
+    printf("[MICPROBE] ws=%d sck=%d sd=%d rate=16000 bits=32 stereo=1 L: samples=%lu mean=%lld rms=%lld peak=%ld R: samples=%lu mean=%lld rms=%lld peak=%ld read_fail=%d\n",
+           CFG_MIC_WS, CFG_MIC_SCK, CFG_MIC_SD,
+           (unsigned long)n[0], (long long)mean[0], (long long)rms[0], (long)peak[0],
+           (unsigned long)n[1], (long long)mean[1], (long long)rms[1], (long)peak[1], read_fail);
     fflush(stdout);
     i2s_channel_disable(rx);
     i2s_del_channel(rx);

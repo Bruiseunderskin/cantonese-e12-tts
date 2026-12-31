@@ -128,3 +128,62 @@ Consensus with Gemini:
 - Implemented soft-tone lexicon beam decoder in Python (`decode_logits_soft` in `scripts/stt_decode.py`, tone_weight 0.25 default) and C (`stt_decode.c` soft-tone candidate beam + tone-CTC pairing/finalize in `stt_ctc_finalize`, `STT_TONE_WEIGHT 0.25`).
 - Measured Python soft-tone on v3 epoch2/3 checkpoint: Han CER 0.906 hard → **0.831 soft** (α=0.2) on 40 dev clips; retained.
 - Launched v4 fine-tune on **58.53h unique** (FLEURS yue 7.24h + FLEURS en 3.95h + 6 CV yue shards 47.34h) from v3 best (unit CER 0.485), tone CTC 0.3, aux 0.15, dropout 0.15, SpecAugment/speed/noise, lr 4e-4 cosine/warmup400, batch16, EMA 0.997.
+
+## Round 4 (2026-12-31, Mac): live device failure attribution — GPT-6.3-Astra & Gemini-4-Neon on Poe
+
+Context sent: current R3 model (1.78M conv-CTC, factorized heads, 86.48h: FLEURS yue 7.24h Qwen
+labels + FLEURS en 3.95h + CV yue 75.29h; FLEURS Han CER 0.7162, CV test300 Han CER 0.5792,
+toneless SER ~0.37, tone acc ~0.72, English recall 0), plus live device: 3s PCM wrong text
+("過都好好奇件解你"), live INMP441 Listen dur 3.3s with tokens=0/2-char gibberish and
+mic_overruns=104 (ring 1.02s), ambient micprobe rms=307/peak=3557. Mac M2 16GB has only
+CV 10h subset + jyutping manifests, no FLEURS/teacher/checkpoints/torch.
+
+### GPT-6.3-Astra (Poe)
+- Failure attribution (engineering estimates): live tokens=0 ~85% runtime/audio, 15% model;
+  live 2-char gibberish ~65% runtime, 35% model; PCM replay wrong text ~90% model;
+  English failure ~90% model. mic_overruns=104 is the strongest runtime evidence.
+- Before retraining: (1) record raw PSRAM mic WAV (VAD off) and replay the exact WAV through
+  host R3 / ESP32, compare features/logits; (2) eliminate overruns (dedicated high-priority
+  I2S task, ring 4-6s, target zero drops, streaming RTF <1); (3) restore VAD with 300ms
+  pre-roll/600ms tail and finalization flush; (4) isolate decoder via oracle input.
+- Retraining: do NOT train mac from scratch on 10h CV; use Mac for preprocessing/decoder
+  experiments, keep production training on RTX 4060. Exact next experiment R3.1: fine-tune
+  R3 checkpoint 5 epochs at 0.1x LR with ~10h manually transcribed conversational HK Cantonese
+  (incl. 3h English code-switch), mix 50% existing Cantonese / 25% conversational / 15% CS /
+  10% English, noise/RIR/gain aug; gates: 500-utterance speaker-disjoint daily-HK test,
+  >=15% relative CER reduction, English recall >=30%, CV CER regression <=2pp. Then ablate
+  dilation [1,2,4,2,1] + 120-200ms lookahead keeping <=2 MiB int8; defer head redesign.
+- INMP441 traps: L/R GND=left, VDD=right; capture stereo initially and inspect both channels;
+  Philips 32-bit slots with correct signed 24-bit extraction. Ambient RMS 307 proves neither
+  channel nor SNR.
+- Immediate action: VAD-off capture-only WAV, offline replay. No retraining until that passes.
+
+### Gemini-4-Neon (Poe, same thread as rounds 1-3)
+- Live mic failure ~85% runtime/audio: mic_overruns=104 in 3.3s drops chunks and destroys CTC
+  continuity; clean 3s PCM ("過都好好奇件解你") is phonetically close to "我都好好奇點解你"
+  so the int8 model can hear clean Cantonese; offline 58-72% CER vs 20-30% target is 100%
+  model/LM/data.
+- Before retraining: eliminate overruns (target 0, pin I2S reader Core0 high priority, ASR on
+  Core1, PSRAM raw buffer); capture and replay live PCM with frame-by-frame mel/logit parity;
+  add pruned 2-4MB HK Cantonese bigram/trigram LM in PSRAM for beam rescoring.
+- Retraining: Mac M2 10h CV is pointless (overfit/regress); stay on Windows RTX 4060 86h+.
+  Next experiment: dilated convs (1,2,4,2,1) + 3-4 frames (120-160ms) lookahead + SE <=1.8M
+  params, RIR/noise aug; vocab onset(21)+toned-final(~290) single CTC; add colloquial HK
+  speech + synthetic Cantonese+English spliced utterances (3.95h pure EN alone won't cause
+  code-switching). Success metric: CV test300 toneless SER <0.25 (from 0.37), Han CER <0.35
+  (from 0.58) with LM.
+- INMP441 traps: DMA starvation; L/R slot mismatch (reads Hi-Z floating noise, matching low
+  rms=307/peak=3557); 24-in-32 shift error; INMP441 DC offset needs ~60Hz high-pass filter.
+
+### Measured on device immediately after round 4 (2026-12-31)
+- Stereo micprobe (new): **Left active** `mean=20 rms=1215 peak=29899`; **Right flat** `mean=0 rms=0 peak=0`.
+  So L/R slot was NOT the issue; current mono-left selection is correct.
+- Changes applied: mic ring 1.02s -> 8.2s (`AUDIO_IN_RING_SAMPLES=131072`, PSRAM 256 KiB);
+  ~60Hz one-pole high-pass / DC blocker in `audio_in.c`; partial soft-tone decode throttled
+  to ~3/s in `stt.c`; stereo L/R `micprobe` (low-DMA config) for diagnosis.
+- Build IDF v6.1 + app-only flash OK; boot `stt_available=1`, arena=88000, TTS `say 你好`
+  underruns=0; ambient 4.5s Listen => `mic_overruns=0`, `noise_db=-39.9`.
+- Live user speech Listen after these changes: pending Wed test.
+- Decision: do NOT retrain on Mac (both advisors: 10h CV M2 pointless; missing FLEURS/86h
+  labels/checkpoints). Continue on-device runtime verification first; production retrain
+  path stays Windows RTX 4060 + additional conversational HK Cantonese/English CS data.

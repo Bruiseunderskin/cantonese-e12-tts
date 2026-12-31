@@ -1,0 +1,47 @@
+# 2026-12-31 — Runtime STT fixes after advisor round 4 (Mac, IDF v6.1)
+
+Build: `firmware/build_stage3_v61/cantonese-e12-s3.bin`, 0xf3f90 bytes, 81% free.
+Flash: app-only at 0x20000, Wrote 999312 bytes, Hash of data verified.
+
+## Stereo micprobe (L/R slot check)
+
+```
+[MICPROBE] ws=4 sck=5 sd=6 rate=16000 bits=32 stereo=1
+  L: samples=20480 mean=20 rms=1215 peak=29899
+  R: samples=20480 mean=0 rms=0 peak=0 read_fail=0
+```
+
+INMP441 is wired on the LEFT slot (current mono-left config is correct); right slot is
+flat zero. Ambient rms 1215 peak 29899 (not floating noise).
+
+## Listen without speech (ring/DC-blocker check)
+
+```
+[STT] mic init ws=4 sck=5 sd=6 rate=16000 ring=131072 bytes=262144 (off until listen)
+[STT] mic on (explicit listen; raw audio stays on device)
+[STT] listen start (explicit trigger, raw audio stays on device)
+[STT] mic warmup_ms=600 noise_db=-39.9 frames=15 min=-50.6 max=-32.2
+[STT] listen canceled
+[STT] mic off (ring cleared)
+[STT] stop requested
+status: state=idle mic=false mic_overruns=0 utterances=0
+```
+
+## Post-flash identity / memory / STT
+
+```
+[BOOT] fw=stage3-stt idf=v6.1 model_v=1 token_v=1 dict_fmt=1 dict_bytes=245180 stt_available=1 stt_vocab_v=1 llm_configured=0
+[MEM] heap_free=9648 heap_min=8968 heap_largest=7680 psram_free=5887064 arena=88000 peak=0
+[STT] status available=1 state=idle mic=0 partial_len=0 text_len=0 conf=0.0000 rtf=0.0000
+```
+
+## TTS regression after edits (unchanged path)
+
+```
+[G2P] clause=0 chars=2 tokens=10 unknown=0 jyutping=nei5 hou2
+[TTS] clause id=1 1/1 tokens=10 frames=73 samples=18432 synth_us=417234 first_pcm_ms=127.1 simd=15877920 scalar=0
+[I2S] done id=1 first_audio_us=127400 playback_us=916220 played=18432 underruns=0
+[status] state=idle busy=false errors=0 underruns=0 last_tokens=10
+```
+
+Live user-speech Listen after these fixes: **pending** (needs Wed to speak after clicking Listen).

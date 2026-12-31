@@ -38,13 +38,17 @@ Full original flash backup (Stage 2 TTS): `D:/stt-data/board/board-com6-backup-2
    with the IDF v6.1 + real vendor app; boot + synthesis + I2S playback verified
    (`underruns=0`); Wed confirmed audible 2026-12-31. (Historical: the
    v5.5.3 Windows test app linked stub `snt_nano_synthesize` returning -1; not TTS-capable.)
-2. **Live voice Listen empty result** — user test produced `tokens=0 conf=0.000 rtf~0.81
-   final 36-43 ms` with `mic_overruns=67` and no speech text. Ambient test had 0 overruns;
-   PCM/VAD test produces tokens (3 s CV clip -> 8 tokens `rtf=0.8066` on the new build).
-   Need capture serial `[STT] mic warmup.../speech_start db=...` from an actual user voice
-   test, tune `noise_db`/start/end threshold and onset frames, verify user speech crosses
-   `noise_db+9dB` (or lower clamp), and check Core1 contention (TTS/i2s/STT) during live
-   speech; `TTS` stuck busy may block/contend half-duplex.
+2. **Live voice Listen empty/gibberish result** — historical user test: `tokens=0 conf=0`
+   /2-char gibberish with `mic_overruns=104` (ring 1.02 s). Advisors round 4: ~85% runtime
+   for tokens=0, offline CER 58-72% model/LM. Measured 2026-12-31: stereo micprobe shows
+   **Left active (`rms=1215 peak=29899`), Right flat zero** — L/R slot was NOT the issue.
+   Fixes applied 2026-12-31: ring 1.02 s -> 8.2 s (`AUDIO_IN_RING_SAMPLES=131072`), ~60 Hz
+   DC-blocking high-pass in `audio_in.c`, partial soft-tone decode throttled to ~3/s in
+   `stt.c`; ambient 4.5 s Listen now `mic_overruns=0`, `noise_db=-39.9`. **Live user-speech
+   Listen still needs re-test** (tokens/text + overruns + noise_db/speech_start); if tokens
+   remain empty, capture raw mic WAV (`VAD off`) and compare offline replay/advisors' checklist
+   (`docs/stage3-model-improvement-advisors.md` round 4). Advisors ranking: fix mic/runtime
+   before retraining; Mac M2 + 10h CV retrain is pointless; stay RTX 4060 + more data.
 3. **TTS failure state cleanup** — **FIXED in code 2026-12-31**: `audio_out_fail()` marks
    `s_failed`; `audio_out_request_done()` excludes failed; `control_tick()` clears the
    active request as an error on failure (and if a request goes idle without audio).
